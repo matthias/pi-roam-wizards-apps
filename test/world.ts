@@ -77,8 +77,8 @@ export async function openWorld(
 	as: "owner" | "editor" | "viewer" = "owner",
 	/** The one app installed, and the only thing in the place. */
 	only?: AppName,
-	/** Without a model no agent answers. */
-	model = true,
+	/** Without a model no agent answers; a list is what it answers, one after the other. */
+	model: boolean | readonly string[] = true,
 ): Promise<World> {
 	let boss: PagePerson | undefined;
 	let made: { workspace: WorkspaceId; path: readonly WorkspaceId[]; things: Record<AppName, ThingId> } | undefined;
@@ -96,7 +96,10 @@ export async function openWorld(
 					{ kind: Place.name, workspace: store.pi, name: "engrd", input: {}, by },
 					ctx,
 				);
-				if (model) await testModelProvider(server, { workspace: store.pi, by: boss }, ctx);
+				if (model !== false) {
+					const script = model === true ? {} : { script: model };
+					await testModelProvider(server, { workspace: store.pi, by: boss, ...script }, ctx);
+				}
 				const things: Partial<Record<AppName, ThingId>> = {};
 				for (const [name, { name: kind }] of Object.entries(KINDS)) {
 					if (only !== undefined && name !== only) continue;

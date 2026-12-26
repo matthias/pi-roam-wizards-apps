@@ -66,6 +66,7 @@
     --color-blue-100: oklch(93.2% 0.032 255.585);
     --color-blue-200: oklch(88.2% 0.059 254.128);
     --color-blue-300: oklch(80.9% 0.105 251.813);
+    --color-blue-400: oklch(70.7% 0.165 254.624);
     --color-blue-500: oklch(62.3% 0.214 259.815);
     --color-blue-600: oklch(54.6% 0.245 262.881);
     --color-blue-700: oklch(48.8% 0.243 264.376);
@@ -2686,12 +2687,6 @@
   .wizards-ui .bg-muted-foreground {
     background-color: var(--muted-foreground);
   }
-  .wizards-ui .bg-muted-foreground\/40 {
-    background-color: var(--muted-foreground);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
-    }
-  }
   .wizards-ui .bg-muted-foreground\/50 {
     background-color: var(--muted-foreground);
     @supports (color: color-mix(in lab, red, red)) {
@@ -3030,9 +3025,6 @@
   }
   .wizards-ui .p-8 {
     padding: calc(var(--spacing) * 8);
-  }
-  .wizards-ui .p-\[1\.5px\] {
-    padding: 1.5px;
   }
   .wizards-ui .p-px {
     padding: 1px;
@@ -3494,6 +3486,9 @@
   .wizards-ui .text-black {
     color: var(--color-black);
   }
+  .wizards-ui .text-blue-600 {
+    color: var(--color-blue-600);
+  }
   .wizards-ui .text-blue-700 {
     color: var(--color-blue-700);
   }
@@ -3620,9 +3615,6 @@
       color: color-mix(in oklab, var(--muted-foreground) 85%, transparent);
     }
   }
-  .wizards-ui .text-orange-500 {
-    color: var(--color-orange-500);
-  }
   .wizards-ui .text-orange-600 {
     color: var(--color-orange-600);
   }
@@ -3667,6 +3659,9 @@
   }
   .wizards-ui .text-sky-700 {
     color: var(--color-sky-700);
+  }
+  .wizards-ui .text-slate-400 {
+    color: var(--color-slate-400);
   }
   .wizards-ui .text-slate-800 {
     color: var(--color-slate-800);
@@ -6853,6 +6848,9 @@
   }
   .wizards-ui .dark\:text-blue-300:is([data-wizards-dark] *) {
     color: var(--color-blue-300);
+  }
+  .wizards-ui .dark\:text-blue-400:is([data-wizards-dark] *) {
+    color: var(--color-blue-400);
   }
   .wizards-ui .dark\:text-cyan-200:is([data-wizards-dark] *) {
     color: var(--color-cyan-200);
@@ -10205,7 +10203,7 @@ main :has(> [data-coding-hosted] > [data-coding-hosted-view] .wizards-app) {
 }
 
 /* The record by itself, for a guest of the project. */
-.wizards-in-place > .wizards-ui {
+.wizards-in-place > .wizards-ui:not(.wizards-app) {
 	flex: 1;
 	min-block-size: 0;
 	overflow-y: auto;

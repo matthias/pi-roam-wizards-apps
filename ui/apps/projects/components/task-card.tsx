@@ -1,6 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Bot, CheckCircle2, GripVertical, Pencil, Trash2 } from "lucide-react";
+import { Bot, GripVertical, Pencil, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "../../../platform/i18n.ts";
 import { showsRecord } from "../../../platform/point.ts";
@@ -15,7 +15,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../../ui-core/components/ui/tooltip.tsx";
 import { cn } from "../../../ui-core/utils.ts";
 import { resolveTaskStatusLabel, TaskStatusBadge } from "../../tasks/components/task-status-badge.tsx";
-import { TASK_STATUS_FILLS } from "../../tasks/lib/task-status-styles.ts";
+import { TaskStatusIcon } from "../../tasks/components/task-status-icon.tsx";
 import { buildAssigneeProfileMap, useTeamMembersCatalogQuery } from "../../tasks/people.ts";
 import { BUILTIN_TASK_STATUS_DEFINITIONS } from "../../tasks/task-status-builtins.ts";
 import type { PhaseTask, TaskStatusDefinition } from "../api.ts";
@@ -26,31 +26,6 @@ interface TaskCardProps {
 	onStatusChange?: (taskId: string, status: string) => void;
 	task: PhaseTask;
 	taskStatusDefinitions?: TaskStatusDefinition[];
-}
-
-/**
- * The status as a round checkbox: an open ring in the status colour, a dot
- * inside while in progress, a filled check when done. The ring is drawn with
- * the status's fill class (outer fill, card-coloured inner disc) so no second
- * colour table is needed.
- */
-function statusIconForDefinition(def: TaskStatusDefinition, size: "sm" | "md" = "md") {
-	const box = size === "sm" ? "size-3.5" : "size-4";
-	if (def.id === "done" || def.color === "green") {
-		return (
-			<CheckCircle2
-				className={cn(size === "sm" ? "size-4" : "size-[18px]", "text-emerald-600 dark:text-emerald-400")}
-			/>
-		);
-	}
-	const fill = TASK_STATUS_FILLS[def.color] ?? "bg-muted-foreground/40";
-	return (
-		<span className={cn("grid shrink-0 place-items-center rounded-full p-[1.5px]", box, fill)}>
-			<span className="grid size-full place-items-center rounded-full bg-card">
-				{def.id === "in_progress" ? <span className={cn("size-1.5 rounded-full", fill)} /> : null}
-			</span>
-		</span>
-	);
 }
 
 /** One card around a list of task rows, rows split by hairlines. */
@@ -142,7 +117,7 @@ export function TaskCard({
 											onClick={(e) => e.stopPropagation()}
 											type="button"
 										>
-											{statusIconForDefinition(currentDef, "md")}
+											<TaskStatusIcon status={currentDef} />
 										</button>
 									</DropdownMenuTrigger>
 								</TooltipTrigger>
@@ -169,7 +144,7 @@ export function TaskCard({
 											task.status === def.id && "rounded-md bg-muted",
 										)}
 									>
-										{statusIconForDefinition(def, "sm")}
+										<TaskStatusIcon small status={def} />
 									</span>
 									<span className="truncate">{def.label}</span>
 								</DropdownMenuItem>
@@ -177,7 +152,9 @@ export function TaskCard({
 						</DropdownMenuContent>
 					</DropdownMenu>
 				) : (
-					<div className="flex items-center justify-center p-1">{statusIconForDefinition(currentDef, "md")}</div>
+					<div className="flex items-center justify-center p-1">
+						<TaskStatusIcon status={currentDef} />
+					</div>
 				)}
 				<div className="min-w-0 flex-1">
 					<div className="flex min-w-0 items-center gap-2">

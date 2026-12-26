@@ -177,9 +177,11 @@
 	"agent": {
 		"addModel": "Modell hinzufügen",
 		"give": "Einem Agenten geben",
+		"giveOther": "Einem anderen Agenten geben",
 		"noModel": "Ein Agent braucht ein KI-Modell. Hier gibt es noch keines.",
 		"open": "Chat öffnen",
 		"prompt": "Erledige diese Aufgabe: {{title}}",
+		"promptAgain": "Erledige diese Aufgabe: {{title}}\n\nJemand hat schon daran gearbeitet. Lies zuerst ihre Kommentare und mach dort weiter.",
 		"started": "Ein Agent ist dran."
 	}
 }

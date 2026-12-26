@@ -1,4 +1,4 @@
-import { CheckCircle2, HelpCircle, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "../../../platform/i18n.ts";
 import { showsRecord } from "../../../platform/point.ts";
@@ -22,11 +22,11 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../../ui-core/components/ui/tooltip.tsx";
 import { cn } from "../../../ui-core/utils.ts";
 import { called } from "../api.ts";
-import { TASK_STATUS_FILLS } from "../lib/task-status-styles.ts";
 import type { Task, TaskStatusDefinition } from "../src/schema/types.ts";
 import { BUILTIN_TASK_STATUS_DEFINITIONS } from "../task-status-builtins.ts";
 import { TaskAssigneeLabel } from "./task-assignee-label.tsx";
 import { resolveTaskStatusLabel, TaskStatusBadge } from "./task-status-badge.tsx";
+import { TaskStatusIcon } from "./task-status-icon.tsx";
 
 interface TaskCardProps {
 	assigneeProfiles?: Map<string, { full_name: string; id: string }>;
@@ -37,34 +37,6 @@ interface TaskCardProps {
 	showAssignee?: boolean;
 	task: Task;
 	taskStatusDefinitions?: TaskStatusDefinition[];
-}
-
-export function statusIconForDefinition(def: TaskStatusDefinition, size: "sm" | "md" = "md") {
-	const dotSm = "h-2.5 w-2.5";
-	const dotMd = "h-3 w-3";
-	const dot = size === "sm" ? dotSm : dotMd;
-	if (def.id === "done" || def.color === "green") {
-		return (
-			<CheckCircle2
-				className={cn(size === "sm" ? "h-4 w-4" : "h-5 w-5", "text-emerald-600 dark:text-emerald-400")}
-			/>
-		);
-	}
-	if (def.id === "request") {
-		return (
-			<HelpCircle className={cn(size === "sm" ? "h-4 w-4" : "h-5 w-5", "text-orange-600 dark:text-orange-300")} />
-		);
-	}
-	if (def.id === "in_progress") {
-		return (
-			<Loader2
-				className={cn(size === "sm" ? "h-4 w-4" : "h-5 w-5", "animate-spin text-orange-500 dark:text-orange-300")}
-			/>
-		);
-	}
-	return (
-		<span className={cn("shrink-0 rounded-full", dot, TASK_STATUS_FILLS[def.color] ?? "bg-muted-foreground/40")} />
-	);
 }
 
 export function TaskCard({
@@ -200,7 +172,7 @@ export function TaskCard({
 											onClick={(e) => e.stopPropagation()}
 											type="button"
 										>
-											{statusIconForDefinition(currentDef, "md")}
+											<TaskStatusIcon status={currentDef} />
 										</button>
 									</DropdownMenuTrigger>
 								</TooltipTrigger>
@@ -227,7 +199,7 @@ export function TaskCard({
 											task.status === def.id && "rounded-md bg-muted",
 										)}
 									>
-										{statusIconForDefinition(def, "sm")}
+										<TaskStatusIcon small status={def} />
 									</span>
 									<span className="truncate">{def.label}</span>
 								</DropdownMenuItem>
@@ -235,7 +207,9 @@ export function TaskCard({
 						</DropdownMenuContent>
 					</DropdownMenu>
 				) : (
-					<div className="flex items-center justify-center p-1">{statusIconForDefinition(currentDef, "md")}</div>
+					<div className="flex items-center justify-center p-1">
+						<TaskStatusIcon status={currentDef} />
+					</div>
 				)}
 				<div className="min-w-0 flex-1">
 					<div className="flex min-w-0 flex-wrap items-center gap-2">

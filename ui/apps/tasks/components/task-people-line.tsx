@@ -90,10 +90,10 @@ export function TaskPeopleLine({
 					<span className="text-foreground">{t("agent.open")}</span>
 				</button>
 			) : null}
-			{chat === null && !disabled && give && !CLOSED.has(task.status) ? (
+			{!disabled && give && !CLOSED.has(task.status) ? (
 				<button className={triggerClassName} disabled={giving} onClick={() => void give(task)} type="button">
 					<Bot className="h-3.5 w-3.5 shrink-0 text-primary" />
-					<span className="text-foreground">{t("agent.give")}</span>
+					<span className="text-foreground">{t(chat === null ? "agent.give" : "agent.giveOther")}</span>
 				</button>
 			) : null}
 		</div>

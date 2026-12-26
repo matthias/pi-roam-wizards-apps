@@ -186,9 +186,13 @@ function activityOf(set: ChangeSet, own: ReadonlySet<string>): TaskActivity[] {
 		const { before = {}, after = {}, fields } = change;
 		const text = (value: unknown) => (value == null ? null : String(value));
 		if (fields.includes("status")) add("status", { from: text(before.status), to: text(after.status) });
-		if (fields.includes("assignee_kind") || fields.includes("assignee_id"))
+		// From one agent to another only the chat is another one.
+		const passed = fields.includes("chat") && before.chat != null && after.chat != null;
+		if (fields.includes("assignee_kind") || fields.includes("assignee_id") || passed)
 			add("assignee", { to: text(after.assignee_id) ?? (after.assignee_kind === "agent" ? AGENT : null) });
-		const rest = fields.filter((field) => !["status", "assignee_kind", "assignee_id", "order_index"].includes(field));
+		const rest = fields.filter(
+			(field) => !["status", "assignee_kind", "assignee_id", "chat", "order_index"].includes(field),
+		);
 		if (rest.length > 0) add("changed", { fields: rest });
 	}
 	return lines;

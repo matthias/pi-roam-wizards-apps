@@ -177,9 +177,11 @@
 	"agent": {
 		"addModel": "Add a model",
 		"give": "Give to an agent",
+		"giveOther": "Give to another agent",
 		"noModel": "An agent needs an AI model. There is none here yet.",
 		"open": "Open chat",
 		"prompt": "Do this task: {{title}}",
+		"promptAgain": "Do this task: {{title}}\n\nSomebody worked on it before. Read its comments first and go on from there.",
 		"started": "An agent is on it."
 	}
 }

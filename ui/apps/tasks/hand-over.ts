@@ -6,7 +6,7 @@ import { useChatsHere } from "../../platform/ask.tsx";
 import { useTranslation } from "../../platform/i18n.ts";
 import { useQueryClient } from "../../platform/query.ts";
 import { rowOf } from "../../platform/records.ts";
-import { called, createTask, updateTask } from "./api.ts";
+import { called, createTask, getTask, updateTask } from "./api.ts";
 import { AGENT } from "./lib/agent.ts";
 import type { Task, TaskCreateInput } from "./src/schema/types.ts";
 
@@ -32,6 +32,7 @@ export function useGiveToAgent() {
 			}
 			setGiving(true);
 			try {
+				const again = task.chat !== null || (await getTask(task.id)).comments.length > 0;
 				const chat = await chats.start(task.title.slice(0, 200), await placeOf(task.project_id));
 				await updateTask(task.id, {
 					chat: chat.id,
@@ -43,7 +44,10 @@ export function useGiveToAgent() {
 				try {
 					await chats.send(
 						chat,
-						{ at: [{ entity: called("task"), id: task.id }], text: t("agent.prompt", { title: task.title }) },
+						{
+							at: [{ entity: called("task"), id: task.id }],
+							text: t(again ? "agent.promptAgain" : "agent.prompt", { title: task.title }),
+						},
 						crypto.randomUUID(),
 					);
 				} catch (error) {

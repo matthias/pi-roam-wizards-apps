@@ -42,7 +42,7 @@ main :has(> [data-coding-hosted] > [data-coding-hosted-view] .wizards-app) {
 }
 
 /* The record by itself, for a guest of the project. */
-.wizards-in-place > .wizards-ui {
+.wizards-in-place > .wizards-ui:not(.wizards-app) {
 	flex: 1;
 	min-block-size: 0;
 	overflow-y: auto;
