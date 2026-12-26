@@ -1,6 +1,6 @@
 {
 	"name": "pi-roam-wizards-apps",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "wizards: contacts, offers, invoices, projects, tasks and time that people and agents work on together.",
 	"private": true,
 	"keywords": [

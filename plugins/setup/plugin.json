@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "wizards.setup",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"title": "Setup",
 	"description": "Sets up an organization: a place with the wizards apps you choose, installed for you if they are missing, and filled from its website and documents.",
 	"icon": "auto_awesome",

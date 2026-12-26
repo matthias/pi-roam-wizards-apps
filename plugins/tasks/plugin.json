@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "wizards.tasks",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"title": "Tasks",
 	"description": "One list of tasks for people and agents. Give one to an agent, and its chat starts.",
 	"icon": "task_alt",
