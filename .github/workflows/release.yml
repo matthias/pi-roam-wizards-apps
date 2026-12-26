@@ -1,0 +1,30 @@
+# A tag v… tests, hands the packages to npm and writes the release on GitHub (RELEASING.md). npm serves them once a
+# person has approved them there. While the repository variable NPM isn't "on", nothing goes to npm.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  id-token: write # npm knows this workflow by it; there is no token to keep
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CHROMIUM_BIN: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+      - run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: node scripts/release.ts publish --stage
+        if: vars.NPM == 'on'
+      - run: node scripts/release.ts notes "${GITHUB_REF_NAME#v}" | gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file -
+        env:
+          GH_TOKEN: ${{ github.token }}

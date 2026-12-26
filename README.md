@@ -36,6 +36,8 @@ npm test
 
 `node scripts/pack.ts` writes the packages to `.data/packages`; `node scripts/registry.ts` serves them from this machine, to try an installation before they are published.
 
+How changes get into the changelog, and how a release is made: [RELEASING.md](RELEASING.md).
+
 ## License
 
 [MIT](LICENSE). The figures in `ui/wizard` are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -93,7 +93,7 @@ export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 	const { files, packages } = reached(plugins);
 	for (const file of files) cpSync(file, join(folder, relative(ROOT, file)));
 	for (const plugin of plugins)
-		for (const beside of ["plugin.json", "README.md", "skills"]) {
+		for (const beside of ["plugin.json", "README.md", "CHANGELOG.md", "skills"]) {
 			const from = join(ROOT, "plugins", plugin, beside);
 			if (existsSync(from)) cpSync(from, join(folder, "plugins", plugin, beside), { recursive: true });
 		}
