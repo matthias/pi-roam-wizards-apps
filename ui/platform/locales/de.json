@@ -518,7 +518,7 @@
 		"installing": "Apps werden installiert …",
 		"making": "Wird eingerichtet …",
 		"wizards": "Wizards",
-		"wizardsHint": "Agenten, die eine ganze Aufgabe übernehmen und nachfragen, wenn sie dich brauchen. Eigene schreibst du im Studio.",
+		"wizardsHint": "Agenten, die eine ganze Aufgabe übernehmen und nachfragen, wenn sie dich brauchen.",
 		"start": "Einrichten",
 		"moves": "Ist schon in deinem Pi. Zieht mit allem, was darin ist, in die Organisation um."
 	},

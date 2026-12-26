@@ -14,7 +14,7 @@ Then choose **Start with Contacts** in the sidebar. It adds Contacts to your Pi,
 - A contact has as many e-mails and phones as it needs, and its page shows its offers, invoices and projects.
 - Two contacts that are the same: **Merge with another contact** in the menu of the page. Last changes takes it back.
 
-## The history: for other plugins, agents and wizards
+## The history: for other plugins and agents
 
 A contact's page shows what happened with it: e-mails, calls, meetings, what an agent did or waits for. Contacts reads no mailbox itself. Whoever does writes it here, with the action `log`:
 
