@@ -15,6 +15,8 @@ type Calls = Control["plain"];
 const ALL_APPS = `npm:${packageName("apps")}`;
 /** The plugins that run and write wizards. They are packages from a repository of their own, the studio under another licence. */
 export const WIZARDS = ["runner", "studio"] as const;
+/** Whether Setup offers the wizards. Turn it on once their packages are on npm: before that, installing them fails. */
+export const OFFERS_WIZARDS: boolean = false;
 /** The packages with one app, or the themes. Setup itself stays: `apps` doesn't bring it. */
 const ONE = new Set(
 	[...APPS.map(({ app }) => app.name).filter((name) => name !== "setup"), "themes"].map(

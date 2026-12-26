@@ -30,7 +30,7 @@ import type { AppThing } from "../../kit/kind.ts";
 import { OrganizationStart } from "../../ui/platform/organization-start.tsx";
 import { APPS } from "./all.ts";
 import { organizationMessages as messages, OrganizationPlace, parts as setup } from "./contract.ts";
-import { INSTALLED, install, installWizards, lacksWizards } from "./install.ts";
+import { INSTALLED, install, installWizards, lacksWizards, OFFERS_WIZARDS } from "./install.ts";
 import { makeOrganization, thereOf } from "./make.ts";
 
 const INFO = ["info"] as const;
@@ -133,7 +133,7 @@ function SetUp({ onBusy }: { readonly onBusy: (busy: boolean) => void }) {
 			doing={doing}
 			error={starting.error}
 			installs={control.kind === "ready"}
-			offersWizards={control.kind === "ready" && lacksWizards(control.held)}
+			offersWizards={OFFERS_WIZARDS && control.kind === "ready" && lacksWizards(control.held)}
 			onStart={async (name, picked, wizards) => {
 				const chosen = [...picked, setup.app.name];
 				onBusy(true);
