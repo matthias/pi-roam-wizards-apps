@@ -8,4 +8,4 @@ const NAMED: Readonly<Record<string, string>> = {
 };
 
 /** The package with the plugin `name`, or with all apps (`apps`). */
-export const packageName = (name: string) => `@wizards/pi-roam-${NAMED[name] ?? name}`;
+export const packageName = (name: string) => `@getwizards/pi-roam-${NAMED[name] ?? name}`;

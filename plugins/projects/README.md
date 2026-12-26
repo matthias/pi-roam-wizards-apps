@@ -3,7 +3,7 @@
 Projects with their team, phases, schedule and notes.
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-projects
+pi-roam plugin install npm:@getwizards/pi-roam-projects
 ```
 
 Then choose **Start with Projects** in the sidebar. It adds Projects to your Pi, or to an organization you have there.

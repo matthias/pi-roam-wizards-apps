@@ -3,7 +3,7 @@
 Colours for Pi and the wizards apps in it. Everyone picks their own in the settings, under Themes.
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-themes
+pi-roam plugin install npm:@getwizards/pi-roam-themes
 ```
 
 It needs none of the other apps.

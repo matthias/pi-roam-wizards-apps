@@ -3,7 +3,7 @@
 What your organization knows: pages, documents and frequent questions.
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-knowledge
+pi-roam plugin install npm:@getwizards/pi-roam-knowledge
 ```
 
 Then choose **Start with Knowledge** in the sidebar. It adds Knowledge to your Pi, or to an organization you have there.

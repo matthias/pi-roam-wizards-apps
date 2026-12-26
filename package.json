@@ -7,12 +7,12 @@
 		"pi-roam-plugin"
 	],
 	"license": "MIT",
-	"homepage": "https://github.com/wizards-hq/pi-roam-wizards-apps#readme",
+	"homepage": "https://github.com/matthias/pi-roam-wizards-apps#readme",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/wizards-hq/pi-roam-wizards-apps.git"
+		"url": "git+https://github.com/matthias/pi-roam-wizards-apps.git"
 	},
-	"bugs": "https://github.com/wizards-hq/pi-roam-wizards-apps/issues",
+	"bugs": "https://github.com/matthias/pi-roam-wizards-apps/issues",
 	"type": "module",
 	"engines": {
 		"node": ">=26.15.1"

@@ -3,7 +3,7 @@
 Your organization in one place: name, address, tax details, bank account, logo, brand, prices, and tables of your own.
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-organization
+pi-roam plugin install npm:@getwizards/pi-roam-organization
 ```
 
 Then choose **Start with Organization** in the sidebar. It adds Organization to your Pi, or to an organization you have there.

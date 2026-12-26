@@ -3,7 +3,7 @@
 One list of tasks for people and agents.
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-tasks
+pi-roam plugin install npm:@getwizards/pi-roam-tasks
 ```
 
 Then choose **Start with Tasks** in the sidebar. It adds Tasks to your Pi, or to an organization you have there.

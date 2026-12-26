@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The first version on npm, in the packages of `@getwizards`.
+
 ## [0.1.0] - 2026-12-26
 
 ### New

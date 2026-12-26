@@ -3,7 +3,7 @@
 Offers written in blocks by you and an agent, sent as a PDF.
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-offers
+pi-roam plugin install npm:@getwizards/pi-roam-offers
 ```
 
 Then choose **Start with Offers** in the sidebar. It adds Offers to your Pi, or to an organization you have there.

@@ -96,7 +96,7 @@ let organization: WorkspaceId;
 
 it("installs one app alone, which works", async () => {
 	assert.deepEqual(await running(0), []);
-	await add("npm:@wizards/pi-roam-contacts");
+	await add("npm:@getwizards/pi-roam-contacts");
 	assert.deepEqual(await running(1), ["contacts"]);
 	pi = PI_WORKSPACE;
 	book = await make(pi, contacts.kind.name, "Contacts");
@@ -108,7 +108,7 @@ it("installs one app alone, which works", async () => {
 });
 
 it("takes a second app beside it", async () => {
-	await add("npm:@wizards/pi-roam-tasks");
+	await add("npm:@getwizards/pi-roam-tasks");
 	assert.deepEqual((await running(2)).toSorted(), ["contacts", "tasks"]);
 	const { data } = await control();
 	const problems = data.plugins.rows.filter(({ manifest }) => manifest === null);
@@ -116,13 +116,13 @@ it("takes a second app beside it", async () => {
 });
 
 it("brings the other apps with Setup, and keeps what the first one has", async () => {
-	await add("npm:@wizards/pi-roam-wizards-apps-setup");
+	await add("npm:@getwizards/pi-roam-wizards-apps-setup");
 	await install(await control(), ["contacts", "offers", "invoices"], context);
 	assert.equal((await running(APPS.length)).length, APPS.length);
 	const { data } = await control();
 	assert.deepEqual(
-		data.sources.rows.map(({ source }) => source).filter((source) => source.includes("@wizards/")),
-		["npm:@wizards/pi-roam-apps", "npm:@wizards/pi-roam-wizards-apps-setup"],
+		data.sources.rows.map(({ source }) => source).filter((source) => source.includes("@getwizards/")),
+		["npm:@getwizards/pi-roam-apps", "npm:@getwizards/pi-roam-wizards-apps-setup"],
 	);
 	assert.deepEqual(await found(pi, book), ["Müller Möbel"]);
 });
