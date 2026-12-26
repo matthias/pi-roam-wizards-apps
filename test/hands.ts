@@ -47,8 +47,11 @@ export function hands(page: () => OpenedPage) {
 		);
 		await once("the folder's field", 'document.activeElement?.matches("input")');
 		await type(tmpdir());
-		await once("the folder", `document.querySelector("[role=option]") !== null`);
-		await pause(800);
+		// The menu lists other rows until the machine has answered for the path: Enter before that takes none.
+		await once(
+			"the folder",
+			`document.querySelector('[role=option][data-highlighted]:not([data-disabled], [aria-disabled=true])')?.textContent.startsWith(${JSON.stringify(`Use ${tmpdir()}`)})`,
+		);
 		await page().browser.call("Input.dispatchKeyEvent", {
 			type: "keyDown",
 			key: "Enter",
