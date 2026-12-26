@@ -4,4 +4,4 @@
 
 ### New
 
-- First release: projects with their team, phases, schedule and notes.
+- First release: every project of your Pi with its team, phases, schedule and notes.
