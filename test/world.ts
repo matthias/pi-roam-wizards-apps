@@ -273,7 +273,6 @@ export async function sampleRecords(
 			...task({
 				title: "Startseite entwerfen",
 				status: "in_progress",
-				priority: "high",
 				assignee_id: lena!,
 				phase_id: phase!,
 			}),
@@ -283,9 +282,8 @@ export async function sampleRecords(
 			title: "Texte der alten Website sammeln",
 			assignee_kind: "agent",
 			project_id: project,
-			due_date: "2027-01-08",
 		}),
-		task({ title: "Hosting vergleichen", status: "backlog", priority: "low" }),
+		task({ title: "Hosting vergleichen", status: "todo" }),
 		task({ title: "Logo freigeben lassen", status: "done", assignee_id: jonas! }),
 		{
 			entity: "comment",

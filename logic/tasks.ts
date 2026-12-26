@@ -1,43 +1,42 @@
-// The states a task goes through: the ones every organization starts with, and those an organization keeps in its settings.
+// The states a task goes through, the same for a person and an agent.
 
-import { type Words, words } from "../kit/define.ts";
+import { type StoredRow, type Words, words } from "../kit/define.ts";
 
-export type TaskStatus = {
-	readonly id: string;
-	readonly label: string;
-	readonly color: string;
-	readonly locked?: boolean;
-};
+export const STATES = {
+	todo: { label: words("Planned", "Geplant"), color: "slate" },
+	in_progress: { label: words("Working", "In Arbeit"), color: "blue" },
+	request: { label: words("Waiting for you", "Wartet auf dich"), color: "orange" },
+	done: { label: words("Done", "Erledigt"), color: "green" },
+	cancelled: { label: words("Cancelled", "Abgebrochen"), color: "zinc" },
+} as const satisfies Readonly<Record<string, { readonly label: Words; readonly color: string }>>;
 
-/** What an organization starts with. The locked ones stay: the app itself writes or reads them. */
-export const STATUSES: readonly {
-	readonly id: string;
-	readonly label: Words;
-	readonly color: string;
-	readonly locked: boolean;
-}[] = [
-	{ id: "backlog", label: words("Backlog", "Backlog"), color: "slate", locked: true },
-	{ id: "todo", label: words("To do", "Zu erledigen"), color: "blue", locked: true },
-	{ id: "in_progress", label: words("In progress", "In Arbeit"), color: "orange", locked: true },
-	{ id: "in_review", label: words("In review", "Zur Prüfung"), color: "purple", locked: true },
-	{ id: "request", label: words("Request", "Anfrage"), color: "orange", locked: false },
-	{ id: "done", label: words("Done", "Erledigt"), color: "green", locked: true },
-	{ id: "cancelled", label: words("Cancelled", "Abgebrochen"), color: "zinc", locked: true },
-	{ id: "blocked", label: words("Blocked", "Blockiert"), color: "red", locked: true },
-];
+export type TaskState = keyof typeof STATES;
+
+export const isState = (status: unknown): status is TaskState => typeof status === "string" && status in STATES;
 
 /** A task in one of these needs nobody any more. */
-export const CLOSED: ReadonlySet<string> = new Set(["done", "cancelled"]);
+export const CLOSED: ReadonlySet<string> = new Set<TaskState>(["done", "cancelled"]);
 
-/** The states kept in the settings as JSON; the ones an organization starts with when there are none. */
-export function statusesOf(kept: unknown, language: keyof Words): TaskStatus[] {
-	if (typeof kept === "string" && kept !== "") {
-		try {
-			const list = JSON.parse(kept) as TaskStatus[];
-			if (Array.isArray(list) && list.length > 0) return list;
-		} catch {
-			// Written by hand and broken: the usual ones.
-		}
-	}
-	return STATUSES.map((status) => ({ ...status, label: status.label[language] }));
+/** What a state from before is now: once there were more, and an organization had its own. */
+export function stateOf({ status, completed_at }: StoredRow): TaskState {
+	if (isState(status)) return status;
+	if (status === "in_review" || status === "blocked") return "request";
+	return completed_at ? "done" : "todo";
+}
+
+export type ChatNow = {
+	readonly run: "idle" | "busy" | "failed" | "stopped";
+	readonly answered: boolean;
+};
+
+/**
+ * The state of a task an agent has, from its chat (`undefined`: gone). An agent that stopped without saying "done" waits
+ * for somebody. A task put back to "Planned", or closed, stays so.
+ */
+export function stateFrom(status: TaskState, chat: ChatNow | undefined): TaskState {
+	if (status !== "in_progress" && status !== "request") return status;
+	if (chat === undefined) return "request";
+	if (chat.run === "busy") return "in_progress";
+	// Just started: its first message is on the way.
+	return chat.run === "idle" && !chat.answered ? status : "request";
 }

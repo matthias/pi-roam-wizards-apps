@@ -4,6 +4,7 @@ import { useNavigate } from "../../../platform/router.tsx";
 import { useCreateTaskMutation } from "../complex-optimistic-mutations.ts";
 import { NewTaskDialog } from "../components/new-task-dialog.tsx";
 import { TasksTopbarActions } from "../components/tasks-topbar-actions.tsx";
+import { useCreateAndGive } from "../hand-over.ts";
 import { tasksPaths } from "../lib/tasks-routes.ts";
 import { useTeamMembersCatalogQuery } from "../people.ts";
 import type { TaskCreateInput } from "../src/schema/types.ts";
@@ -20,6 +21,7 @@ export function useTasksTopbarActions() {
 	const settingsQuery = useTaskSettingsQuery();
 	const teamMembersCatalogQuery = useTeamMembersCatalogQuery();
 	const createTaskMutation = useCreateTaskMutation();
+	const create = useCreateAndGive(createTaskMutation.mutateAsync);
 
 	const taskStatusDefinitions = settingsQuery.data?.task_status_definitions ?? BUILTIN_TASK_STATUS_DEFINITIONS;
 
@@ -37,12 +39,12 @@ export function useTasksTopbarActions() {
 
 	const handleCreateTaskSubmit = useCallback(
 		async (data: TaskCreateInput) => {
-			const created = await createTaskMutation.mutateAsync(data);
+			const created = await create(data);
 			setCreateTaskOpen(false);
 			setCreateAgentTypeKey(null);
 			navigate(tasksPaths.taskDetail(created.id));
 		},
-		[createTaskMutation, navigate],
+		[create, navigate],
 	);
 
 	const pageActions = useMemo(

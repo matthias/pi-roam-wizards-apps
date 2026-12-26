@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "../../../platform/i18n.ts";
 import { Button } from "../../../ui-core/components/ui/button.tsx";
 import { Checkbox } from "../../../ui-core/components/ui/checkbox.tsx";
-import { DatePicker } from "../../../ui-core/components/ui/date-picker.tsx";
 import {
 	Dialog,
 	DialogContent,
@@ -20,7 +19,7 @@ import {
 } from "../../../ui-core/components/ui/select.tsx";
 import { cn } from "../../../ui-core/utils.ts";
 import type { TeamMemberCatalogRow } from "../people.ts";
-import type { TaskPriority, TaskStatusDefinition, TaskUpdateInput } from "../src/schema/types.ts";
+import type { TaskStatusDefinition, TaskUpdateInput } from "../src/schema/types.ts";
 import { TaskAssigneePicker, type TaskAssigneeValue } from "./task-assignee-picker.tsx";
 
 interface TasksBulkEditDialogProps {
@@ -30,11 +29,9 @@ interface TasksBulkEditDialogProps {
 	selectedCount: number;
 	taskStatusDefinitions: TaskStatusDefinition[];
 	teamMembersCatalog?: TeamMemberCatalogRow[];
-	teamMembersLoading?: boolean;
 }
 
 const EMPTY_ASSIGNEE: TaskAssigneeValue = {
-	collaborator_user_ids: [],
 	primary_assignee_agent_type_key: null,
 	primary_assignee_kind: "none",
 	primary_assignee_user_id: null,
@@ -47,21 +44,16 @@ export function TasksBulkEditDialog({
 	selectedCount,
 	taskStatusDefinitions,
 	teamMembersCatalog = [],
-	teamMembersLoading = false,
 }: TasksBulkEditDialogProps) {
 	const { t } = useTranslation("tasks");
 
 	// Selection states (which fields to update)
 	const [updateStatus, setUpdateStatus] = useState(false);
-	const [updatePriority, setUpdatePriority] = useState(false);
 	const [updateAssignee, setUpdateAssignee] = useState(false);
-	const [updateDueDate, setUpdateDueDate] = useState(false);
 
 	// Field values
 	const [status, setStatus] = useState<string>(taskStatusDefinitions[0]?.id ?? "todo");
-	const [priority, setPriority] = useState<TaskPriority>("medium");
 	const [assignee, setAssignee] = useState<TaskAssigneeValue>(EMPTY_ASSIGNEE);
-	const [dueDate, setDueDate] = useState<string | null>(null);
 
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -79,19 +71,10 @@ export function TasksBulkEditDialog({
 				input.status = status;
 				hasUpdates = true;
 			}
-			if (updatePriority) {
-				input.priority = priority;
-				hasUpdates = true;
-			}
 			if (updateAssignee) {
 				input.primary_assignee_kind = assignee.primary_assignee_kind;
 				input.primary_assignee_user_id = assignee.primary_assignee_user_id;
 				input.primary_assignee_agent_type_key = assignee.primary_assignee_agent_type_key;
-				input.collaborator_user_ids = assignee.collaborator_user_ids;
-				hasUpdates = true;
-			}
-			if (updateDueDate) {
-				input.due_date = dueDate;
 				hasUpdates = true;
 			}
 
@@ -110,19 +93,7 @@ export function TasksBulkEditDialog({
 				setSubmitting(false);
 			}
 		},
-		[
-			updateStatus,
-			status,
-			updatePriority,
-			priority,
-			updateAssignee,
-			assignee,
-			updateDueDate,
-			dueDate,
-			onSubmit,
-			onClose,
-			t,
-		],
+		[updateStatus, status, updateAssignee, assignee, onSubmit, onClose, t],
 	);
 
 	return (
@@ -171,57 +142,6 @@ export function TasksBulkEditDialog({
 							</div>
 						</div>
 
-						{/* Priority Field */}
-						<div className="flex items-start gap-3.5 py-3">
-							<div className="flex h-8 items-center">
-								<Checkbox checked={updatePriority} onCheckedChange={(val) => setUpdatePriority(!!val)} />
-							</div>
-							<div className="min-w-0 flex-1 space-y-1.5">
-								<Label
-									className={cn("font-medium text-xs", !updatePriority && "text-muted-foreground opacity-60")}
-									htmlFor="bulk-priority"
-								>
-									{t("form.priority")}
-								</Label>
-								<Select
-									disabled={!updatePriority}
-									onValueChange={(v) => setPriority(v as TaskPriority)}
-									value={priority}
-								>
-									<SelectTrigger className="h-8 w-full rounded-[4px]" id="bulk-priority">
-										<SelectValue>{t(`priority.${priority}`)}</SelectValue>
-									</SelectTrigger>
-									<SelectContent>
-										{(["critical", "high", "medium", "low"] as const).map((p) => (
-											<SelectItem key={p} value={p}>
-												{t(`priority.${p}`)}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
-						</div>
-
-						{/* Due Date Field */}
-						<div className="flex items-start gap-3.5 py-3">
-							<div className="flex h-8 items-center">
-								<Checkbox checked={updateDueDate} onCheckedChange={(val) => setUpdateDueDate(!!val)} />
-							</div>
-							<div className="min-w-0 flex-1 space-y-1.5">
-								<Label
-									className={cn("font-medium text-xs", !updateDueDate && "text-muted-foreground opacity-60")}
-								>
-									{t("form.dueDate")}
-								</Label>
-								<DatePicker
-									className="w-full"
-									disabled={!updateDueDate}
-									onChange={setDueDate}
-									value={dueDate}
-								/>
-							</div>
-						</div>
-
 						{/* Assignee Picker */}
 						<div className="flex items-start gap-3.5 py-3 last:pb-0">
 							<div className="flex h-8 items-center">
@@ -231,7 +151,6 @@ export function TasksBulkEditDialog({
 								<TaskAssigneePicker
 									catalog={teamMembersCatalog}
 									disabled={!updateAssignee}
-									loading={teamMembersLoading}
 									onChange={setAssignee}
 									value={assignee}
 								/>
@@ -245,10 +164,7 @@ export function TasksBulkEditDialog({
 						<Button onClick={onClose} type="button" variant="outline">
 							{t("edit.cancel")}
 						</Button>
-						<Button
-							disabled={submitting || !(updateStatus || updatePriority || updateAssignee || updateDueDate)}
-							type="submit"
-						>
+						<Button disabled={submitting || !(updateStatus || updateAssignee)} type="submit">
 							{t("edit.save")}
 						</Button>
 					</DialogFooter>

@@ -33,8 +33,8 @@ export type Prompt = { readonly at: readonly PointedAt[]; readonly passage?: str
 export type Chats = {
 	/** The last used first. */
 	readonly here: readonly Chat[];
-	/** Starts a chat; none: the person may not start one here. */
-	readonly start?: (name: string) => Promise<Chat>;
+	/** Starts a chat, in `place` if one may there; none: the person may not start one here. */
+	readonly start?: (name: string, place?: string) => Promise<Chat>;
 	send(chat: Chat, prompt: Prompt, requestId: string): Promise<void>;
 	open(chat: Chat): void;
 	/** Adds a model provider; there while no model answers here. */

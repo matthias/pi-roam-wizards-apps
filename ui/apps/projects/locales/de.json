@@ -105,7 +105,8 @@
 			"expand": "Vollansicht öffnen",
 			"close": "Schließen"
 		},
-		"done": "erledigt"
+		"done": "erledigt",
+		"agent": "Agent"
 	},
 	"create": {
 		"noClient": "Kein Kunde"

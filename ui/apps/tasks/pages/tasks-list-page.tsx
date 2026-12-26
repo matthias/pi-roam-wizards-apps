@@ -95,7 +95,6 @@ export function TasksListPage() {
 		groupBy: "status",
 		status: "all",
 		assignee: "all",
-		priority: "all",
 	});
 	const [page, setPage] = useState(1);
 	const [assigneeKind, setAssigneeKind] = useState<TasksAssigneeKind>("");
@@ -128,11 +127,10 @@ export function TasksListPage() {
 			status: filters.status === "all" ? undefined : filters.status,
 			assigned_to: filters.assignee === "all" || filters.assignee === "unassigned" ? undefined : filters.assignee,
 			assignee_kind: filters.assignee === "unassigned" ? "none" : assigneeKind || undefined,
-			priority: filters.priority === "all" ? undefined : filters.priority,
 			sortBy,
 			sortOrder,
 		}),
-		[page, pageSize, search, filters.status, filters.assignee, filters.priority, assigneeKind, sortBy, sortOrder],
+		[page, pageSize, search, filters.status, filters.assignee, assigneeKind, sortBy, sortOrder],
 	);
 
 	const tasksQuery = useTasksListQuery(listParams);
@@ -315,8 +313,7 @@ export function TasksListPage() {
 		[t, updateListMutation],
 	);
 
-	const hasActiveFilters =
-		filters.status !== "all" || filters.assignee !== "all" || filters.priority !== "all" || assigneeKind !== "";
+	const hasActiveFilters = filters.status !== "all" || filters.assignee !== "all" || assigneeKind !== "";
 
 	const assigneeOptions = useMemo(
 		() =>
@@ -416,7 +413,6 @@ export function TasksListPage() {
 													groupBy: filters.groupBy,
 													status: "all",
 													assignee: "all",
-													priority: "all",
 												});
 											}}
 											type="button"
@@ -521,7 +517,6 @@ export function TasksListPage() {
 													groupBy: filters.groupBy,
 													status: "all",
 													assignee: "all",
-													priority: "all",
 												});
 											}}
 											type="button"
@@ -565,7 +560,6 @@ export function TasksListPage() {
 				selectedCount={selectedIds.size}
 				taskStatusDefinitions={taskStatusDefinitions}
 				teamMembersCatalog={teamMembersCatalogQuery.data ?? []}
-				teamMembersLoading={teamMembersCatalogQuery.isLoading}
 			/>
 
 			<AlertDialog onOpenChange={setBulkDeleteOpen} open={bulkDeleteOpen}>

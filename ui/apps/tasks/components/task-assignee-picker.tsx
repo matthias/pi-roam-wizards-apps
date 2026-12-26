@@ -11,15 +11,12 @@ import {
 	CommandList,
 } from "../../../ui-core/components/ui/command.tsx";
 import { Label } from "../../../ui-core/components/ui/label.tsx";
-import { MultiSelect } from "../../../ui-core/components/ui/multi-select.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "../../../ui-core/components/ui/popover.tsx";
-import { AGENT_OPTIONS } from "../lib/agent.ts";
 import { resolveTaskAssigneeLabel } from "../lib/format-assignee.ts";
 import { buildAssigneeProfileMap, memberOptions as memberOptionsOf, type TeamMemberCatalogRow } from "../people.ts";
 import type { PrimaryAssigneeKind } from "../src/schema/types.ts";
 
 export interface TaskAssigneeValue {
-	collaborator_user_ids: string[];
 	primary_assignee_agent_type_key: string | null;
 	primary_assignee_kind: PrimaryAssigneeKind;
 	primary_assignee_user_id: string | null;
@@ -28,7 +25,6 @@ export interface TaskAssigneeValue {
 interface TaskAssigneePickerProps {
 	catalog: TeamMemberCatalogRow[];
 	disabled?: boolean;
-	loading?: boolean;
 	onChange: (value: TaskAssigneeValue) => void;
 	value: TaskAssigneeValue;
 }
@@ -176,13 +172,11 @@ export function UnifiedAssigneeSelector({
 	);
 }
 
-export function TaskAssigneePicker({ value, onChange, catalog, disabled, loading = false }: TaskAssigneePickerProps) {
+export function TaskAssigneePicker({ value, onChange, catalog, disabled }: TaskAssigneePickerProps) {
 	const { t } = useTranslation("tasks");
 	const [open, setOpen] = useState(false);
 
 	const assigneeProfiles = useMemo(() => buildAssigneeProfileMap(catalog), [catalog]);
-
-	const memberOptions = useMemo(() => memberOptionsOf(catalog), [catalog]);
 
 	const primaryProfile = resolvePrimaryAssigneeProfile(value, assigneeProfiles);
 	const primaryLabel = resolveTaskAssigneeLabel(
@@ -229,7 +223,7 @@ export function TaskAssigneePicker({ value, onChange, catalog, disabled, loading
 					</PopoverTrigger>
 					<PopoverContent align="start" className="w-72 p-0">
 						<UnifiedAssigneeSelector
-							agentOptions={AGENT_OPTIONS}
+							agentOptions={[]}
 							catalog={catalog}
 							onChange={onChange}
 							onSelect={() => setOpen(false)}
@@ -238,32 +232,6 @@ export function TaskAssigneePicker({ value, onChange, catalog, disabled, loading
 					</PopoverContent>
 				</Popover>
 			</div>
-
-			{value.primary_assignee_kind !== "none" ? (
-				<div className="space-y-2">
-					<Label>{t("form.collaborators")}</Label>
-					{loading ? (
-						<p className="text-muted-foreground text-sm">{t("form.assigneeLoading")}</p>
-					) : memberOptions.length === 0 ? (
-						<p className="text-muted-foreground text-sm">{t("form.assigneeNoMembers")}</p>
-					) : (
-						<MultiSelect
-							className="w-full min-w-0"
-							deduplicateOptions
-							defaultValue={value.collaborator_user_ids}
-							disabled={disabled}
-							onValueChange={(ids) =>
-								onChange({
-									...value,
-									collaborator_user_ids: ids,
-								})
-							}
-							options={memberOptions}
-							placeholder={t("form.selectCollaborators")}
-						/>
-					)}
-				</div>
-			) : null}
 		</div>
 	);
 }

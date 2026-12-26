@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { createTimeEntry, deleteTimeEntry, joinTask, type TimeEntry, updateTimeEntry } from "../api.ts";
+import { createTimeEntry, deleteTimeEntry, type TimeEntry, updateTimeEntry } from "../api.ts";
 import type { EntryDialogDraft, EntryDialogResult } from "../components/calendar/calendar-entry-dialog.tsx";
 import { minutesToTime } from "../components/calendar/calendar-utils.ts";
 import { optimisticId, useOptimisticTimeTracking } from "./use-optimistic-time-tracking.ts";
@@ -84,9 +84,6 @@ export function useCalendarEntryOperations(userId: string, weekStart: string, sa
 							}),
 					);
 				});
-				if (result.taskId) {
-					void joinTask(result.taskId, userId).catch(() => {});
-				}
 				return;
 			}
 

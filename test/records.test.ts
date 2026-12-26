@@ -371,7 +371,7 @@ describe("tasks", () => {
 		assert.partialDeepStrictEqual(history[0]!.changes[0], { before: { status: "todo" }, after: { status: "done" } });
 		await assert.rejects(
 			company.change("tasks", ANN, [{ entity: "task", id: id!, set: { status: "finished" } }]),
-			/There are: backlog, todo/,
+			/is one of: todo, in_progress, request, done, cancelled/,
 		);
 	});
 

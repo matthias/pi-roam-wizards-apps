@@ -196,14 +196,21 @@ const inSpan = (entity: string, person: string, more: NonNullable<Query["filter"
 		signal,
 	);
 
-/** A person's week: its entries, and the lines they stand in, those kept empty, and those of the tasks they have. */
+/**
+ * A person's week: its entries, and the lines they stand in, those kept empty, those of the tasks they have, and of the open ones they
+ * logged time on in the four weeks before.
+ */
 export async function getTimeTrackingWeek(week: string, person: string, signal?: AbortSignal) {
 	const end = format(addDays(parseISO(week), 6), "yyyy-MM-dd");
-	const [entries, lines, assigned, along, projects, phases, onInvoices] = await Promise.all([
+	const before = span(
+		format(addDays(parseISO(week), -28), "yyyy-MM-dd"),
+		format(addDays(parseISO(week), -1), "yyyy-MM-dd"),
+	);
+	const [entries, lines, earlier, tasks, projects, phases, onInvoices] = await Promise.all([
 		inSpan("entry", person, span(week, end), signal),
 		inSpan("line", person, [equal("week_start", week)], signal),
-		allOf({ entity: "tasks.task", filter: [equal("assignee_id", person)] }, signal),
-		allOf({ entity: "tasks.task", filter: [{ field: "collaborators", is: "has", value: person }] }, signal),
+		inSpan("entry", person, before, signal),
+		allOf({ entity: "tasks.task" }, signal),
 		allOf({ entity: "projects.project" }, signal),
 		allOf({ entity: "projects.phase" }, signal),
 		allOf({ entity: "invoices.billed_time", filter: span(week, end) }, signal),
@@ -221,7 +228,9 @@ export async function getTimeTrackingWeek(week: string, person: string, signal?:
 			of.map((row) => [row.id, { start_date: textOf(row.start_date), end_date: textOf(row.end_date) }] as const),
 		);
 	const [projectDates, phaseDates] = [datesOf(projects), datesOf(phases)];
-	for (const task of new Map([...assigned, ...along].map((row) => [row.id, row])).values()) {
+	const worked = new Set(earlier.map(({ task_id }) => task_id));
+	for (const task of tasks) {
+		if (task.assignee_id !== person && !worked.has(task.id)) continue;
 		if (shown.has(task.id) || CLOSED.has(String(task.status))) continue;
 		const line = { ...task, discipline: null, task_id: task.id, task_id_title: task.title ?? null };
 		const row = trackingRow(`task-${task.id}`, line, known);
@@ -271,17 +280,6 @@ export const updateTimeEntry = async (id: string, patch: Partial<EntryInput>): P
 
 export async function deleteTimeEntry(id: string): Promise<void> {
 	await writable("time").change([{ entity: "entry", id, remove: true }]);
-}
-
-/** Adds somebody who logs time on a task to its collaborators: it then shows in their next weeks too. */
-export async function joinTask(id: string, person: string): Promise<void> {
-	if (!isEditable("tasks")) return;
-	const task = await rowOf("tasks.task", id);
-	const along = String(task.collaborators ?? "")
-		.split(",")
-		.filter(Boolean);
-	if (task.assignee_id === person || along.includes(person)) return;
-	await writable("tasks").change([{ entity: "task", id, set: { collaborators: [...along, person].join(",") } }]);
 }
 
 /** Takes a line out of its week, with the time logged in it. */

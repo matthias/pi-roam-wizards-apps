@@ -2,7 +2,7 @@
 
 import type { Plain, PlainRow } from "../../../kit/define.ts";
 import type { ChangeSet, Query, RecordPage } from "../../../kit/shapes.ts";
-import { statusesOf } from "../../../logic/tasks.ts";
+import { STATES } from "../../../logic/tasks.ts";
 import { language } from "../../platform/i18n.ts";
 import { allOf, differing, ONLY, reach, records, rowOf, writable } from "../../platform/records.ts";
 import { AGENT } from "./lib/agent.ts";
@@ -14,19 +14,23 @@ import type {
 	TaskDetail,
 	TaskSettings,
 	TaskSettingsUpdateInput,
+	TaskStatusDefinition,
 	TasksPaginatedResponse,
 	TasksQueryParams,
 	TaskUpdateInput,
 } from "./src/schema/types.ts";
 
+/** The states of a task, for the pages. */
+export const states = (language: "de" | "en"): TaskStatusDefinition[] =>
+	Object.entries(STATES).map(([id, { label, color }]) => ({ id, label: label[language], color }));
+
 /** The name of an entity of the tasks on the page of the app shown. */
 export const called = (entity: string) => (records().app === "tasks" ? entity : `tasks.${entity}`);
 
 const KINDS = { none: "none", person: "user", agent: "agent" } as const;
-const listOf = (text: unknown) => (text ? String(text).split(",").filter(Boolean) : []);
 
 export function taskOf(row: PlainRow): Task {
-	const { assignee_kind, assignee_id, collaborators, ...rest } = row as PlainRow & {
+	const { assignee_kind, assignee_id, ...rest } = row as PlainRow & {
 		assignee_kind: keyof typeof KINDS;
 	};
 	return {
@@ -34,7 +38,6 @@ export function taskOf(row: PlainRow): Task {
 		primary_assignee_kind: KINDS[assignee_kind],
 		primary_assignee_user_id: assignee_id as string | null,
 		primary_assignee_agent_type_key: assignee_kind === "agent" ? AGENT : null,
-		collaborator_user_ids: listOf(collaborators),
 		order_index: Number(row.order_index ?? 0),
 	};
 }
@@ -45,7 +48,6 @@ function stored(input: TaskUpdateInput): Record<string, Plain> {
 		primary_assignee_kind: kind,
 		primary_assignee_user_id: person,
 		primary_assignee_agent_type_key: _,
-		collaborator_user_ids: along,
 		...rest
 	} = input;
 	const set: Record<string, Plain> = {};
@@ -54,7 +56,6 @@ function stored(input: TaskUpdateInput): Record<string, Plain> {
 		set.assignee_kind = kind === "user" ? "person" : kind;
 		set.assignee_id = kind === "user" ? (person ?? null) : null;
 	}
-	if (along !== undefined) set.collaborators = along.join(",") || null;
 	return set;
 }
 
@@ -64,7 +65,6 @@ function queryOf(params: TasksQueryParams): Query {
 		if (value) filter.push({ field, is: "equal", value });
 	};
 	equal("status", params.status);
-	equal("priority", params.priority);
 	equal("project_id", params.project_id);
 	equal("assignee_id", params.assigned_to);
 	if (params.assignee_kind) equal("assignee_kind", params.assignee_kind === "user" ? "person" : params.assignee_kind);
@@ -142,22 +142,12 @@ export async function getTaskSettings(signal?: AbortSignal): Promise<TaskSetting
 	const row = await rowOf("tasks.settings", ONLY, signal);
 	return {
 		identifier_prefix: String(row.identifier_prefix ?? ""),
-		task_status_definitions: statusesOf(
-			row.task_status_definitions,
-			language(),
-		) as TaskSettings["task_status_definitions"],
+		task_status_definitions: states(language()),
 	};
 }
 
 export async function updateTaskSettings(input: TaskSettingsUpdateInput): Promise<TaskSettings> {
-	const { task_status_definitions: statuses, ...rest } = input;
-	await writable("tasks").change([
-		{
-			entity: "settings",
-			id: ONLY,
-			set: { ...rest, ...(statuses === undefined ? {} : { task_status_definitions: JSON.stringify(statuses) }) },
-		},
-	]);
+	await writable("tasks").change([{ entity: "settings", id: ONLY, set: input }]);
 	return getTaskSettings();
 }
 

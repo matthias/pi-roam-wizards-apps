@@ -35,8 +35,6 @@ export function getTasksToolbarLabels(
 		title: t("list.titleColumn"),
 		assignee: t("list.assignee"),
 		status: t("list.status"),
-		priority: t("list.priority"),
-		dueDate: t("list.dueDate"),
 		updatedAt: t("list.updated"),
 		filterAllStatuses: t("list.filterAllStatuses"),
 		groupedByLabel: t("list.groupedByLabel"),

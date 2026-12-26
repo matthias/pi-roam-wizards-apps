@@ -12,6 +12,7 @@ import { useDocSidebar } from "../../../ui-core/components/layout/doc-sidebar/do
 import { cn } from "../../../ui-core/utils.ts";
 import { useCreateTaskMutation } from "../../tasks/complex-optimistic-mutations.ts";
 import { NewTaskDialog } from "../../tasks/components/new-task-dialog.tsx";
+import { useCreateAndGive } from "../../tasks/hand-over.ts";
 import { type TeamMemberCatalogRow, useTeamMembersCatalogQuery } from "../../tasks/people.ts";
 import { BUILTIN_TASK_STATUS_DEFINITIONS } from "../../tasks/task-status-builtins.ts";
 import { useTaskSettingsQuery } from "../../tasks/tasks-queries.ts";
@@ -82,7 +83,7 @@ function ProjectOverview({ id }: { readonly id: string }) {
 	const updatePhaseMutation = useUpdateProjectPhaseMutation(id);
 	const updateProjectMutation = useUpdateProjectDetailMutation(id);
 	const joinMutation = useJoinPiProjectMutation(id);
-	const createTaskMutation = useCreateTaskMutation();
+	const createTask = useCreateAndGive(useCreateTaskMutation().mutateAsync);
 	const updateTaskMutation = useUpdateProjectTaskMutation(id);
 	const deleteTaskMutation = useDeleteProjectTaskMutation(id);
 	const { activeTask, handleDragEnd, handleDragStart, handlePhaseDelete } = useProjectDetailHandlers({ id, project });
@@ -224,7 +225,7 @@ function ProjectOverview({ id }: { readonly id: string }) {
 				defaultPhaseId={addTaskPhaseId}
 				onOpenChange={setNewTaskOpen}
 				onSubmit={async (input) => {
-					await createTaskMutation.mutateAsync({ ...input, project_id: id });
+					await createTask({ ...input, project_id: id });
 				}}
 				open={newTaskOpen}
 				project={newTaskProject}

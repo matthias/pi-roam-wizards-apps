@@ -264,12 +264,18 @@ describe("an organization at work", () => {
 		await press("Add task", saying("button", "Add task"));
 		await once("the dialog", 'document.querySelector("[role=dialog]")?.contains(document.activeElement)');
 		await type("Ort finden");
-		await press("Continue", saying("button", "Continue"));
+		await press("an agent", saying("[role=dialog] button", "Agent"));
 		await press("Create task", saying("button", "Create Task"));
 		await once(
 			"the task on its card",
 			`!document.querySelector("[role=dialog]") && ${saying("button, span, p", "Ort finden")} !== undefined`,
 		);
+		// The agent's chat starts in the project; it answers without being done, so the task waits for a person.
+		await shows("Waiting for you");
+		await press("the task", saying("button, span, p", "Ort finden"));
+		await press("its chat", saying("button", "Open chat"));
+		await shows("Do this task: Ort finden");
+		await once("its answer", "/^ok$/m.test(document.body.innerText)");
 		await open("projects");
 		await press("the project", saying("td", "Sommerfest"));
 		await shows("Ort finden");

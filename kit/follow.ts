@@ -50,6 +50,8 @@ export function follow(
 	store: AppStore,
 	selection: Selection,
 	inStep: InStep,
+	/** The only places it needs to know of, for a selection with many rows. */
+	only?: (records: Records, call: Call) => Promise<Iterable<string>>,
 ): void {
 	serveSelections(host, [selection]);
 	contribute(host, `${selection.name}.follow`, (self) => {
@@ -74,9 +76,25 @@ export function follow(
 				}
 				return found;
 			};
+			const callAt = (place: string): Call => ({
+				who: ITSELF,
+				near: nearAt(
+					at,
+					async () => place as WorkspaceId,
+					async () => true,
+					ctx,
+				),
+			});
+			let wanted: Set<string> | undefined;
+			if (only !== undefined) {
+				wanted = new Set();
+				for (const [place, all] of apps)
+					for (const records of all) for (const one of await only(records, callAt(place))) wanted.add(one);
+			}
 			const own = new Map<string, Followed[]>();
 			for (const { row, name, summary } of rows) {
 				const place = row as WorkspaceId;
+				if (wanted !== undefined && !wanted.has(place)) continue;
 				try {
 					for (let one: WorkspaceId | null = place; one !== null; ) {
 						if (apps.has(one)) {
@@ -93,15 +111,7 @@ export function follow(
 				}
 			}
 			for (const [place, all] of apps)
-				for (const records of all) {
-					const near = nearAt(
-						at,
-						async () => place,
-						async () => true,
-						ctx,
-					);
-					await inStep({ records, call: { who: ITSELF, near }, rows: own.get(place) ?? [], ctx });
-				}
+				for (const records of all) await inStep({ records, call: callAt(place), rows: own.get(place) ?? [], ctx });
 		};
 		self.onLive(async (live) => {
 			const stopped = () => live.abortSignal?.aborted === true;
@@ -151,4 +161,3 @@ export function follow(
 		});
 	});
 }
-

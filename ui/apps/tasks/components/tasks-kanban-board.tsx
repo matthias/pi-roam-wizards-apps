@@ -84,7 +84,6 @@ function TasksKanbanCard({
 	const dotClass = def ? TASK_STATUS_KANBAN_DOT[def.color] : "bg-zinc-500";
 	const statusLabel = def?.label ?? task.status;
 	const description = stripText(task.description);
-	const dueLabel = task.due_date ? new Date(task.due_date).toLocaleDateString() : null;
 
 	const handleCardClick = (e: React.MouseEvent) => {
 		const target = e.target as HTMLElement;
@@ -195,7 +194,6 @@ function TasksKanbanCard({
 					) : (
 						<span>—</span>
 					)}
-					{dueLabel ? <span>{dueLabel}</span> : null}
 				</div>
 			</div>
 

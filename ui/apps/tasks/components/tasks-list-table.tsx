@@ -83,8 +83,6 @@ const COLUMN_HEADERS: Record<TasksBuiltinColumnKey, string> = {
 	assignee: "list.assignee",
 	project: "list.project",
 	status: "list.status",
-	priority: "list.priority",
-	dueDate: "list.dueDate",
 	updatedAt: "list.updated",
 };
 
@@ -94,8 +92,6 @@ const COLUMN_WIDTH_CLASS: Partial<Record<string, string>> = {
 	assignee: "w-[140px]",
 	project: "w-[160px] min-w-[10rem] truncate",
 	status: "w-[7rem] min-w-[7rem] max-w-[8.5rem] whitespace-nowrap",
-	priority: "w-[5.5rem] min-w-[5.5rem] max-w-[7rem] whitespace-nowrap",
-	dueDate: "w-[120px]",
 	updatedAt: "w-[120px]",
 };
 
@@ -104,13 +100,6 @@ interface TaskGroup {
 	label: string;
 	renderLabel?: () => ReactNode;
 	tasks: Task[];
-}
-
-function formatDueDate(due: string | null): string {
-	if (!due) {
-		return "—";
-	}
-	return new Date(due).toLocaleDateString();
 }
 
 function isBuiltinColumnKey(key: string): key is TasksBuiltinColumnKey {
@@ -148,18 +137,6 @@ function renderBuiltinCell(
 			return (
 				<TableCell className={COLUMN_WIDTH_CLASS.status}>
 					<TaskStatusBadge compact definitions={taskStatusDefinitions} status={task.status} />
-				</TableCell>
-			);
-		case "priority":
-			return (
-				<TableCell className={cn("text-muted-foreground text-sm", COLUMN_WIDTH_CLASS.priority)}>
-					{t(`priority.${task.priority}`)}
-				</TableCell>
-			);
-		case "dueDate":
-			return (
-				<TableCell className={cn("text-muted-foreground text-sm", COLUMN_WIDTH_CLASS.dueDate)}>
-					{formatDueDate(task.due_date)}
 				</TableCell>
 			);
 		case "updatedAt":
@@ -261,27 +238,6 @@ export function TasksListTable({
 						tasks: byStatus.get(statusId) ?? [],
 					};
 				})
-				.filter((g) => g.tasks.length > 0);
-		}
-
-		if (groupBy === "priority") {
-			const priorityOrder = ["critical", "high", "medium", "low"] as const;
-			const byPriority = new Map<string, Task[]>();
-			for (const p of priorityOrder) {
-				byPriority.set(p, []);
-			}
-			for (const task of tasks) {
-				const p = task.priority ?? "medium";
-				const list = byPriority.get(p) ?? [];
-				list.push(task);
-				byPriority.set(p, list);
-			}
-			return priorityOrder
-				.map((priority) => ({
-					id: priority,
-					label: t(`priority.${priority}`, priority),
-					tasks: byPriority.get(priority) ?? [],
-				}))
 				.filter((g) => g.tasks.length > 0);
 		}
 

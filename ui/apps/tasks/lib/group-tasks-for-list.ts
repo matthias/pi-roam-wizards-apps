@@ -14,7 +14,6 @@ export function groupTasksForList(params: {
 		agentPrefix: (agentKey: string) => string;
 		generalTasks: string;
 		noProject: string;
-		priority: (priority: string) => string;
 		unassigned: string;
 	};
 	projectTitleById?: ReadonlyMap<string, string>;
@@ -49,27 +48,6 @@ export function groupTasksForList(params: {
 					tasks: byStatus.get(statusId) ?? [],
 				};
 			})
-			.filter((g) => g.tasks.length > 0);
-	}
-
-	if (groupBy === "priority") {
-		const priorityOrder = ["critical", "high", "medium", "low"] as const;
-		const byPriority = new Map<string, Task[]>();
-		for (const p of priorityOrder) {
-			byPriority.set(p, []);
-		}
-		for (const task of tasks) {
-			const p = task.priority ?? "medium";
-			const list = byPriority.get(p) ?? [];
-			list.push(task);
-			byPriority.set(p, list);
-		}
-		return priorityOrder
-			.map((priority) => ({
-				id: priority,
-				label: params.labels.priority(priority),
-				tasks: byPriority.get(priority) ?? [],
-			}))
 			.filter((g) => g.tasks.length > 0);
 	}
 

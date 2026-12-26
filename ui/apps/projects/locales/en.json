@@ -105,7 +105,8 @@
 			"expand": "Open full page",
 			"close": "Close"
 		},
-		"done": "done"
+		"done": "done",
+		"agent": "Agent"
 	},
 	"create": {
 		"noClient": "No client"

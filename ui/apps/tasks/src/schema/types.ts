@@ -3,30 +3,26 @@ import type { TaskStatusColor } from "./task-status-colors.ts";
 export type { TaskStatusColor } from "./task-status-colors.ts";
 
 export type TaskStatus = string;
-export type TaskPriority = "critical" | "high" | "medium" | "low";
 export type PrimaryAssigneeKind = "user" | "agent" | "none";
 
 export interface TaskStatusDefinition {
 	color: TaskStatusColor;
 	id: string;
 	label: string;
-	locked?: boolean;
 }
 
 export interface TaskSettings {
 	identifier_prefix: string;
 	task_status_definitions: TaskStatusDefinition[];
 }
-export type TaskSettingsUpdateInput = Partial<TaskSettings>;
+export type TaskSettingsUpdateInput = Partial<Pick<TaskSettings, "identifier_prefix">>;
 
 export interface Task {
-	collaborator_user_ids: string[];
+	/** The chat of the agent that works on it. */
+	chat: string | null;
 	completed_at: string | null;
 	created_at: string;
 	description: string | null;
-	discipline: string | null;
-	due_date: string | null;
-	hours: number | null;
 	id: string;
 	identifier: string;
 	order_index: number;
@@ -36,7 +32,6 @@ export interface Task {
 	primary_assignee_kind: PrimaryAssigneeKind;
 	/** A contact of the organization. */
 	primary_assignee_user_id: string | null;
-	priority: TaskPriority;
 	project_id: string | null;
 	status: TaskStatus;
 	title: string;
@@ -76,7 +71,6 @@ export interface TasksQueryParams {
 	assignee_kind?: PrimaryAssigneeKind;
 	page?: number;
 	pageSize?: number;
-	priority?: string;
 	project_id?: string;
 	search?: string;
 	sortBy?: "updated_at" | "created_at" | "title" | "status" | "identifier";

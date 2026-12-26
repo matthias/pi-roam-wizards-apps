@@ -5,12 +5,11 @@ import { ListFilterChip } from "../../../ui-core/components/ui/list-toolbar.tsx"
 import { cn } from "../../../ui-core/utils.ts";
 import type { TaskStatusDefinition } from "../src/schema/types.ts";
 
-export type TasksGroupBy = "none" | "status" | "priority" | "assignee" | "project";
+export type TasksGroupBy = "none" | "status" | "assignee" | "project";
 
 export interface TasksListFilterState {
 	assignee: string; // "all" | "unassigned" | user_id
 	groupBy: TasksGroupBy;
-	priority: string; // "all" | "critical" | "high" | "medium" | "low"
 	status: string; // "all" or specific status
 }
 
@@ -21,7 +20,6 @@ export function getTasksGroupByOptions(
 	return [
 		{ value: "none", label: t("sidebar.groupNoneShort") },
 		{ value: "status", label: t("sidebar.groupStatus") },
-		{ value: "priority", label: t("sidebar.groupPriority") },
 		{ value: "assignee", label: t("sidebar.groupAssignee") },
 		...(showProjectGroupBy
 			? [
@@ -70,28 +68,17 @@ export function TasksListFilterBar({
 		})),
 	];
 
-	const priorityFilterOptions = [
-		{ value: "all", label: t("list.filterAllPriorities") },
-		{ value: "critical", label: t("priority.critical") },
-		{ value: "high", label: t("priority.high") },
-		{ value: "medium", label: t("priority.medium") },
-		{ value: "low", label: t("priority.low") },
-	];
-
 	const selectedStatusLabel = statusFilterOptions.find((option) => option.value === value.status)?.label;
 
 	const selectedAssigneeLabel = assigneeFilterOptions.find((option) => option.value === value.assignee)?.label;
 
-	const selectedPriorityLabel = priorityFilterOptions.find((option) => option.value === value.priority)?.label;
-
-	const hasActiveFilters = value.status !== "all" || value.assignee !== "all" || value.priority !== "all";
+	const hasActiveFilters = value.status !== "all" || value.assignee !== "all";
 
 	const handleClearAll = () => {
 		onChange({
 			groupBy: value.groupBy,
 			status: "all",
 			assignee: "all",
-			priority: "all",
 		});
 	};
 
@@ -138,18 +125,6 @@ export function TasksListFilterBar({
 				onSelect={(assignee) => onChange({ ...value, assignee })}
 				options={assigneeFilterOptions}
 				value={value.assignee}
-			/>
-
-			<ListFilterChip
-				activeLabel={selectedPriorityLabel}
-				ariaLabel={t("list.priority")}
-				clearLabel={t("list.clearFilter")}
-				isActive={value.priority !== "all"}
-				label={t("list.priority")}
-				onClear={() => onChange({ ...value, priority: "all" })}
-				onSelect={(priority) => onChange({ ...value, priority })}
-				options={priorityFilterOptions}
-				value={value.priority}
 			/>
 
 			{hasActiveFilters ? (

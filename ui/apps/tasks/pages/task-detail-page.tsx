@@ -29,10 +29,8 @@ import { Textarea } from "../../../ui-core/components/ui/textarea.tsx";
 import { useDeleteTaskMutation } from "../complex-optimistic-mutations.ts";
 import { DocumentTitleInput } from "../components/document-title-input.tsx";
 import { TaskCommentsActivityTabs } from "../components/task-comments-activity-tabs.tsx";
-import { TaskEffortLine } from "../components/task-effort-line.tsx";
 import { TaskLocationLine } from "../components/task-location-line.tsx";
 import { TaskPeopleLine } from "../components/task-people-line.tsx";
-import { TaskPlanningLine } from "../components/task-planning-line.tsx";
 import { TaskStatusMenu } from "../components/task-status-menu.tsx";
 import { useTaskWords, wordsOf } from "../hooks/use-task-words.ts";
 import { useTasksRootCrumb } from "../hooks/use-tasks-root-crumb.ts";
@@ -125,9 +123,8 @@ export function TaskDetailPage() {
 								assigneeProfiles={assigneeProfiles}
 								catalog={peopleQuery.data ?? []}
 								disabled={readOnly}
-								loading={peopleQuery.isLoading}
 								onChange={save}
-								value={task}
+								task={task}
 							/>
 						</div>
 					</div>
@@ -146,15 +143,6 @@ export function TaskDetailPage() {
 							value={text.description}
 						/>
 					</Card>
-
-					<TaskPlanningLine
-						disabled={readOnly}
-						onDueDateChange={(due_date) => save({ due_date })}
-						onPriorityChange={(priority) => save({ priority })}
-						task={task}
-					>
-						<TaskEffortLine disabled={readOnly} onChange={save} task={task} />
-					</TaskPlanningLine>
 
 					<TaskCommentsActivityTabs
 						activity={activityQuery.data ?? []}

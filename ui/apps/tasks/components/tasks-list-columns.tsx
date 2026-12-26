@@ -1,16 +1,8 @@
-import { CalendarClock, CircleDot, Flag, FolderKanban, ListTodo, Tag, User } from "lucide-react";
+import { CalendarClock, CircleDot, FolderKanban, ListTodo, Tag, User } from "lucide-react";
 import type { ComponentType } from "react";
 import type { TasksSortColumn } from "./tasks-display-dialog.tsx";
 
-export type TasksBuiltinColumnKey =
-	| "assignee"
-	| "dueDate"
-	| "identifier"
-	| "priority"
-	| "project"
-	| "status"
-	| "title"
-	| "updatedAt";
+export type TasksBuiltinColumnKey = "assignee" | "identifier" | "project" | "status" | "title" | "updatedAt";
 
 export type TasksColumnKey = TasksBuiltinColumnKey | string;
 
@@ -49,14 +41,6 @@ const BUILTIN_COLUMNS: TasksListColumnConfig[] = [
 		defaultVisible: true,
 	},
 	{
-		key: "dueDate",
-		labelKey: "tasks:list.dueDate",
-		label: "Due",
-		icon: CalendarClock,
-		order: 40,
-		defaultVisible: true,
-	},
-	{
 		key: "project",
 		labelKey: "tasks:list.project",
 		label: "Project",
@@ -70,14 +54,6 @@ const BUILTIN_COLUMNS: TasksListColumnConfig[] = [
 		label: "Status",
 		icon: CircleDot,
 		order: 50,
-		defaultVisible: false,
-	},
-	{
-		key: "priority",
-		labelKey: "tasks:list.priority",
-		label: "Priority",
-		icon: Flag,
-		order: 60,
 		defaultVisible: false,
 	},
 	{

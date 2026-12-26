@@ -8,7 +8,6 @@ import { SettingsFormSection } from "../../../ui-core/components/admin/settings/
 import { Input } from "../../../ui-core/components/ui/input.tsx";
 import { Label } from "../../../ui-core/components/ui/label.tsx";
 import { getTaskSettings, updateTaskSettings } from "../api.ts";
-import { TaskStatusesSettingsSection } from "../components/task-statuses-settings-section.tsx";
 import { useTasksRootCrumb } from "../hooks/use-tasks-root-crumb.ts";
 import type { TaskSettings } from "../src/schema/types.ts";
 import { useTaskSettingsQuery } from "../tasks-queries.ts";
@@ -77,16 +76,6 @@ export function TasksSettingsPage() {
 					</div>
 					<p className="text-muted-foreground text-xs">{t("settings.identifierPrefixHint")}</p>
 				</SettingsFormSection>
-
-				<TaskStatusesSettingsSection
-					onDefinitionsChange={(task_status_definitions) =>
-						change((prev) => ({
-							...prev,
-							task_status_definitions,
-						}))
-					}
-					taskStatusDefinitions={draft.task_status_definitions}
-				/>
 			</div>
 		</div>
 	);

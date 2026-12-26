@@ -80,7 +80,6 @@ export function TasksGroupedList({
 					agentPrefix: formatAgentTypeKey,
 					generalTasks: t("list.generalTasks"),
 					noProject: t("newTask.noProject"),
-					priority: (priority) => t(`priority.${priority}`, priority),
 					unassigned: t("sidebar.unassigned"),
 				},
 				projectTitleById,

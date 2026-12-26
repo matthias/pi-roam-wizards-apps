@@ -82,7 +82,6 @@ describe("cells", () => {
 				"Completed At": "status",
 				Name: "title",
 				Assignee: "assignee",
-				"Due Date": "due_date",
 				Notes: "description",
 				Projects: "project",
 			},
@@ -127,15 +126,12 @@ describe("a table", () => {
 		const task = (title: string) => tasks.find((row) => row.title === title);
 		assert.partialDeepStrictEqual(task("Texte"), {
 			status: "in_progress",
-			priority: "high",
 			assignee_id: "c2",
 			assignee_kind: "person",
-			due_date: "2026-12-31",
 			project_id: "p1",
 			phase_id: "f1",
-			hours: 1.5,
 		});
-		assert.partialDeepStrictEqual(task("Fotos"), { status: "done", assignee_id: "ann", due_date: "2027-01-02" });
+		assert.partialDeepStrictEqual(task("Fotos"), { status: "done", assignee_id: "ann" });
 		assert.partialDeepStrictEqual(task("Druck"), { status: "todo", assignee_id: null });
 	});
 

@@ -1,8 +1,8 @@
-// Tasks: what is to be done, by whom, until when, and what was said about it.
+// Tasks: what is to be done, taken on by a person or an agent, and what was said about it.
 
-import { type App, Refused, type Stored, type Tx, words } from "../../kit/define.ts";
+import { type App, type Stored, type StoredRow, type Tx, words } from "../../kit/define.ts";
 import { taskImport } from "../../logic/import-tasks.ts";
-import { CLOSED, statusesOf } from "../../logic/tasks.ts";
+import { CLOSED, STATES } from "../../logic/tasks.ts";
 
 const text = (en: string, de: string) => ({ type: "text", label: words(en, de) }) as const;
 
@@ -11,15 +11,19 @@ async function start(tx: Tx): Promise<Record<string, Stored>> {
 	return { identifier: `${settings.identifier_prefix ?? ""}${await tx.next("tasks.task")}` };
 }
 
+/** The chat that works on a task: only an agent has one, and one that starts on a task by itself names its own. */
+function chatOf({ who }: Tx, { assignee_kind, status, chat }: StoredRow): Stored {
+	if (assignee_kind !== "agent") return null;
+	return chat ?? (who.kind === "agent" && status === "in_progress" ? who.id : null);
+}
+
 async function settle(tx: Tx, id: string): Promise<void> {
 	const task = await tx.get("tasks.task", id);
 	if (task === undefined) return;
-	const statuses = statusesOf((await tx.only("tasks.settings")).task_status_definitions, "en").map(({ id }) => id);
-	if (!statuses.includes(String(task.status)))
-		throw new Refused(`There is no status "${task.status}". There are: ${statuses.join(", ")}.`);
 	const next: Record<string, Stored> = {
 		assignee_kind: task.assignee_kind === "agent" ? "agent" : task.assignee_id ? "person" : "none",
 		assignee_id: task.assignee_kind === "agent" ? null : task.assignee_id!,
+		chat: chatOf(tx, task),
 		completed_at: CLOSED.has(String(task.status)) ? (task.completed_at ?? tx.at) : null,
 	};
 	if (task.phase_id) {
@@ -35,20 +39,20 @@ export const tasksApp: App = {
 	name: "tasks",
 	label: words("Tasks", "Aufgaben"),
 	intro: words(
-		"What is to be done, by whom and until when, for people and agents.",
-		"Was zu tun ist, von wem und bis wann, für Menschen und Agenten.",
+		"What is to be done: people and agents work on the same list.",
+		"Was zu tun ist: Menschen und Agenten arbeiten an derselben Liste.",
 	),
 	adds: words("New task", "Neue Aufgabe"),
-	about: "What is to be done, by whom and until when. A task may belong to a project and one of its phases.",
+	about: "What is to be done, one list for people and agents. A task may belong to a project and one of its phases.",
 	uses: ["contacts", "projects", "organization"],
 	mention: "task",
 	entities: {
 		task: {
 			label: words("task", "Aufgabe"),
 			plural: words("Tasks", "Aufgaben"),
-			about: "Say how a piece of work went in a comment of the task, and set its status.",
+			about: "To work on one yourself, set assignee_kind agent and status in_progress first; its chat is then this one. When it is finished, say what came out in a comment of the task and set it to done. If you need something from a person, just ask in the chat: while you work the status is in_progress, while you wait it is request, both by themselves.",
 			title: "title",
-			columns: ["title", "identifier", "status", "priority", "assignee_id", "due_date", "project_id"],
+			columns: ["title", "identifier", "status", "assignee_kind", "assignee_id", "project_id"],
 			sort: { field: "updated_at", down: true },
 			prompts: [
 				words("Do this task", "Diese Aufgabe erledigen"),
@@ -62,21 +66,16 @@ export const tasksApp: App = {
 				identifier: { ...text("Number", "Nummer"), by: "app" },
 				description: { ...text("Description", "Beschreibung"), long: true },
 				status: {
-					...text("Status", "Status"),
+					type: "choice",
+					label: words("Status", "Status"),
 					required: true,
 					start: "todo",
-					about: "backlog, todo, in_progress, in_review, request, done, cancelled, blocked, or one from settings.task_status_definitions",
-				},
-				priority: {
-					type: "choice",
-					label: words("Priority", "Priorität"),
-					required: true,
-					start: "medium",
 					options: {
-						critical: words("Critical", "Kritisch"),
-						high: words("High", "Hoch"),
-						medium: words("Medium", "Mittel"),
-						low: words("Low", "Niedrig"),
+						todo: STATES.todo.label,
+						in_progress: STATES.in_progress.label,
+						request: STATES.request.label,
+						done: STATES.done.label,
+						cancelled: STATES.cancelled.label,
 					},
 				},
 				assignee_kind: {
@@ -87,7 +86,7 @@ export const tasksApp: App = {
 					options: {
 						none: words("Nobody yet", "Noch niemand"),
 						person: words("A person", "Eine Person"),
-						agent: words("The agent", "Der Agent"),
+						agent: words("An agent", "Ein Agent"),
 					},
 					about: "A person comes with assignee_id; to give a task from the agent to a person, set both.",
 				},
@@ -98,19 +97,13 @@ export const tasksApp: App = {
 					label: words("Assigned to", "Zugewiesen an"),
 					about: "Whoever signs in here, or a contact.",
 				},
-				collaborators: {
-					...text("Working along", "Mitarbeitende"),
-					max: 2_000,
-					about: "Ids as in assignee_id, comma-separated, without spaces.",
+				chat: {
+					...text("Chat", "Chat"),
+					max: 200,
+					about: "The chat of the agent that works on it. Set by itself when you start on it.",
 				},
-				due_date: { type: "date", label: words("Due", "Fällig") },
 				project_id: { type: "ref", to: "projects.project", releases: true, label: words("Project", "Projekt") },
 				phase_id: { type: "ref", to: "projects.phase", releases: true, label: words("Phase", "Phase") },
-				hours: { type: "decimal", decimals: 2, label: words("Planned hours", "Geplante Stunden") },
-				discipline: {
-					...text("Discipline", "Disziplin"),
-					about: "A name from the organization's disciplines (organization.discipline).",
-				},
 				order_index: {
 					type: "decimal",
 					decimals: 0,
@@ -149,11 +142,6 @@ export const tasksApp: App = {
 			sort: { field: "identifier_prefix" },
 			fields: {
 				identifier_prefix: { ...text("Numbers start with", "Nummern beginnen mit"), start: "T-" },
-				task_status_definitions: {
-					...text("States", "Status"),
-					long: true,
-					about: 'JSON: [{"id","label","color","locked"}]; empty: the usual ones. The locked ones stay.',
-				},
 			},
 		},
 	},

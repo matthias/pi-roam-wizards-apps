@@ -1,6 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { CheckCircle2, Clock, GripVertical, Pencil, Trash2 } from "lucide-react";
+import { Bot, CheckCircle2, GripVertical, Pencil, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "../../../platform/i18n.ts";
 import { showsRecord } from "../../../platform/point.ts";
@@ -14,12 +14,11 @@ import {
 } from "../../../ui-core/components/ui/dropdown-menu.tsx";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../../ui-core/components/ui/tooltip.tsx";
 import { cn } from "../../../ui-core/utils.ts";
-import { resolveTaskStatusLabel } from "../../tasks/components/task-status-badge.tsx";
+import { resolveTaskStatusLabel, TaskStatusBadge } from "../../tasks/components/task-status-badge.tsx";
 import { TASK_STATUS_FILLS } from "../../tasks/lib/task-status-styles.ts";
 import { buildAssigneeProfileMap, useTeamMembersCatalogQuery } from "../../tasks/people.ts";
 import { BUILTIN_TASK_STATUS_DEFINITIONS } from "../../tasks/task-status-builtins.ts";
 import type { PhaseTask, TaskStatusDefinition } from "../api.ts";
-import { isOverdue } from "../lib/overdue.ts";
 
 interface TaskCardProps {
 	onDelete?: (taskId: string) => void;
@@ -54,14 +53,6 @@ function statusIconForDefinition(def: TaskStatusDefinition, size: "sm" | "md" = 
 	);
 }
 
-function formatDueDate(value: string, locale: string): string {
-	return new Intl.DateTimeFormat(locale, {
-		day: "numeric",
-		month: "short",
-		weekday: "short",
-	}).format(new Date(value));
-}
-
 /** One card around a list of task rows, rows split by hairlines. */
 export const TASK_LIST_CARD_CLASS = "ui-card-raised divide-y divide-border-soft overflow-hidden";
 
@@ -77,7 +68,7 @@ export function TaskCard({
 		disabled: !onStatusChange,
 	});
 	const [isHovered, setIsHovered] = useState(false);
-	const { t, i18n } = useTranslation("projects");
+	const { t } = useTranslation("projects");
 	const people = useTeamMembersCatalogQuery().data;
 	const profiles = useMemo(() => buildAssigneeProfileMap(people ?? []), [people]);
 
@@ -108,14 +99,9 @@ export function TaskCard({
 
 	const doneLike = task.status === "done";
 
-	// The person the task is assigned to first, then its collaborators.
-	const assigneeProfiles = [...new Set([task.primary_assignee_user_id, ...task.collaborator_user_ids])]
-		.filter((id): id is string => id !== null)
-		.map((id) => ({
-			id,
-			full_name: profiles.get(id)?.full_name ?? "?",
-			is_connected: true,
-		}));
+	const person = task.primary_assignee_user_id;
+	const assigneeProfiles =
+		person === null ? [] : [{ id: person, full_name: profiles.get(person)?.full_name ?? "?", is_connected: true }];
 
 	return (
 		<div className="relative" {...showsRecord("tasks.task", task.id)}>
@@ -199,34 +185,17 @@ export function TaskCard({
 							{displayTitle}
 						</span>
 					</div>
-					{task.discipline || task.hours ? (
-						<div className="mt-0.5 flex items-center gap-4 text-muted-foreground text-xs">
-							{task.discipline && <span>{task.discipline}</span>}
-							{task.hours && (
-								<div className="flex items-center gap-1">
-									<Clock className="h-3 w-3" />
-									<span>
-										{task.hours} {t("detail.taskForm.hoursSuffix")}
-									</span>
-								</div>
-							)}
-						</div>
-					) : null}
 				</div>
 				{/* At rest the row's quiet facts; on hover its actions, in the same
             place — so the facts sit flush right instead of beside hidden
             buttons. */}
 				{isHovered && onDelete ? null : (
 					<div className="flex shrink-0 items-center gap-2">
-						{task.due_date ? (
-							<span
-								className={cn(
-									"rounded-md bg-muted/60 px-1.5 py-0.5 text-muted-foreground text-xs",
-									!doneLike && isOverdue(task.due_date) && "bg-destructive/10 text-destructive",
-								)}
-							>
-								{formatDueDate(task.due_date, i18n.language)}
-							</span>
+						{task.status === "in_progress" || task.status === "request" ? (
+							<TaskStatusBadge compact definitions={taskStatusDefinitions} status={task.status} />
+						) : null}
+						{task.primary_assignee_kind === "agent" ? (
+							<Bot aria-label={t("detail.agent")} className="size-4 text-muted-foreground" />
 						) : null}
 						{assigneeProfiles.length > 0 ? <AvatarStack profiles={assigneeProfiles} size="sm" /> : null}
 					</div>

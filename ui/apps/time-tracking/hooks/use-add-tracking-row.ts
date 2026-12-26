@@ -7,7 +7,6 @@ import {
 	getPhasesCatalog,
 	getProjectGeneralTasksCatalog,
 	getTasksCatalog,
-	joinTask,
 	type Option,
 	type ProjectOption,
 } from "../api.ts";
@@ -180,10 +179,6 @@ export function useAddTrackingRow(
 				},
 				() => addTrackingRow(input),
 			);
-
-			if (input.task_id) {
-				void joinTask(input.task_id, userId).catch(() => {});
-			}
 
 			setAddRowOpen(false);
 			reset();

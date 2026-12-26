@@ -32,9 +32,10 @@ import {
 	workspaceView,
 } from "@earendil-works/pi-roam/v1/web";
 import { useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
-import { useModelNotice, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
+import { firstOffered, useModelNotice, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
+import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type EntryRendererProps, entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type ComponentType, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ComponentType, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { WizardsApp } from "../ui/platform/app.tsx";
 import type { Chat, Chats } from "../ui/platform/ask.tsx";
@@ -197,7 +198,7 @@ export function appWeb(
 			[route, things, links, workspace, inside, start, app.name, kind.name.replace],
 		);
 		const [adding, setAdding] = useState(false);
-		const reachable = useChats(workspace, can.read, links);
+		const reachable = useChats(inside ?? workspace, can.read, others, links);
 		const models = useSessionModels(workspace, "new");
 		const noModel = useModelNotice(models.kind === "ready" ? models.rows : undefined, null) !== undefined;
 		const chats = useMemo(
@@ -332,7 +333,12 @@ function useSingle(read: Held["can"]["read"], address: string, start: string, so
 }
 
 type Beside = Pick<AppPage, "app" | "kind">;
-type OtherHeld = { readonly app: string; readonly records: Records; readonly revision: number };
+type OtherHeld = {
+	readonly app: string;
+	readonly records: Records;
+	readonly revision: number;
+	readonly read: Held["can"]["read"];
+};
 
 /** The other apps of the same place, each held while the page is open; `apps` never changes, so neither does the order. */
 function useBesides(
@@ -346,17 +352,88 @@ function useBesides(
 		// biome-ignore lint/correctness/useHookAtTopLevel: as many as there are apps, always in the same order
 		const other = useThing(kind, workspace, row?.thing as AppThing | undefined, ["revision"]);
 		if (other.kind === "ready")
-			held.push({ app: app.name, records: recordsOf(app.name, other.held.can), revision: other.held.data.revision });
+			held.push({
+				app: app.name,
+				records: recordsOf(app.name, other.held.can),
+				revision: other.held.data.revision,
+				read: other.held.can.read,
+			});
 	}
 	return held;
 }
 
+const NOTHING = [] as const;
 const PLACE = ["info", "children"] as const;
 /** At most so many chats are offered, the last used ones. */
 const CHATS_MAX = 20;
 
-/** The chats next to an app: those right below its place, or the one it is in. */
-function useChats(workspace: WorkspaceId, read: Held["can"]["read"], links: ReturnType<typeof useLinks>): Chats {
+type Starting = {
+	readonly place: WorkspaceId;
+	readonly name: string;
+	readonly started: (chat: Chat | undefined) => void;
+	readonly failed: (error: unknown) => void;
+};
+
+/**
+ * Starts a chat in a place, held only for that, with the model and the privacy Pi's own start gives one there; gives
+ * none where the person may not.
+ */
+function useStart(workspace: WorkspaceId) {
+	const [starting, setStarting] = useState<Starting>();
+	const place = starting?.place;
+	const there = useWorkspace(place, NOTHING);
+	const makes = useWatch(there.kind === "ready" ? there.held.can.present?.makes : undefined);
+	const models = useSessionModels(place, "new");
+	const nearest = useNearestDefaults(place ?? workspace);
+	useEffect(() => {
+		if (starting === undefined || there.kind === "loading") return;
+		const { name, started, failed } = starting;
+		const end = (tell: () => void) => {
+			setStarting(undefined);
+			tell();
+		};
+		const make = there.kind === "ready" ? there.held.can.make : undefined;
+		if (there.kind === "failed") return end(() => failed(new Error(there.error)));
+		if (make === undefined || (makes !== undefined && !mayMake(makes, SessionWorkspace)))
+			return end(() => started(undefined));
+		if (nearest.kind === "failed") return end(() => failed(new Error(nearest.error)));
+		if (models.kind === "failed") return end(() => failed(new Error(models.error)));
+		if (models.kind === "unavailable") return end(() => failed(new Error(models.why)));
+		if (makes === undefined || nearest.kind === "loading" || models.kind === "loading") return;
+		const { defaults } = nearest;
+		const input = {
+			model: defaults?.model ?? firstOffered(models.rows),
+			...(defaults?.shared === false ? { shared: false } : {}),
+		};
+		end(() =>
+			make
+				.makeWorkspace({ kind: SessionWorkspace.name, name, input }, at())
+				.then(({ workspace }) => started({ id: workspace, name }), failed),
+		);
+	}, [starting, there, makes, models, nearest]);
+	return useCallback(
+		(place: string, name: string) =>
+			new Promise<Chat | undefined>((started, failed) =>
+				setStarting({ place: place as WorkspaceId, name, started, failed }),
+			),
+		[],
+	);
+}
+
+/**
+ * The chats next to an app: those right below its place, or the one it is in. A prompt on a record of an app beside it
+ * goes through that app.
+ */
+function useChats(
+	workspace: WorkspaceId,
+	read: Held["can"]["read"],
+	others: readonly OtherHeld[],
+	links: ReturnType<typeof useLinks>,
+): Chats {
+	const startIn = useStart(workspace);
+	const beside = useRef(others);
+	beside.current = others;
+	const readOf = useCallback((name: string) => beside.current.find(({ app }) => app === name)?.read, []);
 	const place = useWorkspace(workspace, PLACE);
 	const held = place.kind === "ready" ? place.held : undefined;
 	const makes = useWatch(held?.can.present?.makes);
@@ -377,16 +454,24 @@ function useChats(workspace: WorkspaceId, read: Held["can"]["read"], links: Retu
 			...(read === undefined || make === undefined || makes === undefined || !mayMake(makes, SessionWorkspace)
 				? {}
 				: {
-						start: async (name: string) => {
-							const made = await make.makeWorkspace({ kind: SessionWorkspace.name, name, input: {} }, at());
-							return { id: made.workspace, name };
+						start: async (name: string, place?: string) => {
+							const made =
+								(place === undefined ? undefined : await startIn(place, name)) ??
+								(await startIn(workspace, name));
+							if (made === undefined) throw new Error("You may not start a chat here.");
+							return made;
 						},
 					}),
 			send: async ({ id }, { at: pointed, passage, text }, requestId) => {
-				await read!.ask(
+				const owner = /^(.+)\./.exec(pointed[0]?.entity ?? "")?.[1];
+				const from = owner === undefined ? read : readOf(owner);
+				await (from ?? read)!.ask(
 					{
 						session: sessionOf(id as WorkspaceId),
-						at: [...pointed],
+						at:
+							from === undefined
+								? []
+								: pointed.map((one) => ({ ...one, entity: one.entity.split(".").at(-1)! })),
 						text,
 						requestId,
 						...(passage === undefined ? {} : { passage }),
@@ -396,7 +481,7 @@ function useChats(workspace: WorkspaceId, read: Held["can"]["read"], links: Retu
 			},
 			open: ({ id }) => links.open({ kind: "workspace", workspace: id as WorkspaceId }),
 		};
-	}, [workspace, info, children, makes, make, read, links]);
+	}, [workspace, info, children, makes, make, read, readOf, startIn, links]);
 }
 
 const touched = ({ presence }: { readonly presence: { readonly kind: string; readonly touchedAt?: number } }) =>

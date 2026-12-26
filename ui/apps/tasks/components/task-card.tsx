@@ -92,7 +92,6 @@ export function TaskCard({
 			color: "slate",
 		} satisfies TaskStatusDefinition);
 
-	const dueLabel = task.due_date ? new Date(task.due_date).toLocaleDateString() : null;
 	const doneLike = task.status === "done";
 
 	const handleCardClick = (e: React.MouseEvent) => {
@@ -250,7 +249,6 @@ export function TaskCard({
 						{showAssignee ? (
 							<TaskAssigneeLabel assigneeProfiles={assigneeProfiles} className="text-xs" task={task} />
 						) : null}
-						{dueLabel ? <span>{dueLabel}</span> : null}
 					</div>
 				</div>
 			</div>

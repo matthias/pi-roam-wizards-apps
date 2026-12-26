@@ -1,4 +1,4 @@
-import { CalendarClock, CircleDot, Flag, ListTodo, Tag, User } from "lucide-react";
+import { CalendarClock, CircleDot, ListTodo, Tag, User } from "lucide-react";
 import type { ComponentType } from "react";
 import {
 	type ColumnConfig,
@@ -48,8 +48,6 @@ const BUILTIN_COLUMN_ICONS: Record<string, ColumnConfig<string>["icon"]> = {
 	title: ListTodo,
 	assignee: User,
 	status: CircleDot,
-	priority: Flag,
-	dueDate: CalendarClock,
 	updatedAt: CalendarClock,
 };
 

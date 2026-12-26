@@ -6,10 +6,8 @@ import { SidePanel, SidePanelContent } from "../../../ui-core/components/ui/side
 import { Textarea } from "../../../ui-core/components/ui/textarea.tsx";
 import { DocumentTitleInput } from "../../tasks/components/document-title-input.tsx";
 import { TaskCommentsActivityTabs } from "../../tasks/components/task-comments-activity-tabs.tsx";
-import { TaskEffortLine } from "../../tasks/components/task-effort-line.tsx";
 import { TaskLocationLine } from "../../tasks/components/task-location-line.tsx";
 import { TaskPeopleLine } from "../../tasks/components/task-people-line.tsx";
-import { TaskPlanningLine } from "../../tasks/components/task-planning-line.tsx";
 import { TaskStatusMenu } from "../../tasks/components/task-status-menu.tsx";
 import { useTaskWords, wordsOf } from "../../tasks/hooks/use-task-words.ts";
 import { tasksPaths } from "../../tasks/lib/tasks-routes.ts";
@@ -122,18 +120,9 @@ function TaskBody({
 				assigneeProfiles={assigneeProfiles}
 				catalog={peopleQuery.data ?? []}
 				disabled={readOnly}
-				loading={peopleQuery.isLoading}
 				onChange={save}
-				value={task}
-			/>
-			<TaskPlanningLine
-				disabled={readOnly}
-				onDueDateChange={(due_date) => save({ due_date })}
-				onPriorityChange={(priority) => save({ priority })}
 				task={task}
-			>
-				<TaskEffortLine disabled={readOnly} onChange={save} task={task} />
-			</TaskPlanningLine>
+			/>
 			<div {...showsField("description")}>
 				<Textarea
 					className="min-h-[120px] resize-none border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
