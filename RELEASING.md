@@ -47,13 +47,13 @@ Start from GitHub's `main`.
 
 3. Push the branch, open a pull request with the commit's title, and squash-merge it once CI is green.
 
-4. Tag it. This starts the release on GitHub: tests, the branch `release` moved to the tag, packages to npm for approval, release notes. People install that branch, so from then on Pi offers them the update.
+4. Tag it. This starts the release on GitHub: tests, packages to npm for approval, release notes.
 
    ```bash
    npm run release tag
    ```
 
-5. Hand each plugin to its own repository, from the tag:
+5. Once these tests are green, give it to people, from the tag. This moves the branch `release`, which they install, and fills the repository of each plugin. From then on Pi offers them the update.
 
    ```bash
    git switch --detach v0.2.0

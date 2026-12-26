@@ -1,8 +1,8 @@
 // Each plugin in a repository of its own, as Pi takes a repository only once: `pi-roam-contacts` beside this one, with
 // nothing in it but that plugin (`pack.ts`). Setup has none, it needs the others. Nobody works in these repositories:
-// each release is one commit there, made from here.
+// each release is one commit there, made from here. People who want all plugins install the branch `release` of this one.
 //   node scripts/single.ts          writes them to `.data/single`, for a look
-//   node scripts/single.ts push     and pushes them, with the release's tag
+//   node scripts/single.ts push     and pushes them, with the release's tag, and moves `release` to it
 
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -50,4 +50,8 @@ for (const name of PLUGINS.filter((one) => one !== "setup")) {
 	git(folder, "tag", `v${version}`);
 	git(folder, "push", "--quiet", "origin", "HEAD:refs/heads/main", `v${version}`);
 	console.log(`${repository}  v${version}`);
+}
+if (push) {
+	git(ROOT, "push", "--quiet", "origin", "HEAD:refs/heads/release");
+	console.log(`release  v${version}`);
 }
