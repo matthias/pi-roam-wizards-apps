@@ -1,0 +1,12 @@
+{
+	"root": true,
+	"extends": ["@earendil-works/pi-roam/biome.plugin.json"],
+	"files": { "includes": ["**", "!ui/generated", "!ui/styles", "!.data"] },
+	"css": { "parser": { "tailwindDirectives": true } },
+	"overrides": [
+		{
+			"includes": ["ui/apps/**", "ui/ui-core/**", "ui/ui-icons/**", "ui/commercial-editor/**"],
+			"linter": { "enabled": false }
+		}
+	]
+}

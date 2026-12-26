@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "wizards.knowledge",
+	"version": "0.1.0",
+	"title": "Knowledge",
+	"description": "What the organization knows: pages, documents and frequent questions, for people and agents to look things up in.",
+	"icon": "menu_book",
+	"requires": []
+}

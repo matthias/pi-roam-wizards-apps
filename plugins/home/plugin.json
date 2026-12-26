@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "home.wizards",
+	"version": "0.1.0",
+	"title": "Organization on Home",
+	"description": "The tile on Pi's Home that leads to your organization, or to the app you installed.",
+	"icon": "home",
+	"requires": []
+}

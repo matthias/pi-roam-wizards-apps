@@ -1,0 +1,137 @@
+{
+	"title": "Knowledge",
+	"home": "Overview",
+	"tabs": {
+		"folders": "Folders",
+		"categories": "Categories"
+	},
+	"pages": "Pages",
+	"recent": "Last changed",
+	"search": "Search",
+	"searchLong": "Search or ask",
+	"untitled": "New page",
+	"pageTitle": "Title",
+	"in": "In",
+	"top": "Top",
+	"open": "Open",
+	"close": "Close",
+	"remove": "Delete",
+	"removeAll": "Delete with everything in it",
+	"gone": "This page doesn't exist any more.",
+	"saving": "Saving…",
+	"yes": "Yes",
+	"no": "No",
+	"newValue": "New value",
+	"nothing": "Nothing found.",
+	"nothingYet": "There is nothing here yet.",
+	"more_one": "{{count}} more",
+	"more_other": "{{count}} more",
+	"inside_one": "{{count}} item",
+	"inside_other": "{{count}} items",
+	"reading_one": "Reading {{count}} file",
+	"reading_other": "Reading {{count}} files",
+	"add": {
+		"title": "Add",
+		"own": "Your own",
+		"sources": "Sources",
+		"start": "With an agent",
+		"startTitle": "What should Knowledge hold?",
+		"page": "Page",
+		"table": "Table",
+		"upload": "Upload",
+		"website": "Website",
+		"folder": "Folder on a computer",
+		"hints": {
+			"start": "An agent writes, finds and sorts it for you.",
+			"page": "Text that people and agents read and change.",
+			"table": "Rows and columns. An uploaded CSV file becomes a table.",
+			"upload": "PDF, Word, Excel, CSV, text and pictures. Folders keep their structure.",
+			"website": "The pages below this address are read and stay up to date.",
+			"folder": "The files in it are read and stay up to date."
+		},
+		"into": "Goes into “{{title}}”.",
+		"create": "Create",
+		"firstColumn": "Name",
+		"address": "Address",
+		"addSource": "Add",
+		"machine": "Computer",
+		"noMachine": "No computer is shared here whose folders you can choose.",
+		"startExample": "e.g. Write down how we handle complaints",
+		"prompt": "For our Knowledge: {{text}}",
+		"send": "Go",
+		"ideas": {
+			"one": "Write down how new people start with us",
+			"two": "Collect our customers' most frequent questions with answers",
+			"three": "Sort everything by fitting categories"
+		}
+	},
+	"upload": {
+		"drop": "Drop files or folders here",
+		"files": "Choose files",
+		"folder": "Choose a folder",
+		"tooLarge_one": "{{count}} file is empty or larger than 10 MB and was left out.",
+		"tooLarge_other": "{{count}} files are empty or larger than 10 MB and were left out."
+	},
+	"empty": {
+		"title": "What should your team know?",
+		"hint": "People and agents search what is here before they answer. Tell an agent where to start, or bring what you have.",
+		"upload": "Documents and whole folders",
+		"website": "Help pages, manuals, your own website",
+		"folder": "Stays up to date when something changes there",
+		"page": "Write it yourself",
+		"categories": "Client, date or kind of document go across all folders:"
+	},
+	"palette": {
+		"passages": "In the texts",
+		"ask": "Ask an agent",
+		"prompt": "Answer from our Knowledge: {{question}}"
+	},
+	"source": {
+		"from": "From {{title}}",
+		"failed": "Not read",
+		"reading": "Reading…",
+		"read": "Last read: {{when}}",
+		"readNow": "Read now",
+		"every": "Read again",
+		"everys": {
+			"hour": "Every hour",
+			"day": "Every day",
+			"week": "Every week",
+			"never": "Only when asked"
+		},
+		"more_one": "{{count}} more was too much and is missing.",
+		"more_other": "{{count}} more were too much and are missing.",
+		"remove": "Remove the source",
+		"removeKeep": "Remove, keep the pages",
+		"removeAll": "Remove with its pages",
+		"takeOver": "Make it your own page"
+	},
+	"questions": {
+		"title": "Questions",
+		"hint": "What is asked often. Agents answer with it",
+		"add": "Add a question",
+		"new": "New question",
+		"question": "Question",
+		"answer": "Answer"
+	},
+	"categories": {
+		"title": "Categories",
+		"hint": "What tells pages apart, whichever folder they are in: client, kind of document, date.",
+		"add": "Category",
+		"new": "New category",
+		"name": "Name",
+		"options": "Values, one per line",
+		"unit": "Unit",
+		"edit": "Edit",
+		"remove": "Delete the category",
+		"gone": "This category doesn't exist any more.",
+		"unused": "No page has this category yet. You set it on the page, below its title.",
+		"types": {
+			"choice": "Choice",
+			"text": "Text",
+			"number": "Number",
+			"date": "Date",
+			"bool": "Yes / no"
+		}
+	}
+}

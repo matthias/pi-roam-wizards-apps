@@ -1,0 +1,276 @@
+{
+	"menu": {
+		"projects": "Projekte"
+	},
+	"tasks": {
+		"createFailed": "Aufgabe konnte nicht erstellt werden.",
+		"updateFailed": "Aufgabe konnte nicht gespeichert werden.",
+		"deleteFailed": "Aufgabe konnte nicht gelöscht werden.",
+		"reorderFailed": "Reihenfolge konnte nicht gespeichert werden."
+	},
+	"list": {
+		"title": "Projekte",
+		"addProject": "Neues Projekt",
+		"searchPlaceholder": "Projekte suchen...",
+		"noProjects": "Noch keine Projekte",
+		"noProjectsDescription": "Erstellen Sie Ihr erstes Projekt, um zu beginnen.",
+		"noSearchResults": "Keine Projekte entsprechen Ihrer Suche",
+		"noSearchResultsDescription": "Versuchen Sie einen anderen Suchbegriff oder löschen Sie die Suche.",
+		"clearSearch": "Suche löschen",
+		"paginationSummary": "{{total}} Projekte",
+		"pageOf": "Seite {{page}} von {{totalPages}}",
+		"previous": "Zurück",
+		"next": "Weiter",
+		"columns": {
+			"title": "Titel",
+			"client": "Kunde",
+			"startDate": "Startdatum",
+			"endDate": "Fälligkeitsdatum",
+			"tasks": "Aufgaben",
+			"team": "Team"
+		},
+		"sortByCreatedAt": "Erstellt"
+	},
+	"detail": {
+		"notes": {
+			"pages": "Seiten",
+			"newPage": "Neue Seite",
+			"untitled": "Ohne Titel",
+			"titleLabel": "Seitentitel",
+			"pageActions": "Seitenaktionen",
+			"deletePage": "Seite löschen",
+			"deleteTitle": "„{{title}}“ löschen?",
+			"deleteDescription": "Die Seite und ihr Inhalt werden dauerhaft gelöscht.",
+			"empty": "Noch keine Notizen."
+		},
+		"clientInfo": {
+			"empty": "Diesem Projekt ist kein Kunde zugeordnet.",
+			"viewInContacts": "In Kontakten anzeigen",
+			"change": "Kunde ändern",
+			"addLink": "Kunde zuordnen"
+		},
+		"edit": "Bearbeiten",
+		"editTitleLabel": "Titel",
+		"subtitle": {
+			"add": "Untertitel hinzufügen…",
+			"label": "Untertitel"
+		},
+		"tabs": {
+			"planning": "Übersicht",
+			"notes": "Notizen",
+			"configure": "Tabs konfigurieren",
+			"displayed": "Angezeigte Tabs",
+			"hidden": "Ausgeblendete Tabs",
+			"showAll": "Alle anzeigen",
+			"hideAll": "Alle ausblenden",
+			"hideTab": "Tab ausblenden",
+			"showTab": "Tab anzeigen",
+			"timeplan": "Zeitplanung"
+		},
+		"addPhase": "Phase hinzufügen",
+		"generalTasks": "Allgemeine Aufgaben",
+		"timePlan": "Zeitplan",
+		"addTask": "Aufgabe hinzufügen",
+		"taskForm": {
+			"editTask": "Aufgabe bearbeiten",
+			"generalPhase": "Allgemein",
+			"hoursSuffix": "Std."
+		},
+		"phaseForm": {
+			"deleteDescription": "„{{title}}“ löschen? Das kann nicht rückgängig gemacht werden.",
+			"deleteTasks": "{{count}} Aufgaben in dieser Phase löschen",
+			"deleteTitle": "Diese Phase löschen?",
+			"endDate": "Enddatum",
+			"mainPhase": "Hauptphase",
+			"mainPhaseHint": "Kennzeichnet die zentrale Phase des Projekts. Sie wird in der Übersicht hervorgehoben.",
+			"moveTo": "Verschieben nach",
+			"save": "Speichern",
+			"startDate": "Startdatum",
+			"taskActionLegend": "Was soll mit den Aufgaben in dieser Phase geschehen?",
+			"titlePlaceholder": "Phasentitel",
+			"main": "Haupt"
+		},
+		"dueDate": "Fälligkeitsdatum",
+		"noGeneralTasks": "Noch keine allgemeinen Aufgaben",
+		"open": "offen",
+		"timeline": {
+			"today": "Heute",
+			"week": "Woche",
+			"phases": "Phasen",
+			"newPhase": "Neue Phase...",
+			"fitAll": "Alle anzeigen",
+			"zoom": "Skala: Tag – Woche – Monat",
+			"dueDate": "Fälligkeitsdatum",
+			"density": {
+				"day": "Tag",
+				"week": "Woche",
+				"month": "Monat"
+			},
+			"densityShort": {
+				"day": "T",
+				"week": "W",
+				"month": "M"
+			}
+		},
+		"members": {
+			"toggleLabel": "Bearbeiten",
+			"toggleLabelClose": "Schließen",
+			"addLink": "Teammitglied hinzufügen",
+			"listHeading": "Projektteam",
+			"emptyDescription": "Füge hier Projektmitglieder hinzu, damit sie in Aufgaben schnell zugewiesen werden können.",
+			"remove": "Entfernen",
+			"removeConfirmTitle": "{{name}} aus dem Projekt entfernen?",
+			"removeConfirmDescription": "Die Person verlässt das Projektteam. Ihre Aufgaben bleiben ihr zugewiesen.",
+			"projectRole": {
+				"project-lead": "Projektleitung",
+				"project-member": "Projektmitglied",
+				"project-external": "Externes Mitglied"
+			},
+			"editRole": "Rolle bearbeiten",
+			"roleLabel": "Rolle",
+			"roleNameLabel": "Rollenname (optional)",
+			"roleNamePlaceholder": "z.B. Projektleitung, Architekt",
+			"addPlaceholder": "Teammitglieder suchen und hinzufügen…",
+			"saveFailed": "Team konnte nicht gespeichert werden.",
+			"emptyCatalogLink": "Teammitglieder anlegen"
+		},
+		"projectSettings": {
+			"title": "Projekt-Einstellungen",
+			"timeplanSection": "Zeitplanung",
+			"timeplanSectionDescription": "Phasen, Termine und Gantt-Ansicht.",
+			"startDate": "Startdatum",
+			"endDate": "Enddatum",
+			"clientSection": "Kunde",
+			"clientSectionDescription": "Kontakt oder Organisation, für die dieses Projekt läuft.",
+			"teamSection": "Team",
+			"teamSectionDescription": "Wer an diesem Projekt arbeitet.",
+			"datesFollowPhases": "Beginn und Ende folgen den Phasen."
+		},
+		"notFound": "Dieses Projekt gibt es nicht.",
+		"loadFailed": "Konnte nicht geladen werden.",
+		"panel": {
+			"actions": "Aktionen",
+			"expand": "Vollansicht öffnen",
+			"close": "Schließen"
+		},
+		"done": "erledigt"
+	},
+	"create": {
+		"title": "Projekt erstellen",
+		"projectTitle": "Projekttitel",
+		"client": "Kunde",
+		"clientOptional": "Kunde (optional)",
+		"noClient": "Kein Kunde",
+		"cancel": "Abbrechen",
+		"create": "Erstellen",
+		"titleRequired": "Projekttitel ist erforderlich",
+		"createFailed": "Projekt konnte nicht erstellt werden",
+		"timeplan": {
+			"enable": "Zeitplan aktivieren",
+			"startDate": "Startdatum",
+			"endDate": "Enddatum"
+		}
+	},
+	"settings": {
+		"title": "Projekt-Einstellungen",
+		"taskStatusesTitle": "Aufgabenstatus",
+		"taskStatusesDesc": "Bezeichnungen, Farben und Reihenfolge. Zeilen ziehen, um zu sortieren; das Aufgaben-Kanban nutzt dieselbe Spaltenreihenfolge. To do, In Bearbeitung und Erledigt können nicht entfernt werden; andere Standardstatus können gelöscht werden, wenn sie nicht benötigt werden.",
+		"taskStatusDragRow": "Status sortieren",
+		"taskStatusColorAria": "Statusfarbe: {{color}}",
+		"taskStatusesLabelCol": "Bezeichnung",
+		"taskStatusesColor": "Farbe",
+		"addTaskStatus": "Status hinzufügen",
+		"taskStatusColor": {
+			"slate": "Schiefer",
+			"zinc": "Zink",
+			"blue": "Blau",
+			"indigo": "Indigo",
+			"cyan": "Cyan",
+			"teal": "Petrol",
+			"green": "Grün",
+			"lime": "Hellgrün",
+			"yellow": "Gelb",
+			"amber": "Bernstein",
+			"orange": "Orange",
+			"red": "Rot",
+			"rose": "Rose",
+			"pink": "Pink",
+			"purple": "Lila",
+			"violet": "Violett"
+		}
+	},
+	"display": "Anzeige",
+	"ascending": "Auf",
+	"descending": "Ab",
+	"compactView": "Kompakt",
+	"tableView": "Tabelle",
+	"cardsView": "Karten",
+	"sortBy": "Sortieren nach",
+	"displayedColumns": "Angezeigte Spalten",
+	"hiddenInTable": "Ausgeblendet",
+	"showAll": "Alle anzeigen",
+	"hideAll": "Alle ausblenden",
+	"noColumnsDisplayed": "Keine Spalten",
+	"delete": "Löschen",
+	"deleteSelected": "{{count}} löschen",
+	"clearSelection": "Auswahl aufheben",
+	"selectAll": "Alle auswählen",
+	"cancel": "Abbrechen",
+	"viewProject": "Projekt anzeigen",
+	"deleteProjectConfirm": "Projekt löschen?",
+	"deleteProjectConfirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden.",
+	"deleteSelectedConfirm": "{{count}} ausgewählte Projekte löschen?",
+	"deleteSelectedConfirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden.",
+	"deleteProjectAlsoDeleteTasks": "Auch {{count}} verknüpfte Aufgabe(n) löschen",
+	"deleteProjectAlsoDeleteTasksGeneric": "Auch verknüpfte Aufgaben löschen",
+	"deleteProjectAlsoDeleteTasksBulk": "Auch alle mit diesen Projekten verknüpften Aufgaben löschen",
+	"deleting": "Wird gelöscht…",
+	"itemsPerPage": "Einträge pro Seite",
+	"selectedSummary": "{{selected}} ausgewählt",
+	"viewModeGroup": "Ansichtsmodus",
+	"toolbarMore": "Weitere Aktionen",
+	"filters": {
+		"groupBy": "Gruppieren nach:",
+		"groupByNone": "Keine Gruppierung",
+		"groupByClient": "Kunde",
+		"groupByTimeframe": "Zeitrahmen-Status",
+		"groupByLead": "Projektleitung",
+		"clearGroupBy": "Gruppierung aufheben",
+		"client": "Kunde",
+		"clearClient": "Kundenfilter aufheben",
+		"allClients": "Alle Kunden",
+		"lead": "Projektleitung",
+		"clearLead": "Leitungsfilter aufheben",
+		"allLeads": "Alle Leitungen",
+		"showFilters": "Filter anzeigen",
+		"hideFilters": "Filter ausblenden",
+		"clearAll": "Alle löschen",
+		"ungrouped": "Ohne Zuordnung",
+		"timeframe": {
+			"active": "Aktiv",
+			"upcoming": "Anstehend",
+			"completed": "Abgeschlossen",
+			"noTimeframe": "Keine Termine"
+		},
+		"toggleGroup": "Gruppe auf- und zuklappen"
+	},
+	"sidebar": {
+		"listSettings": "Listeneinstellungen",
+		"searchAria": "Projekte suchen",
+		"searchPlaceholder": "Projekte suchen...",
+		"clearSearch": "Suche löschen",
+		"noProjects": "Noch keine Projekte",
+		"searchLoading": "Suche läuft...",
+		"noSearchResults": "Keine Projekte entsprechen Ihrer Suche",
+		"projectsSection": "Projekte"
+	},
+	"phases": {
+		"createFailed": "Phase konnte nicht erstellt werden.",
+		"updateFailed": "Phase konnte nicht gespeichert werden.",
+		"deleteFailed": "Phase konnte nicht gelöscht werden."
+	},
+	"cover": {
+		"openTasks_one": "{{count}} offene Aufgabe",
+		"openTasks_other": "{{count}} offene Aufgaben"
+	}
+}

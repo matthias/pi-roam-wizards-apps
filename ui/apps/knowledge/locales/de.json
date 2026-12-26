@@ -1,0 +1,137 @@
+{
+	"title": "Wissen",
+	"home": "Übersicht",
+	"tabs": {
+		"folders": "Ordner",
+		"categories": "Kategorien"
+	},
+	"pages": "Seiten",
+	"recent": "Zuletzt geändert",
+	"search": "Suchen",
+	"searchLong": "Suchen oder fragen",
+	"untitled": "Neue Seite",
+	"pageTitle": "Titel",
+	"in": "In",
+	"top": "Ganz oben",
+	"open": "Öffnen",
+	"close": "Schließen",
+	"remove": "Löschen",
+	"removeAll": "Mit allem darin löschen",
+	"gone": "Diese Seite gibt es nicht mehr.",
+	"saving": "Speichern…",
+	"yes": "Ja",
+	"no": "Nein",
+	"newValue": "Neuer Wert",
+	"nothing": "Nichts gefunden.",
+	"nothingYet": "Hier steht noch nichts.",
+	"more_one": "{{count}} weitere",
+	"more_other": "{{count}} weitere",
+	"inside_one": "{{count}} Eintrag",
+	"inside_other": "{{count}} Einträge",
+	"reading_one": "{{count}} Datei wird gelesen",
+	"reading_other": "{{count}} Dateien werden gelesen",
+	"add": {
+		"title": "Hinzufügen",
+		"own": "Eigenes",
+		"sources": "Quellen",
+		"start": "Mit einem Agenten",
+		"startTitle": "Was soll ins Wissen?",
+		"page": "Seite",
+		"table": "Tabelle",
+		"upload": "Hochladen",
+		"website": "Website",
+		"folder": "Ordner auf einem Computer",
+		"hints": {
+			"start": "Ein Agent schreibt, sucht und ordnet es für dich.",
+			"page": "Text, den Menschen und Agenten lesen und ändern.",
+			"table": "Zeilen und Spalten. Eine CSV-Datei wird beim Hochladen zur Tabelle.",
+			"upload": "PDF, Word, Excel, CSV, Text und Bilder. Ordner behalten ihren Aufbau.",
+			"website": "Die Seiten unter dieser Adresse werden gelesen und bleiben aktuell.",
+			"folder": "Die Dateien darin werden gelesen und bleiben aktuell."
+		},
+		"into": "Kommt in „{{title}}“.",
+		"create": "Anlegen",
+		"firstColumn": "Name",
+		"address": "Adresse",
+		"addSource": "Hinzufügen",
+		"machine": "Computer",
+		"noMachine": "Hier ist kein Computer freigegeben, dessen Ordner du wählen kannst.",
+		"startExample": "z. B. Schreib auf, wie wir Reklamationen bearbeiten",
+		"prompt": "Für unser Wissen: {{text}}",
+		"send": "Los",
+		"ideas": {
+			"one": "Schreib auf, wie neue Mitarbeiter bei uns starten",
+			"two": "Sammle die häufigsten Fragen unserer Kunden mit Antworten",
+			"three": "Ordne alles nach passenden Kategorien"
+		}
+	},
+	"upload": {
+		"drop": "Zieh Dateien oder Ordner hierher",
+		"files": "Dateien wählen",
+		"folder": "Ordner wählen",
+		"tooLarge_one": "{{count}} Datei ist leer oder größer als 10 MB und fehlt.",
+		"tooLarge_other": "{{count}} Dateien sind leer oder größer als 10 MB und fehlen."
+	},
+	"empty": {
+		"title": "Was soll dein Team wissen?",
+		"hint": "Was hier steht, durchsuchen Menschen und Agenten, bevor sie antworten. Sag einem Agenten, womit er anfangen soll, oder nimm, was es schon gibt.",
+		"upload": "Dokumente und ganze Ordner",
+		"website": "Hilfeseiten, Handbücher, die eigene Website",
+		"folder": "Bleibt aktuell, wenn sich dort etwas ändert",
+		"page": "Selbst schreiben",
+		"categories": "Kunde, Datum oder Art des Dokuments hältst du quer über alle Ordner fest:"
+	},
+	"palette": {
+		"passages": "In den Texten",
+		"ask": "Agenten fragen",
+		"prompt": "Antworte aus unserem Wissen: {{question}}"
+	},
+	"source": {
+		"from": "Aus {{title}}",
+		"failed": "Nicht gelesen",
+		"reading": "Wird gelesen…",
+		"read": "Zuletzt gelesen: {{when}}",
+		"readNow": "Jetzt lesen",
+		"every": "Neu lesen",
+		"everys": {
+			"hour": "Jede Stunde",
+			"day": "Jeden Tag",
+			"week": "Jede Woche",
+			"never": "Nur auf Wunsch"
+		},
+		"more_one": "{{count}} weitere war zu viel und fehlt.",
+		"more_other": "{{count}} weitere waren zu viel und fehlen.",
+		"remove": "Quelle entfernen",
+		"removeKeep": "Entfernen, Seiten behalten",
+		"removeAll": "Mit ihren Seiten entfernen",
+		"takeOver": "Als eigene Seite übernehmen"
+	},
+	"questions": {
+		"title": "Fragen",
+		"hint": "Was oft gefragt wird. Agenten antworten damit",
+		"add": "Frage hinzufügen",
+		"new": "Neue Frage",
+		"question": "Frage",
+		"answer": "Antwort"
+	},
+	"categories": {
+		"title": "Kategorien",
+		"hint": "Woran man Seiten unterscheidet, egal in welchem Ordner sie stehen: Kunde, Art des Dokuments, Datum.",
+		"add": "Kategorie",
+		"new": "Neue Kategorie",
+		"name": "Name",
+		"options": "Werte, einer pro Zeile",
+		"unit": "Einheit",
+		"edit": "Bearbeiten",
+		"remove": "Kategorie löschen",
+		"gone": "Diese Kategorie gibt es nicht mehr.",
+		"unused": "Noch keine Seite hat diese Kategorie. Du setzt sie auf der Seite unter dem Titel.",
+		"types": {
+			"choice": "Auswahl",
+			"text": "Text",
+			"number": "Zahl",
+			"date": "Datum",
+			"bool": "Ja / nein"
+		}
+	}
+}

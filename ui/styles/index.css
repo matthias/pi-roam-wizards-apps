@@ -1,0 +1,233 @@
+@import "tailwindcss" source(none);
+@import "./tailwind-type-scale.css";
+@import "./shadcn-ember.css";
+@import "./ui-viewport.css";
+@import "./ui-canvas-chrome.css";
+@import "./reader-paper-surface.css";
+@import "../commercial-editor/commercial-core/RichTextEditor.css";
+@import "../tiptap-editor/styles.css";
+@import "../apps/time-tracking/report-print.css";
+/* A Pi refuses the styles Sonner puts into the page itself. */
+@import "sonner/dist/styles.css";
+@plugin "tailwindcss-animate";
+@source "../";
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant data-horizontal (
+  &[data-orientation="horizontal"],
+  &[data-horizontal]
+);
+@custom-variant data-vertical (
+  &[data-orientation="vertical"],
+  &[data-vertical]
+);
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-tinted: var(--tinted);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-edit: var(--edit);
+  --color-edit-active: var(--edit-active);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-link: var(--link);
+  --color-ember: var(--ember);
+  --color-ember-tint: var(--ember-tint);
+  --color-ember-strong: var(--ember-strong);
+  --color-cobalt: var(--cobalt);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-moss: var(--moss);
+  --color-amber: var(--amber);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-mono);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.75);
+  --radius-button: var(--radius-button);
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+.wizards-ui {
+  --wizards-rem: 14px;
+  color: var(--foreground);
+  font-family: var(--f-ui);
+  font-size: calc(var(--wizards-rem) * 1);
+  line-height: 1.5;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (width >= 1280px) {
+  .wizards-ui {
+    --wizards-rem: 16px;
+  }
+}
+
+.wizards-app {
+  /* How far the app itself keeps its pages from its edges: not at all where Pi Roam does. */
+  --gutter: 0px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--ground);
+}
+
+/* The title row and the pages below it, each asked for its own width. */
+.wizards-bar,
+.wizards-page {
+  container: wizards / inline-size;
+}
+
+.wizards-page {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--gutter);
+}
+
+.wizards-bar {
+  padding-inline: var(--gutter);
+}
+
+.wizards-bar:not([data-top]) + .wizards-page {
+  padding-top: 0;
+}
+
+/* A page with a head reaches the edges itself: `px-page` and `p-page` keep what is in it from them. */
+.wizards-page:has(.wizards-band) {
+  --page-x: var(--gutter);
+  --page-y: var(--gutter);
+  padding: 0;
+}
+
+.wizards-band {
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--ground);
+}
+
+/* The title row in the window's top row; the window is dragged by what is free of it. */
+.wizards-bar[data-top] {
+  --app-region: drag;
+  position: fixed;
+  top: var(--titlebar-area-y, 0px);
+  height: var(--title-row-block-size);
+  padding-inline-end: 0;
+}
+
+@layer components {
+  .p-page {
+    @apply pb-2;
+    padding-top: max(var(--spacing), var(--page-y, 0px));
+    padding-inline: var(--page-x, 0px);
+  }
+
+  .px-page {
+    padding-inline: var(--page-x, 0px);
+  }
+}
+
+/* Button cursor fix */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:enabled:where(.cursor-ew-resize) {
+    cursor: ew-resize;
+  }
+  button:enabled:where(.cursor-ns-resize) {
+    cursor: ns-resize;
+  }
+  button:enabled:where(.cursor-nwse-resize) {
+    cursor: nwse-resize;
+  }
+  button:enabled:where(.cursor-nesw-resize) {
+    cursor: nesw-resize;
+  }
+}
+
+/* What a prompt being written is about. */
+[data-asked] {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* What stands in for a page while it loads. Most loads are over sooner, and show nothing in between. */
+.wizards-late {
+  animation: wizards-late 150ms ease-out 400ms backwards;
+}
+
+@keyframes wizards-late {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What an agent just changed. */
+[data-changed] {
+  animation: wizards-changed 3s ease-out;
+}
+
+@keyframes wizards-changed {
+  0%,
+  40% {
+    background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+}

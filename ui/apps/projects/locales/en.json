@@ -1,0 +1,276 @@
+{
+	"menu": {
+		"projects": "Projects"
+	},
+	"tasks": {
+		"createFailed": "Could not create the task.",
+		"updateFailed": "Could not save the task.",
+		"deleteFailed": "Could not delete the task.",
+		"reorderFailed": "Could not reorder the tasks."
+	},
+	"list": {
+		"title": "Projects",
+		"addProject": "New project",
+		"searchPlaceholder": "Search projects...",
+		"noProjects": "No projects yet",
+		"noProjectsDescription": "Get started by creating your first project.",
+		"noSearchResults": "No projects match your search",
+		"noSearchResultsDescription": "Try a different search term or clear the search.",
+		"clearSearch": "Clear search",
+		"paginationSummary": "{{total}} projects",
+		"pageOf": "Page {{page}} of {{totalPages}}",
+		"previous": "Previous",
+		"next": "Next",
+		"columns": {
+			"title": "Title",
+			"client": "Client",
+			"startDate": "Start date",
+			"endDate": "End date",
+			"tasks": "Tasks",
+			"team": "Team"
+		},
+		"sortByCreatedAt": "Created"
+	},
+	"detail": {
+		"notes": {
+			"pages": "Pages",
+			"newPage": "New page",
+			"untitled": "Untitled",
+			"titleLabel": "Page title",
+			"pageActions": "Page actions",
+			"deletePage": "Delete page",
+			"deleteTitle": "Delete “{{title}}”?",
+			"deleteDescription": "The page and its content are deleted for good.",
+			"empty": "No notes yet."
+		},
+		"clientInfo": {
+			"empty": "No client linked to this project.",
+			"viewInContacts": "View in contacts",
+			"change": "Change client",
+			"addLink": "Link a client"
+		},
+		"edit": "Edit",
+		"editTitleLabel": "Title",
+		"subtitle": {
+			"add": "Add subtitle…",
+			"label": "Subtitle"
+		},
+		"tabs": {
+			"planning": "Overview",
+			"notes": "Notes",
+			"configure": "Configure tabs",
+			"displayed": "Displayed tabs",
+			"hidden": "Hidden tabs",
+			"showAll": "Show all",
+			"hideAll": "Hide all",
+			"hideTab": "Hide tab",
+			"showTab": "Show tab",
+			"timeplan": "Time planning"
+		},
+		"addPhase": "Add phase",
+		"generalTasks": "General tasks",
+		"timePlan": "Time Plan",
+		"addTask": "Add task",
+		"taskForm": {
+			"editTask": "Edit task",
+			"generalPhase": "General",
+			"hoursSuffix": "h"
+		},
+		"phaseForm": {
+			"deleteDescription": "Delete “{{title}}”? This cannot be undone.",
+			"deleteTasks": "Delete {{count}} tasks in this phase",
+			"deleteTitle": "Delete this phase?",
+			"endDate": "End date",
+			"mainPhase": "Main phase",
+			"mainPhaseHint": "Marks this as the project’s primary phase. It is highlighted on the overview.",
+			"moveTo": "Move to",
+			"save": "Save",
+			"startDate": "Start date",
+			"taskActionLegend": "What should happen to tasks in this phase?",
+			"titlePlaceholder": "Phase title",
+			"main": "Main"
+		},
+		"dueDate": "Due date",
+		"noGeneralTasks": "No general tasks yet",
+		"open": "open",
+		"timeline": {
+			"today": "Today",
+			"week": "Week",
+			"phases": "Phases",
+			"newPhase": "New phase...",
+			"fitAll": "Fit all to view",
+			"zoom": "Scale: Day – Week – Month",
+			"dueDate": "Due date",
+			"density": {
+				"day": "Day",
+				"week": "Week",
+				"month": "Month"
+			},
+			"densityShort": {
+				"day": "D",
+				"week": "W",
+				"month": "M"
+			}
+		},
+		"members": {
+			"toggleLabel": "Edit",
+			"toggleLabelClose": "Close",
+			"addLink": "Add team member",
+			"listHeading": "Project Team",
+			"emptyDescription": "Add project members here so they are easy to assign across tasks.",
+			"remove": "Remove",
+			"removeConfirmTitle": "Remove {{name}} from project?",
+			"removeConfirmDescription": "They leave the project team. Their tasks stay assigned to them.",
+			"projectRole": {
+				"project-lead": "Project Lead",
+				"project-member": "Project Member",
+				"project-external": "External Member"
+			},
+			"editRole": "Edit role",
+			"roleLabel": "Role",
+			"roleNameLabel": "Role name (optional)",
+			"roleNamePlaceholder": "e.g. Projektleitung, Architect",
+			"addPlaceholder": "Search and add team members…",
+			"saveFailed": "Could not save team.",
+			"emptyCatalogLink": "Add team members"
+		},
+		"projectSettings": {
+			"title": "Project settings",
+			"timeplanSection": "Time planning",
+			"timeplanSectionDescription": "Phases, dates and the Gantt view.",
+			"startDate": "Start date",
+			"endDate": "End date",
+			"clientSection": "Client",
+			"clientSectionDescription": "The contact or organization this project runs for.",
+			"teamSection": "Team",
+			"teamSectionDescription": "Who works on this project.",
+			"datesFollowPhases": "Start and end follow the phases."
+		},
+		"notFound": "There is no such project.",
+		"loadFailed": "Could not be loaded.",
+		"panel": {
+			"actions": "Actions",
+			"expand": "Open full page",
+			"close": "Close"
+		},
+		"done": "done"
+	},
+	"create": {
+		"title": "Create project",
+		"projectTitle": "Project title",
+		"client": "Client",
+		"clientOptional": "Client (optional)",
+		"noClient": "No client",
+		"cancel": "Cancel",
+		"create": "Create",
+		"titleRequired": "Project title is required",
+		"createFailed": "Failed to create project",
+		"timeplan": {
+			"enable": "Enable time plan",
+			"startDate": "Start date",
+			"endDate": "End date"
+		}
+	},
+	"settings": {
+		"title": "Project settings",
+		"taskStatusesTitle": "Task statuses",
+		"taskStatusesDesc": "Configure labels, colors, and order. Drag rows to reorder; the task Kanban uses this order for columns. To do, In progress, and Done cannot be removed; other defaults can be deleted if you do not need them.",
+		"taskStatusDragRow": "Reorder status",
+		"taskStatusColorAria": "Status color: {{color}}",
+		"taskStatusesLabelCol": "Label",
+		"taskStatusesColor": "Color",
+		"addTaskStatus": "Add status",
+		"taskStatusColor": {
+			"slate": "Slate",
+			"zinc": "Zinc",
+			"blue": "Blue",
+			"indigo": "Indigo",
+			"cyan": "Cyan",
+			"teal": "Teal",
+			"green": "Green",
+			"lime": "Lime",
+			"yellow": "Yellow",
+			"amber": "Amber",
+			"orange": "Orange",
+			"red": "Red",
+			"rose": "Rose",
+			"pink": "Pink",
+			"purple": "Purple",
+			"violet": "Violet"
+		}
+	},
+	"display": "Display",
+	"ascending": "Asc",
+	"descending": "Desc",
+	"compactView": "Compact",
+	"tableView": "Table",
+	"cardsView": "Cards",
+	"sortBy": "Sort by",
+	"displayedColumns": "Displayed columns",
+	"hiddenInTable": "Hidden",
+	"showAll": "Show all",
+	"hideAll": "Hide all",
+	"noColumnsDisplayed": "No columns",
+	"delete": "Delete",
+	"deleteSelected": "Delete ({{count}})",
+	"clearSelection": "Clear",
+	"selectAll": "Select all",
+	"cancel": "Cancel",
+	"viewProject": "View project",
+	"deleteProjectConfirm": "Delete this project?",
+	"deleteProjectConfirmDescription": "This action cannot be undone.",
+	"deleteSelectedConfirm": "Delete {{count}} selected projects?",
+	"deleteSelectedConfirmDescription": "This action cannot be undone.",
+	"deleteProjectAlsoDeleteTasks": "Also delete {{count}} connected task(s)",
+	"deleteProjectAlsoDeleteTasksGeneric": "Also delete connected tasks",
+	"deleteProjectAlsoDeleteTasksBulk": "Also delete all tasks linked to these projects",
+	"deleting": "Deleting…",
+	"itemsPerPage": "Items per page",
+	"selectedSummary": "{{selected}} selected",
+	"viewModeGroup": "View mode",
+	"toolbarMore": "More actions",
+	"filters": {
+		"groupBy": "Group by:",
+		"groupByNone": "No grouping",
+		"groupByClient": "Client",
+		"groupByTimeframe": "Timeframe status",
+		"groupByLead": "Project Lead",
+		"clearGroupBy": "Clear grouping",
+		"client": "Client",
+		"clearClient": "Clear client filter",
+		"allClients": "All clients",
+		"lead": "Lead",
+		"clearLead": "Clear lead filter",
+		"allLeads": "All leads",
+		"showFilters": "Show filters",
+		"hideFilters": "Hide filters",
+		"clearAll": "Clear all",
+		"ungrouped": "Ungrouped",
+		"timeframe": {
+			"active": "Active",
+			"upcoming": "Upcoming",
+			"completed": "Completed",
+			"noTimeframe": "No dates"
+		},
+		"toggleGroup": "Toggle group"
+	},
+	"sidebar": {
+		"listSettings": "List settings",
+		"searchAria": "Search projects",
+		"searchPlaceholder": "Search projects...",
+		"clearSearch": "Clear search",
+		"noProjects": "No projects yet",
+		"searchLoading": "Searching...",
+		"noSearchResults": "No projects match your search",
+		"projectsSection": "Projects"
+	},
+	"phases": {
+		"createFailed": "Could not create the phase.",
+		"updateFailed": "Could not save the phase.",
+		"deleteFailed": "Could not delete the phase."
+	},
+	"cover": {
+		"openTasks_one": "{{count}} open task",
+		"openTasks_other": "{{count}} open tasks"
+	}
+}

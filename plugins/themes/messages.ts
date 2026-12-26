@@ -1,0 +1,46 @@
+// What the preferences say, in the languages of Pi Roam.
+
+import { themesPlugin } from "./plugin.ts";
+
+export const messages = themesPlugin.messages({
+	en: {
+		colors: "Colors",
+		themes: "Themes",
+		style: "Style",
+		rounded: "Rounded",
+		bar: "Sidebar",
+		names: "Show names",
+		scheme: "Color mode",
+		system: "System",
+		light: "Light",
+		dark: "Dark",
+		pi: "Pi",
+		cobalt: "Cobalt",
+		violet: "Violet",
+		berry: "Berry",
+		petrol: "Petrol",
+		brick: "Brick",
+		forest: "Forest",
+		ocean: "Ocean",
+	},
+	de: {
+		colors: "Farben",
+		themes: "Themes",
+		style: "Stil",
+		rounded: "Rounded",
+		bar: "Leiste",
+		names: "Beschriftung zeigen",
+		scheme: "Farbschema",
+		system: "System",
+		light: "Hell",
+		dark: "Dunkel",
+		pi: "Pi",
+		cobalt: "Kobalt",
+		violet: "Violett",
+		berry: "Beere",
+		petrol: "Petrol",
+		brick: "Ziegel",
+		forest: "Wald",
+		ocean: "Meer",
+	},
+});

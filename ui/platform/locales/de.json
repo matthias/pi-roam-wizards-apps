@@ -1,0 +1,539 @@
+{
+	"new": "Neu",
+	"more": "Mehr",
+	"appSettings": "Einstellungen",
+	"datePicker": {
+		"placeholder": "Datum wählen"
+	},
+	"save": "Speichern",
+	"saving": "Speichert...",
+	"common": {
+		"none": "Keine"
+	},
+	"menu": {
+		"contacts": "Kontakte"
+	},
+	"settings": {
+		"categories": {
+			"wizards": "Wizards",
+			"commercial": "Commercial",
+			"work": "Arbeit",
+			"knowledge": "Wissen",
+			"agents": "Agenten",
+			"integrations": "Integrationen",
+			"platform": "Plattform",
+			"other": "Sonstiges"
+		},
+		"generalTitle": "Allgemeine Einstellungen",
+		"generalDescription": "Platzhalter für kommende gespeicherte App-Einstellungen.",
+		"general": {
+			"nameUpdated": "Workspace-Name aktualisiert",
+			"nameUpdateFailed": "Fehler beim Aktualisieren des Workspace-Namens",
+			"logoUpdated": "Logo aktualisiert",
+			"logoUpdateFailed": "Fehler beim Hochladen des Logos"
+		},
+		"workspaceName": "Workspace-Name",
+		"appLabel": "App-Label",
+		"preview": "Vorschau",
+		"workspaceInitTitle": "Workspace-Initialisierung",
+		"workspaceInitDescription": "Einmal ausführen, um den ersten Admin-Benutzer zu erstellen.",
+		"initializing": "Wird initialisiert...",
+		"initWorkspaceAdmin": "Workspace-Admin initialisieren",
+		"initCompleted": "Workspace-Admin-Initialisierung abgeschlossen.",
+		"initFailed": "Initialisierung fehlgeschlagen.",
+		"appearanceTitle": "Darstellung",
+		"tenant": {
+			"title": "Mandant",
+			"description": "Wechsle den Arbeitsbereich, in dem diese Sitzung angemeldet ist. Superadmins mit mehreren Mandanten wechseln von hier.",
+			"empty": "Keine Mandanten vorhanden.",
+			"sessionRefreshFailed": "Mandant gewechselt, aber Live-Updates brauchen eine neue Anmeldung. Bitte neu laden oder erneut anmelden."
+		},
+		"notificationStreamsTitle": "Benachrichtigungs-Streams",
+		"appearanceDescription": "Farbmodus wählen (Hell / Dunkel / System).",
+		"colorTone": "Farbton",
+		"colorToneDescription": "Basis-Farbton für die Oberfläche. Alle Theme-Farben werden daraus abgeleitet.",
+		"resetToDefault": "Auf Standard zurücksetzen",
+		"resetAll": "Alle zurücksetzen",
+		"colorsTitle": "Farben",
+		"colorsDescription": "Passe das Farbschema der Oberfläche an",
+		"colorPrimaryLabel": "Primärfarbe",
+		"colorPrimaryDesc": "Hauptfarbe...",
+		"colorSecondaryLabel": "Sekundärfarbe",
+		"colorSecondaryDesc": "Unterstütz...",
+		"colorBackgroundLabel": "Hintergrundfarbe",
+		"colorBackgroundDesc": "Seiten-Hintergrundfarbe...",
+		"colorSidebarLabel": "Seitenleistenfarbe",
+		"colorSidebarDesc": "Hintergrundfarbe der Seitenleiste...",
+		"colorSetEmber": "Ember (Standard)",
+		"colorSetOcean": "Ozeanblau",
+		"colorSetCobalt": "Kobaltblau",
+		"colorSetMoss": "Moosgrün",
+		"colorSetRose": "Rose-Pink",
+		"saveSettings": "Einstellungen speichern",
+		"saving": "Wird gespeichert…",
+		"loading": "Wird geladen…",
+		"appearancePreview": "Vorschau",
+		"appearancePreviewHint": "Änderungen werden beim Anpassen angezeigt. Speichern zum Übernehmen.",
+		"livePreview": "Live-Vorschau",
+		"livePreviewDescription": "Änderungen werden sofort angezeigt. Speichern, um zu übernehmen.",
+		"previewPrimary": "Primär",
+		"previewCard": "Karte",
+		"previewSecondary": "Sekundär",
+		"language": "Sprache",
+		"languageDescription": "Anzeigesprache der Oberfläche.",
+		"mode": "Modus",
+		"modeDescription": "Hell, dunkel oder Systemeinstellung.",
+		"font": "Schriftart",
+		"fontDescription": "Primäre UI-Schriftfamilie.",
+		"fontSize": "Schriftgröße",
+		"fontSizeDescription": "Skalierung der Basisschriftgröße.",
+		"chatUi": "Chat-Ansicht",
+		"chatUiDescription": "Wie Agenten-Nachrichten in Chats erscheinen.",
+		"chatStyleCanvas": "Agent auf der Fläche",
+		"chatStyleBubbles": "Agent in Sprechblasen",
+		"runtimeTitle": "Laufzeit",
+		"runtimeDescription": "Umgebungskonfiguration für die aktuelle App-Laufzeit.",
+		"apiBaseUrl": "API-Basis-URL",
+		"envOverride": "VITE_API_BASE_URL zum Überschreiben pro Umgebung verwenden.",
+		"preferredAppearance": "Bevorzugte Sprache und Design",
+		"userPreferencesOverride": "Benutzereinstellungen (Profil) überschreiben Sprache und Design.",
+		"preferredAppearanceOverride": "Diese überschreiben Mandanten-Standards.",
+		"accessibility": "Barrierefreiheit",
+		"accessibilityDescription": "Passen Sie Kontrast und Farbenblindheitsfilter für die Benutzeroberfläche an.",
+		"contrastTitle": "Kontrast",
+		"colorBlindTitle": "Farbenblindheit",
+		"contrast": {
+			"normal": "Standard",
+			"high": "Hoher Kontrast"
+		},
+		"colorBlind": {
+			"redGreen": "Protanopie / Deuteranopie (Rot-Grün)",
+			"blueYellow": "Tritanopie (Blau-Gelb)"
+		},
+		"development": {
+			"title": "Entwicklung",
+			"refresh": "Aktualisieren",
+			"tabs": {
+				"agents": "Agenten",
+				"searchIndex": "Suchindex"
+			},
+			"sessionIndex": {
+				"title": "Chat-Session-Suchindex",
+				"description": "Embeddings und Chunks für die hybride Suche in Ihrem Chat-Verlauf. Nach Massenimporten neu aufbauen oder wenn die Seitenleiste nichts findet.",
+				"totalSessions": "Sessions",
+				"indexedSessions": "Indexierte Sessions",
+				"indexMissing": "Sessions ohne Index",
+				"lastIndexed": "Zuletzt indexiert",
+				"lastIndexedHint": "Neuester Dokumenteintrag",
+				"rebuildIndex": "Session-Index neu aufbauen",
+				"rebuildSummary": "Reindex hat {{processed}} Sessions verarbeitet. Fehlgeschlagen: {{failed}}.",
+				"loadFailed": "Chat-Suchindex-Status konnte nicht geladen werden.",
+				"rebuildFailed": "Chat-Suchindex konnte nicht neu aufgebaut werden.",
+				"testSearchTitle": "Session-Suche testen",
+				"testSearchDescription": "Hybride Suche gegen indexierte Chat-Inhalte (Nachrichten und Session-Zusammenfassungen).",
+				"testSearchPlaceholder": "Formulierung aus einem aelteren Chat probieren",
+				"testSearch": "Testsuche",
+				"testSearchFailed": "Testsuche fehlgeschlagen.",
+				"testSearchSummary": "{{count}} Treffer (vor UI-Limits).",
+				"testSearchEmpty": "Keine Chunks für diese Abfrage.",
+				"score": "Score"
+			},
+			"sessions": {
+				"title": "Sessions",
+				"description": "Orchestrator-Sessions und Runs dieses Mandanten einsehen. Nützlich beim Iterieren an Agenten — Zustand zwischen Experimenten sauber zurücksetzen.",
+				"totalSessions": "Sessions gesamt",
+				"activeSessions": "Aktiv",
+				"activeHint": "Laufend oder wartend",
+				"failedSessions": "Fehlgeschlagen",
+				"totalRuns": "Runs gesamt",
+				"runsHint": "Über alle Agenten",
+				"idleHint": "{{count}} im Leerlauf",
+				"lastMessage": "Letzte Nachricht",
+				"clearAll": "Alle Sessions löschen",
+				"loadFailed": "Session-Statistiken konnten nicht geladen werden.",
+				"clearFailed": "Sessions konnten nicht gelöscht werden.",
+				"clearedSummary": "{{count}} Sessions gelöscht.",
+				"clearedPartial": "{{deleted}} Sessions gelöscht, aber {{remaining}} sind noch vorhanden – möglicherweise wurden sie parallel erstellt. Aktualisieren und erneut versuchen.",
+				"confirmTitle": "Alle Sessions löschen?",
+				"confirmDescription": "Dies entfernt unwiderruflich alle {{count}} Orchestrator-Sessions und ihre Runs für diesen Mandanten. Es gibt kein Rückgängig. Sinnvoll, um Agenten in einem sauberen Zustand zu starten."
+			}
+		},
+		"searchIndex": {
+			"title": "Suchindex",
+			"tabs": {
+				"overview": "Übersicht",
+				"parameters": "Parameter",
+				"test": "Testsuche"
+			},
+			"overview": {
+				"embeddingModel": "Embedding-Modell",
+				"embeddingModelHint": "Ein Modell für alle Indizes, plattformweit in der Rollenzuordnung festgelegt. Nach einem Wechsel erscheinen betroffene Zeilen als veraltet, bis der Index neu aufgebaut ist.",
+				"description": "Zustand und effektive Konfiguration jedes registrierten Suchindex – über Core- und KI-Laufzeit hinweg.",
+				"reloadProviders": "Provider neu laden",
+				"providersFailed": "Providerliste konnte nicht geladen werden.",
+				"loading": "Provider werden geladen…",
+				"empty": "Es sind keine Suchindex-Provider registriert.",
+				"systemBadge": "System",
+				"selfScopedHint": "Status und Neuaufbau dieses Index beziehen sich nur auf Ihr eigenes Konto (nutzerbezogene Inhalte).",
+				"statusUnsupported": "Dieser Provider meldet keinen Indexierungsstatus.",
+				"refresh": "Aktualisieren",
+				"rebuild": "Index neu aufbauen",
+				"rebuildProgress": "Neuaufbau {{done}} / {{total}}…",
+				"rebuildSummary": "Neuindizierung: {{processed}} Dokumente verarbeitet. Fehlgeschlagen: {{failed}}.",
+				"statusFailed": "Status für diesen Provider konnte nicht geladen werden.",
+				"rebuildFailed": "Neuaufbau fehlgeschlagen."
+			},
+			"stats": {
+				"total": "Gesamt",
+				"indexed": "Indexiert",
+				"missing": "Fehlend",
+				"stale": "Veraltet",
+				"lastIndexedHint": "Zuletzt indexiert {{when}}"
+			},
+			"config": {
+				"perTenant": "pro Tenant",
+				"none": "keine",
+				"on": "an",
+				"off": "aus",
+				"visibility": "Sichtbarkeit",
+				"splitter": "Splitter",
+				"vectorThreshold": "Vektor-Schwelle",
+				"fastPath": "Fast-Path-Begriffe",
+				"trigram": "Titel-Trigramm",
+				"unavailable": "Keine Retrieval-Konfiguration gemeldet (manueller Provider)."
+			},
+			"params": {
+				"description": "Die Wissensdatenbank ist die einzige Quelle mit persistierten, pro-Tenant-Suchparametern. Chunking-Änderungen gelten für neu indexierte Inhalte; für bestehende Zeilen neu aufbauen.",
+				"kbTitle": "Wissensdatenbank-Parameter",
+				"loading": "Einstellungen werden geladen…",
+				"loadFailed": "Wissensdatenbank-Einstellungen konnten nicht geladen werden.",
+				"vectorMinSimilarity": "Min. Vektor-Ähnlichkeit",
+				"vectorMinSimilarityHint": "Minimaler Kosinus für einen rein semantischen Treffer (0–1).",
+				"chunkStrategy": "Chunk-Strategie",
+				"chunkMaxLength": "Max. Chunk-Länge",
+				"chunkOverlap": "Chunk-Überlappung",
+				"verifierMinTerms": "Verifier: Min. Suchbegriffe",
+				"verifierMinTermsHint": "Der LLM-Verifier läuft nur bei Anfragen mit mindestens so vielen Begriffen.",
+				"verifierMaxCandidates": "Verifier: Max. Kandidaten",
+				"save": "Speichern",
+				"saved": "Gespeichert.",
+				"saveFailed": "Einstellungen konnten nicht gespeichert werden.",
+				"constantsNote": "Schwellen für Posteingang, Kontakte und Chat sind Kompilierzeit-Konstanten – schreibgeschützt in den Übersichtskarten."
+			},
+			"test": {
+				"title": "Testsuche",
+				"description": "Führen Sie eine Anfrage gegen einen beliebigen Provider mit einstellbaren Optionen aus und prüfen Sie Treffer, Einzelsignal-Scores und Antwortzeit.",
+				"provider": "Provider",
+				"strategy": "Strategie",
+				"strategy_hybrid": "Hybrid",
+				"strategy_lexical": "Lexikalisch",
+				"strategy_semantic": "Semantisch",
+				"limit": "Limit",
+				"minScore": "Min. Score",
+				"minScorePlaceholder": "optional",
+				"query": "Anfrage",
+				"queryPlaceholder": "Suchanfrage eingeben…",
+				"run": "Suche ausführen",
+				"failed": "Suche fehlgeschlagen.",
+				"summary": "{{count}} Treffer in {{ms}} ms.",
+				"empty": "Keine Treffer für diese Anfrage.",
+				"fields": "Getroffen"
+			}
+		},
+		"ai": {
+			"title": "KI",
+			"overviewDescription": "Standardmodelle und Nutzung für diesen Arbeitsbereich.",
+			"modelsOverview": "Chat-Modell: {{model}}",
+			"modelsOverviewUnbound": "Chat-Modell: keine Rollenbindung",
+			"usageOverview": "{{when}} · {{cost}}",
+			"usageOverviewWithLimit": "{{when}} · {{cost}} von {{limit}}"
+		},
+		"connections": {
+			"title": "Verbindungen",
+			"overviewDescription": "Die Dienste dieser Organisation und ihre Zugangsdaten.",
+			"linkedOverview": "{{count}} Konten in {{services}} Diensten",
+			"emptyOverview": "Noch keine Konten verbunden"
+		},
+		"aiModels": {
+			"menuLabel": "KI-Modelle"
+		},
+		"aiUsage": {
+			"menuLabel": "KI-Nutzung",
+			"title": "KI-Nutzung & Limits",
+			"loading": "Nutzung wird geladen…",
+			"saving": "Speichern…",
+			"savePeriod": "Zeitraum speichern",
+			"currentPeriod": "Aktueller Zeitraum",
+			"periodDescription": "Token-Kosten und Anfragen im aktuellen Abrechnungszeitraum.",
+			"periodSettingsTitle": "Abrechnungszeitraum",
+			"periodSettingsDescription": "Kalender oder rollierend wählen sowie die Zeitraum-Einheit. Limits werden vom Betreiber verwaltet.",
+			"periodMode": "Zeitraum-Modus",
+			"periodCalendar": "Kalender",
+			"periodRolling": "Rollierend",
+			"periodUnit": "Zeitraum-Einheit",
+			"unitDay": "Tag",
+			"unitWeek": "Woche",
+			"unitMonth": "Monat",
+			"cost": "Kosten",
+			"inputTokens": "Eingabe-Tokens",
+			"outputTokens": "Ausgabe-Tokens",
+			"requests": "Anfragen",
+			"hardLimit": "Hartes Limit",
+			"softLimitReached": "Das weiche Kostenlimit für diesen Zeitraum ist erreicht.",
+			"hardLimitReached": "Das harte Kostenlimit für diesen Zeitraum ist erreicht.",
+			"byModelTitle": "Nutzung pro Modell",
+			"byModelDescription": "Token- und Kostensumme je Modell und Funktion für den aktuellen Zeitraum.",
+			"byUserTitle": "Nutzung pro Benutzer",
+			"byUserDescription": "Aufschlüsselung pro Benutzer für Mandanten-Administratoren.",
+			"perUserNoUser": "System oder ohne Benutzer",
+			"model": "Modell",
+			"feature": "Funktion",
+			"user": "Benutzer",
+			"noUsage": "In diesem Zeitraum noch keine Nutzung."
+		},
+		"users": {
+			"title": "Benutzer",
+			"description": "Verwalten Sie Mitglieder und Berechtigungen für diesen Arbeitsbereich.",
+			"manageAll": "Alle Benutzer verwalten",
+			"noTeamMember": "Kein Team-Mitglied"
+		},
+		"appearance": {
+			"overviewDescription": "Sprache und Farbton für diesen Arbeitsbereich festlegen. Unter Darstellung finden Sie Modus, Schriften und mehr.",
+			"manageAll": "Darstellungseinstellungen öffnen",
+			"saveFailed": "Darstellung konnte nicht gespeichert werden"
+		},
+		"plugins": {
+			"title": "Module",
+			"description": "Einstellungen für Module in Ihrem Arbeitsbereich öffnen.",
+			"showActive": "Aktiv",
+			"showAll": "Alle",
+			"filterAriaLabel": "Aktive oder alle Module anzeigen",
+			"noModules": "Keine Module gefunden.",
+			"noActiveModules": "Keine aktiven Module.",
+			"deactivateConfirmTitle": "{{name}} deaktivieren?",
+			"deactivateConfirmDescription": "Dieses Modul wird ausgeschaltet. Wechseln Sie zu „Alle“, um es wieder zu aktivieren.",
+			"deactivateDependentsWarning": "Diese Module hängen davon ab und werden ebenfalls deaktiviert:",
+			"deactivateBlockedByDependents": "Diese Module hängen davon ab. Eine verpflichtende Abhängigkeit kann nicht deaktiviert werden — entfernen oder deaktivieren Sie die Abhängigkeit zuerst:",
+			"deactivateConfirmAction": "Deaktivieren",
+			"deactivateConfirmActionWithDependents": "Alle deaktivieren",
+			"mandatoryBadge": "verpflichtend"
+		},
+		"roles": {
+			"title": "Rollen & Berechtigungen",
+			"menuLabel": "Rollen & Berechtigungen"
+		},
+		"integrationKeys": {
+			"menuLabel": "Integrations-Schlüssel"
+		}
+	},
+	"profile": {
+		"privateInfo": "Private Kontaktdaten",
+		"privateInfoDescription": "Nur für Sie sichtbar. Wird nicht mit anderen Benutzern geteilt.",
+		"phone": "Telefon"
+	},
+	"spaces": {
+		"home": {
+			"addDescription": "Beschreibung hinzufügen…"
+		}
+	},
+	"company": {
+		"title": "Organisationsdateien",
+		"description": "Was jeder Bereich lesen kann. Agenten sehen diese Ordner schreibgeschützt unter /company; das Organisationslaufwerk schreiben Personen mit Veröffentlichungsrecht, den Ordner eines Bereichs dessen eigene Leute.",
+		"driveTitle": "Organisationslaufwerk",
+		"spacesTitle": "Von Bereichen geteilt",
+		"noSpaces": "Noch kein Bereich teilt einen öffentlichen Ordner.",
+		"empty": "Noch keine Dateien.",
+		"upload": "Hochladen",
+		"download": "Herunterladen",
+		"delete": "Löschen",
+		"uploadFailed": "Hochladen fehlgeschlagen.",
+		"deleteFailed": "Löschen fehlgeschlagen.",
+		"downloadFailed": "Datei konnte nicht geöffnet werden.",
+		"openLink": "Organisationsdateien öffnen",
+		"memoryTitle": "Organisations-Gedächtnis",
+		"memoryDescription": "Was jeder Agent in jedem Space in jedem Zug erfährt. Ein Agent fragt um Freigabe, bevor er hier etwas ergänzt."
+	},
+	"covers": {
+		"add_cover_hint": "Cover hinzufügen",
+		"change_cover_hint": "Cover ändern",
+		"cover_dialog_description": "Farbe, Verlauf oder Bild wählen.",
+		"cover_dialog_title": "Cover",
+		"cover_picker_color_tab": "Farbe",
+		"cover_picker_gradient_tab": "Verlauf",
+		"cover_picker_image_tab": "Bild",
+		"cover_picker_tone_light": "Hell",
+		"cover_picker_tone_vibrant": "Kräftig",
+		"cover_picker_upload_button": "Bilddatei wählen",
+		"cover_picker_upload_failed": "Bild konnte nicht hochgeladen werden.",
+		"cover_picker_upload_not_image": "Bitte eine Bilddatei wählen (JPEG, PNG, WebP oder GIF).",
+		"cover_picker_upload_too_large": "Bild darf höchstens 12 MB groß sein.",
+		"cover_picker_uploading": "Wird hochgeladen…",
+		"cover_upload_drop_hint": "Bild hierher ziehen oder die Schaltfläche unten nutzen.",
+		"remove_cover": "Cover entfernen"
+	},
+	"ask": {
+		"title": "Fragen",
+		"placeholder": "Was soll sich ändern?",
+		"chat": "Chat",
+		"newChat": "Neuer Chat",
+		"send": "Senden",
+		"sent": "An {{chat}} gesendet",
+		"open": "Öffnen",
+		"noModel": "Ein Agent braucht ein KI-Modell. Hier gibt es noch keines.",
+		"addModel": "Modellanbieter hinzufügen"
+	},
+	"changes": {
+		"title": "Letzte Änderungen",
+		"none": "Noch wurde nichts geändert.",
+		"undo": "Rückgängig",
+		"undone": "Rückgängig gemacht",
+		"made": "Angelegt",
+		"deleted": "Gelöscht",
+		"several_one": "{{count}} Eintrag geändert",
+		"several_other": "{{count}} Einträge geändert"
+	},
+	"editor": {
+		"contentPlaceholder": "Schreiben oder „/“ für Befehle eingeben…",
+		"blockMenu": {
+			"search": "Aktionen suchen…",
+			"turnInto": "Umwandeln in",
+			"text": "Text",
+			"heading1": "Überschrift 1",
+			"heading2": "Überschrift 2",
+			"heading3": "Überschrift 3",
+			"bulletList": "Aufzählung",
+			"orderedList": "Nummerierte Liste",
+			"quote": "Zitat",
+			"duplicate": "Duplizieren",
+			"delete": "Löschen",
+			"addBlock": "Block hinzufügen",
+			"dragHandle": "Zum Verschieben ziehen"
+		},
+		"bubble": {
+			"link": "Link",
+			"unlink": "Link entfernen",
+			"applyUrl": "Übernehmen",
+			"urlPlaceholder": "URL oder Seitenname",
+			"bold": "Fett",
+			"italic": "Kursiv",
+			"underline": "Unterstrichen",
+			"strike": "Durchgestrichen",
+			"code": "Code",
+			"searchPlaceholder": "Seiten suchen…",
+			"noResults": "Keine Seite gefunden"
+		},
+		"slash": {
+			"text": {
+				"title": "Text",
+				"description": "Einfacher Absatz"
+			},
+			"heading1": {
+				"title": "Überschrift 1",
+				"description": "Große Überschrift"
+			},
+			"heading2": {
+				"title": "Überschrift 2",
+				"description": "Mittlere Überschrift"
+			},
+			"heading3": {
+				"title": "Überschrift 3",
+				"description": "Kleine Überschrift"
+			},
+			"bulletList": {
+				"title": "Aufzählung",
+				"description": "Liste mit Punkten"
+			},
+			"orderedList": {
+				"title": "Nummerierte Liste",
+				"description": "Liste mit Nummern"
+			},
+			"taskList": {
+				"title": "Checkliste",
+				"description": "Zum Abhaken"
+			},
+			"quote": {
+				"title": "Zitat",
+				"description": "Abgesetztes Zitat"
+			},
+			"code": {
+				"title": "Code",
+				"description": "Code mit Hervorhebung"
+			},
+			"divider": {
+				"title": "Trennlinie",
+				"description": "Waagrechte Linie"
+			},
+			"callout": {
+				"title": "Hinweis",
+				"description": "Hervorgehobener Kasten"
+			},
+			"table": {
+				"title": "Tabelle",
+				"description": "Tabelle mit 3×3 Zellen"
+			},
+			"image": {
+				"title": "Bild",
+				"description": "Bild von einer Adresse"
+			}
+		}
+	},
+	"import": {
+		"other": "Weitere Möglichkeiten",
+		"open": "Importieren",
+		"title": "{{what}} importieren",
+		"hint": "Aus Excel oder CSV. Die erste Zeile nennt die Spalten.",
+		"cardsHint": "Aus Excel, CSV oder einem Adressbuch (vCard). Die erste Zeile nennt die Spalten.",
+		"drop": "Datei hierher ziehen",
+		"choose": "Datei wählen",
+		"paste": "Oder die Tabelle hier einfügen, zum Beispiel aus Excel kopiert",
+		"next": "Weiter",
+		"knows": "Erkannt werden: {{fields}}",
+		"noTable": "{{name}}: Darin ist keine Tabelle.",
+		"tooLong": "Höchstens {{count}} Zeilen auf einmal. Teile die Tabelle.",
+		"tooLarge": "Die Tabelle ist zu groß. Teile sie oder lass lange Spalten weg.",
+		"column": "Spalte",
+		"example": "Beispiel",
+		"field": "Wird zu",
+		"leave": "Nicht übernehmen",
+		"checking": "Wird geprüft …",
+		"made_one": "{{count}} neuer Eintrag",
+		"made_other": "{{count}} neue Einträge",
+		"filled": "{{count}} ergänzt",
+		"there": "{{count}} schon da",
+		"unknown": "{{field}} nicht gefunden ({{what}}): {{names}}",
+		"left_one": "{{count}} Zeile bleibt draußen",
+		"left_other": "{{count}} Zeilen bleiben draußen",
+		"line": "Zeile {{line}}: {{why}}",
+		"more": "und {{count}} weitere",
+		"back": "Andere Tabelle",
+		"run": "Importieren",
+		"runCount": "{{count}} importieren",
+		"done_one": "{{count}} Eintrag importiert",
+		"done_other": "{{count}} Einträge importiert",
+		"undo": "Rückgängig",
+		"nothing": "Daraus kommt nichts Neues."
+	},
+	"start": {
+		"begin": "Loslegen",
+		"addTo": "Zu {{place}} hinzufügen",
+		"open": "In {{place}} öffnen",
+		"everywhere": "diesem Pi",
+		"mayNot": "Du darfst hier keine Apps hinzufügen. Frag, wer diesen Pi betreibt.",
+		"addToPi": "Außerhalb einer Organisation verwenden"
+	},
+	"organizationStart": {
+		"title": "Richte deine Organisation ein",
+		"hint": "Die Organisation bekommt in Pi einen eigenen Ort mit den Apps, die du auswählst. Danach liest er deine Website und Dokumente ein.",
+		"name": "Name der Organisation",
+		"apps": "Apps",
+		"none": "Noch ist keine der Apps installiert. Bitte, wer diesen Pi betreibt, sie zu installieren.",
+		"installs": "Fehlende Apps werden zuerst installiert. Das dauert etwa eine Minute.",
+		"installing": "Apps werden installiert …",
+		"making": "Wird eingerichtet …",
+		"wizards": "Wizards",
+		"wizardsHint": "Agenten, die eine ganze Aufgabe übernehmen und nachfragen, wenn sie dich brauchen. Eigene schreibst du im Studio.",
+		"start": "Einrichten",
+		"moves": "Ist schon in deinem Pi. Zieht mit allem, was darin ist, in die Organisation um."
+	},
+	"record": { "open": "In {{app}} öffnen", "gone": "Diesen Eintrag gibt es nicht mehr.", "share": "Teilen" }
+}

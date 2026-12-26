@@ -1,0 +1,41 @@
+/* What an app's page asks of Pi Roam's page around it. Not kept inside the app, unlike all other styles. */
+
+:root {
+	/* A white page, or the color of a theme that has a ground of its own. */
+	--wizards-ground: var(--wizards-page, oklch(1 0 0));
+}
+
+[data-wizards-dark] {
+	--wizards-ground: var(--semantic-color-background-canvas);
+}
+
+/* The ground reaches the edges of the main area, also behind the window's top row. */
+main:has([data-coding-hosted-view] .wizards-app):not(:has(main .wizards-app)) {
+	background: var(--wizards-ground);
+}
+
+/* An app has the whole main area below the top row, and keeps its pages from the edges itself. */
+main :has(> [data-coding-hosted] > [data-coding-hosted-view] .wizards-app) {
+	padding: 0;
+}
+
+[data-coding-hosted-view]:has(.wizards-app) {
+	margin: 0;
+	padding: 0;
+}
+
+[data-coding-hosted-view] .wizards-app {
+	--gutter: var(--semantic-dimension-space-padding-x-large);
+}
+
+/* The head of a record's page goes up behind the top row. A line closes the row once the head is scrolled away. */
+main:has([data-coding-hosted-view] .wizards-app .wizards-band):not(:has(main .wizards-app)) {
+	--line: transparent;
+	background:
+		linear-gradient(var(--line), var(--line)) 0 calc(var(--title-row-block-size, 0px) - 1px) / 100% 1px no-repeat,
+		var(--wizards-ground);
+}
+
+main:has([data-coding-hosted-view] .wizards-bar[data-top][data-away]):not(:has(main .wizards-app)) {
+	--line: var(--semantic-color-border-secondary);
+}

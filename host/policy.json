@@ -1,0 +1,6 @@
+{
+	"plugins": {
+		"sources": ["/opt/wizards"],
+		"deny": ["pi.home", "pi.onboarding"]
+	}
+}

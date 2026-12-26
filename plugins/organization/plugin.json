@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "wizards.organization",
+	"version": "0.1.0",
+	"title": "Organization",
+	"description": "The organization itself: name, address, taxes, bank account, numbering. Offers and invoices read it.",
+	"icon": "apps",
+	"requires": []
+}

@@ -1,0 +1,197 @@
+/* A report on paper: the sheet alone, at the density of a timesheet. */
+
+@media print {
+	.time-tracking-report-print,
+	.time-tracking-report-print * {
+		max-height: none !important;
+	}
+
+	.time-tracking-report-print {
+		display: block !important;
+		width: 100% !important;
+		max-width: none !important;
+		height: auto !important;
+		padding: 0 !important;
+		margin: 0 !important;
+		overflow: visible !important;
+		transform: none !important;
+	}
+
+	/* Main document column fills the page. */
+	.time-tracking-report-print > .min-w-0.flex-1 {
+		width: 100% !important;
+		max-width: none !important;
+	}
+
+	/* Collapse DocSidebar column (settings). */
+	.time-tracking-report-print > :not(.min-w-0) {
+		display: none !important;
+	}
+
+	.time-tracking-report-sheet {
+		width: 100% !important;
+		max-width: none !important;
+		padding: 0 !important;
+		margin: 0 !important;
+		font-size: 9.5pt;
+		background: transparent !important;
+		border: none !important;
+		border-radius: 0 !important;
+		box-shadow: none !important;
+	}
+
+	.time-tracking-report-sheet .text-muted-foreground {
+		color: #444 !important;
+	}
+
+	.time-tracking-report-heading {
+		padding-bottom: 0.35rem !important;
+		margin-bottom: 0.55rem !important;
+		border-bottom: 1px solid #ccc !important;
+	}
+
+	.time-tracking-report-title-block {
+		margin-top: 1.45rem !important;
+	}
+
+	.time-tracking-report-letterhead {
+		gap: 1.5rem !important;
+		align-items: start !important;
+	}
+
+	.time-tracking-report-letterhead-logo {
+		width: auto !important;
+		height: 36pt !important;
+	}
+
+	.time-tracking-report-letterhead p {
+		font-size: 9pt !important;
+		line-height: 1.25 !important;
+	}
+
+	.time-tracking-report-letterhead .font-semibold {
+		font-size: 10pt !important;
+	}
+
+	.time-tracking-report-meta {
+		display: flex !important;
+		flex-wrap: wrap !important;
+		gap: 0.15rem 1.75rem !important;
+		padding-top: 0.22rem !important;
+		margin-top: 0.45rem !important;
+	}
+
+	.time-tracking-report-meta-label {
+		margin: 0 !important;
+		font-size: 6.5pt !important;
+		line-height: 1 !important;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.time-tracking-report-meta-value {
+		margin-top: 0.12rem !important;
+		font-size: 9pt !important;
+		line-height: 1.2 !important;
+	}
+
+	.time-tracking-report-heading-title {
+		display: block !important;
+		margin: 0;
+		font-size: 20pt;
+		font-weight: 600;
+		line-height: 1.12;
+		color: #111 !important;
+	}
+
+	.time-tracking-report-heading-notes {
+		display: block !important;
+		margin: 0.25rem 0 0;
+		font-size: 9pt;
+		line-height: 1.3;
+		color: #444 !important;
+		white-space: pre-wrap;
+	}
+
+	.time-tracking-report-heading-edit {
+		display: none !important;
+	}
+
+	.time-tracking-report-print h2 {
+		font-size: 11pt !important;
+		line-height: 1.2 !important;
+	}
+
+	.time-tracking-report-print h3 {
+		font-size: 10pt !important;
+		line-height: 1.2 !important;
+	}
+
+	.time-tracking-report-print [data-slot="table-container"] {
+		height: auto !important;
+		overflow: visible !important;
+	}
+
+	.time-tracking-report-print table {
+		page-break-inside: auto !important;
+		break-inside: auto !important;
+		width: 100% !important;
+		font-size: 9pt;
+	}
+
+	.time-tracking-report-print thead {
+		display: table-header-group;
+	}
+
+	.time-tracking-report-print tr {
+		page-break-inside: avoid;
+		break-inside: avoid;
+	}
+
+	.time-tracking-report-print th {
+		height: auto !important;
+		padding: 0.12rem 0.35rem 0.2rem !important;
+		font-size: 7.5pt !important;
+		line-height: 1.2 !important;
+		vertical-align: bottom;
+	}
+
+	.time-tracking-report-print td {
+		padding: 0.18rem 0.35rem !important;
+		overflow: visible !important;
+		font-size: 9pt !important;
+		line-height: 1.3 !important;
+		vertical-align: top;
+	}
+
+	.time-tracking-report-print td.whitespace-nowrap {
+		width: 1%;
+		white-space: nowrap !important;
+	}
+
+	.time-tracking-report-print td.whitespace-pre-wrap {
+		word-break: break-word;
+		white-space: pre-wrap !important;
+	}
+
+	/* Section stacks (`space-y-*`) are comfortable on screen; tighten on paper. */
+	.time-tracking-report-print .space-y-5 > * + * {
+		margin-block-start: 0.55rem !important;
+		margin-top: 0.55rem !important;
+	}
+
+	.time-tracking-report-print .space-y-4 > * + * {
+		margin-block-start: 0.4rem !important;
+		margin-top: 0.4rem !important;
+	}
+
+	.time-tracking-report-print .space-y-3 > * + * {
+		margin-block-start: 0.3rem !important;
+		margin-top: 0.3rem !important;
+	}
+
+	.time-tracking-report-print .space-y-2 > * + * {
+		margin-block-start: 0.2rem !important;
+		margin-top: 0.2rem !important;
+	}
+}

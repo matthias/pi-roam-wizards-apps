@@ -1,0 +1,119 @@
+import { CalendarClock, CircleDot, Flag, ListTodo, Tag, User } from "lucide-react";
+import type { ComponentType } from "react";
+import {
+	type ColumnConfig,
+	ListDisplayConfigurator,
+} from "../../../ui-core/components/admin/list-preferences/list-display-configurator.tsx";
+import type { getTasksToolbarLabels } from "../lib/tasks-toolbar-labels.ts";
+import type { TasksGroupBy } from "./tasks-list-filter-bar.tsx";
+
+export type TasksColumnVisibility = Record<string, boolean>;
+
+export type TasksSortColumn = "updated_at" | "created_at" | "title" | "status" | "identifier";
+
+export type TasksViewMode = "table" | "kanban" | "cards";
+
+export type TableSize = "compact" | "normal";
+export type SortOrder = "asc" | "desc";
+
+export interface TaskColumnOption {
+	icon?: ComponentType<{ className?: string }>;
+	key: string;
+	label: string;
+}
+
+export interface TasksDisplayDialogProps {
+	columnOrder: string[];
+	columns: TaskColumnOption[];
+	columnVisibility: TasksColumnVisibility;
+	groupBy: TasksGroupBy;
+	groupByOptions: { value: TasksGroupBy; label: string }[];
+	onGroupByChange: (groupBy: TasksGroupBy) => void;
+	labels: ReturnType<typeof getTasksToolbarLabels>;
+	setColumnOrder: (order: string[]) => void;
+	setColumnVisibility: (value: TasksColumnVisibility) => void;
+	setSortBy: (column: TasksSortColumn) => void;
+	setSortOrder: (order: SortOrder) => void;
+	setTableSize?: (size: TableSize) => void;
+	setViewMode: (mode: TasksViewMode) => void;
+	sortBy: TasksSortColumn;
+	sortOptions: { value: TasksSortColumn; label: string }[];
+	sortOrder: SortOrder;
+	tableSize?: TableSize;
+	viewMode: TasksViewMode;
+}
+
+const BUILTIN_COLUMN_ICONS: Record<string, ColumnConfig<string>["icon"]> = {
+	identifier: Tag,
+	title: ListTodo,
+	assignee: User,
+	status: CircleDot,
+	priority: Flag,
+	dueDate: CalendarClock,
+	updatedAt: CalendarClock,
+};
+
+export function TasksDisplayDialog({
+	columns,
+	columnOrder,
+	columnVisibility,
+	groupBy,
+	groupByOptions,
+	onGroupByChange,
+	labels,
+	setColumnOrder,
+	setColumnVisibility,
+	setSortBy,
+	setSortOrder,
+	setTableSize,
+	setViewMode,
+	sortBy,
+	sortOptions,
+	sortOrder,
+	tableSize,
+	viewMode,
+}: TasksDisplayDialogProps) {
+	const columnConfigs: ColumnConfig<string>[] = columns.map((col) => ({
+		key: col.key,
+		label: col.label,
+		icon: col.icon ?? BUILTIN_COLUMN_ICONS[col.key] ?? ListTodo,
+	}));
+
+	return (
+		<ListDisplayConfigurator<string, TasksSortColumn>
+			columnOrder={columnOrder}
+			columns={columnConfigs}
+			columnVisibility={columnVisibility}
+			groupBy={groupBy}
+			groupByOptions={groupByOptions}
+			setGroupBy={(value) => onGroupByChange(value as TasksGroupBy)}
+			labels={{
+				table: labels.table,
+				cards: labels.cards,
+				kanban: labels.kanbanView,
+				compactView: labels.compactView,
+				groupBy: labels.groupedByLabel,
+				sortBy: labels.sortBy,
+				ascending: labels.ascending,
+				descending: labels.descending,
+				displayedInTable: labels.displayedColumns,
+				hiddenInTable: labels.hiddenInTable,
+				showAll: labels.showAll,
+				hideAll: labels.hideAll,
+				noColumnsDisplayed: labels.noColumnsDisplayed,
+			}}
+			setColumnOrder={setColumnOrder}
+			setColumnVisibility={setColumnVisibility}
+			setSortBy={setSortBy}
+			setSortOrder={setSortOrder}
+			setTableSize={setTableSize}
+			setViewMode={setViewMode}
+			sortBy={sortBy}
+			sortOptions={sortOptions}
+			sortOrder={sortOrder}
+			tableSize={tableSize}
+			viewMode={viewMode}
+			viewModes={["table", "kanban", "cards"]}
+		/>
+	);
+}

@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "wizards.invoices",
+	"version": "0.1.0",
+	"title": "Invoices",
+	"description": "Invoices with numbers without gaps, final once they are issued.",
+	"icon": "draft",
+	"requires": []
+}

@@ -1,0 +1,518 @@
+/**
+ * Canvas chrome (Phase 2): logical surfaces use shared variables so lists, toolbars,
+ * and table rules stay aligned without scattering one-off border utilities.
+ * Default: 1px `var(--border)` hairlines on fields and row underlines (matches list/search spec).
+ * Outline controls may still use soft shadow until `ui-chrome-sharp`.
+ * Do not pair `.ui-canvas-*` / `.ui-card-*` shadow tokens with Tailwind `shadow-none`
+ * (or `ring-*` / `shadow-*` on `.ui-card-selected`) on the same node.
+ * Do not add Tailwind `border`, `bg-card`, `rounded-*`, `hover:bg-*`, or `hover:shadow-*`
+ * on the same node as a `.ui-card-*` / `.ui-canvas-{raised,elevated,panel}` class —
+ * those classes own fill, radius, border, shadow, and hover.
+ *
+ * Sharp hairline variant: add class `ui-chrome-sharp` on <html> (or wrap a subtree).
+ * Glass fill stub: add class `ui-chrome-glass` on <html> (or wrap a subtree) to flip
+ * card fill + blur via tokens — not wired to product UI yet.
+ */
+:root {
+	/* Text that is edited where it stands: a tint on the page, lighter than the card in one. */
+	--edit: color-mix(in oklab, var(--ink) 4.5%, transparent);
+	--edit-active: color-mix(in oklab, var(--ink) 9%, transparent);
+	/* The hairline around everything that lies on the page. */
+	--ui-edge: color-mix(in oklab, var(--ink) 10%, transparent);
+	/* The outline of a card. */
+	--card-edge: color-mix(in oklab, var(--ink) 7%, transparent);
+	--card-shadow: 0 1px 2px color-mix(in oklab, var(--ink) 4%, transparent);
+	/* —— Fields (search inputs, select triggers, …) —— */
+	--ui-canvas-field-border-w: 1px;
+	--ui-canvas-field-border-c: var(--border);
+	--ui-canvas-field-shadow: none;
+
+	/* —— Outline / secondary controls —— */
+	--ui-canvas-outline-border-w: 1px;
+	--ui-canvas-outline-border-c: var(--ui-edge);
+	--ui-canvas-outline-shadow: none;
+
+	/* —— Table row & sticky header underlines (per-cell border = full bleed) —— */
+	--ui-canvas-row-divider-w: 1px;
+	--ui-canvas-row-divider-c: var(--border);
+	--ui-canvas-row-divider-shadow: none;
+
+	/* —— Paged list shell (table + cards container) —— */
+	--ui-canvas-shell-border-w: 1px;
+	--ui-canvas-shell-border-c: var(--card-edge);
+	--ui-canvas-shell-shadow: var(--card-shadow);
+
+	/* Bottom inset on a main-area scroller so last content clears the mobile
+     corner FAB until Group 3 (mobile home). Desktop Work lives in the side
+     panel, so the desktop scroller only needs the home-indicator inset. */
+	--ui-scroll-safe-bottom: var(--ui-safe-bottom, 0px);
+
+	/* —— Detail / section cards on canvas —— */
+	--ui-canvas-panel-border-w: 1px;
+	--ui-canvas-panel-border-c: var(--card-edge);
+	--ui-canvas-panel-shadow: var(--card-shadow);
+
+	/* —— Low-elevation card (list group cards) — lighter than the shell —— */
+	--ui-canvas-raised-border-w: 1px;
+	--ui-canvas-raised-border-c: var(--card-edge);
+	--ui-canvas-raised-shadow: var(--card-shadow);
+
+	/* —— Selected card (1px primary outline + primary-tinted lift) —— */
+	--ui-card-selected-border-w: 1px;
+	--ui-card-selected-border-c: var(--primary);
+	--ui-card-selected-shadow:
+		0 2px 6px -1px oklch(from var(--primary) l c h / 0.28), 0 8px 20px -6px oklch(from var(--primary) l c h / 0.18);
+	--ui-card-selected-hover-shadow:
+		0 2px 6px -1px oklch(from var(--primary) l c h / 0.32), 0 10px 24px -6px oklch(from var(--primary) l c h / 0.22);
+
+	/* —— Horizontal rule above footer stacks (pagination bar) —— */
+	--ui-canvas-stack-top-border-w: 0px;
+	--ui-canvas-stack-top-border-c: transparent;
+	--ui-canvas-stack-top-shadow: inset 0 1px 0 0 color-mix(in oklab, var(--ink) 5%, transparent);
+
+	/* —— Floating overlays (menus, popovers) —— */
+	--ui-canvas-floating-border-w: 1px;
+	--ui-canvas-floating-border-c: var(--ui-edge);
+	--ui-canvas-floating-shadow: var(--shadow-ember-overlay);
+
+	/* —— Card fill / radius / hover (owned by `.ui-card-*`, not Tailwind) —— */
+	--ui-card-bg: var(--card);
+	--ui-card-fg: var(--card-foreground);
+	--ui-card-filter: none;
+	--ui-card-raised-radius: 0.75rem;
+	--ui-card-elevated-radius: 0.75rem;
+	--ui-card-hover-bg: var(--accent);
+	--ui-card-hover-shadow: none;
+	--ui-row-hover-bg: color-mix(in oklab, var(--muted) 35%, transparent);
+	--ui-row-selected-bg: color-mix(in oklab, var(--muted) 50%, transparent);
+
+	@media (max-width: 767px) {
+		--ui-scroll-safe-bottom: calc(96px + var(--ui-safe-bottom, 0px));
+	}
+}
+
+/* Dark: same hairline fields/rows as light; other surfaces keep ember shadow until sharp */
+.dark {
+	--ui-edge: color-mix(in oklab, var(--ink) 12%, transparent);
+	--card-edge: color-mix(in oklab, var(--ink) 6%, transparent);
+	--card-shadow: none;
+	--ui-canvas-field-border-w: 1px;
+	--ui-canvas-field-border-c: var(--border);
+	--ui-canvas-field-shadow: none;
+	--ui-canvas-outline-shadow: none;
+	--ui-canvas-shell-shadow: none;
+	--ui-canvas-panel-shadow: none;
+	--ui-canvas-raised-shadow: none;
+	--ui-canvas-floating-shadow: var(--shadow-ember-overlay);
+	--ui-canvas-row-divider-w: 1px;
+	--ui-canvas-row-divider-c: var(--border);
+	--ui-card-selected-border-c: var(--primary);
+	--ui-card-selected-shadow:
+		0 2px 6px -1px oklch(from var(--primary) l c h / 0.32), 0 8px 20px -6px oklch(from var(--primary) l c h / 0.22);
+	--ui-card-selected-hover-shadow:
+		0 2px 6px -1px oklch(from var(--primary) l c h / 0.38), 0 10px 24px -6px oklch(from var(--primary) l c h / 0.26);
+	--ui-card-bg: var(--card);
+	--ui-card-fg: var(--card-foreground);
+	--ui-card-hover-bg: var(--accent);
+	--ui-card-hover-shadow: none;
+}
+
+:is(html.ui-chrome-sharp, .ui-chrome-sharp) {
+	--ui-canvas-field-border-w: 1px;
+	--ui-canvas-field-border-c: oklch(34% 0.014 60);
+	--ui-canvas-field-shadow: none;
+
+	--ui-canvas-outline-border-w: 1px;
+	--ui-canvas-outline-border-c: oklch(34% 0.014 60);
+	--ui-canvas-outline-shadow: none;
+
+	--ui-canvas-row-divider-w: 1px;
+	--ui-canvas-row-divider-c: color-mix(in oklab, var(--ink) 18%, var(--paper));
+	--ui-canvas-row-divider-shadow: none;
+
+	--ui-canvas-shell-border-w: 1px;
+	--ui-canvas-shell-border-c: oklch(34% 0.014 60);
+	--ui-canvas-shell-shadow: none;
+
+	--ui-canvas-stack-top-border-w: 1px;
+	--ui-canvas-stack-top-border-c: color-mix(in oklab, var(--ink) 18%, var(--paper));
+	--ui-canvas-stack-top-shadow: none;
+
+	--ui-canvas-floating-border-w: 1px;
+	--ui-canvas-floating-border-c: oklch(34% 0.014 60);
+	--ui-canvas-floating-shadow: none;
+
+	--ui-canvas-panel-border-w: 1px;
+	--ui-canvas-panel-border-c: oklch(34% 0.014 60);
+	--ui-canvas-panel-shadow: none;
+
+	--ui-canvas-raised-border-w: 1px;
+	--ui-canvas-raised-border-c: oklch(34% 0.014 60);
+	--ui-canvas-raised-shadow: none;
+	--ui-card-hover-shadow: none;
+}
+
+:is(html.ui-chrome-glass, .ui-chrome-glass) {
+	--ui-card-bg: color-mix(in oklab, var(--card) 78%, transparent);
+	--ui-card-filter: blur(20px);
+	--ui-card-hover-bg: var(--ui-card-bg);
+}
+
+html.dark.ui-chrome-sharp,
+html.dark .ui-chrome-sharp {
+	--ui-canvas-field-border-c: oklch(52% 0.02 70);
+	--ui-canvas-outline-border-c: oklch(52% 0.02 70);
+	--ui-canvas-row-divider-c: oklch(40% 0.02 70);
+	--ui-canvas-shell-border-c: oklch(52% 0.02 70);
+	--ui-canvas-stack-top-border-c: oklch(40% 0.02 70);
+	--ui-canvas-floating-border-c: oklch(52% 0.02 70);
+	--ui-canvas-panel-border-c: oklch(52% 0.02 70);
+	--ui-canvas-raised-border-c: oklch(52% 0.02 70);
+}
+
+@layer components {
+	/**
+	 * Logical: single-line control on a canvas background (search, compact inputs).
+	 */
+	.ui-canvas-field {
+		border-color: var(--ui-canvas-field-border-c);
+		border-style: solid;
+		border-width: var(--ui-canvas-field-border-w);
+		box-shadow: var(--ui-canvas-field-shadow);
+	}
+
+	/**
+	 * Logical: secondary / outline button on canvas (toolbar, pagination).
+	 */
+	.ui-canvas-outline-control {
+		border-color: var(--ui-canvas-outline-border-c);
+		border-style: solid;
+		border-width: var(--ui-canvas-outline-border-w);
+		box-shadow: var(--ui-canvas-outline-shadow);
+	}
+
+	/**
+	 * Logical: data row underline — draw on each cell so the rule spans the full table
+	 * width (inset tr box-shadow often short-changes at sticky / padded edges).
+	 */
+	.ui-canvas-table-row {
+		border-bottom: 0;
+		box-shadow: none;
+	}
+
+	/* Use th/td as well as data-slot so borders survive Slot wrappers or build stripping. */
+	.ui-canvas-table-row > th,
+	.ui-canvas-table-row > td,
+	.ui-canvas-table-row > [data-slot="table-cell"],
+	.ui-canvas-table-row > [data-slot="table-head"] {
+		border-bottom-color: var(--ui-canvas-row-divider-c);
+		border-bottom-style: solid;
+		border-bottom-width: var(--ui-canvas-row-divider-w);
+		box-shadow: none;
+	}
+
+	[data-slot="table-body"] [data-slot="table-row"]:last-child > th,
+	[data-slot="table-body"] [data-slot="table-row"]:last-child > td,
+	[data-slot="table-body"] [data-slot="table-row"]:last-child > [data-slot="table-cell"],
+	[data-slot="table-body"] [data-slot="table-row"]:last-child > [data-slot="table-head"] {
+		border-bottom-color: transparent;
+		border-bottom-width: 0;
+	}
+
+	/**
+	 * Sticky thead: header/data separator uses the same per-cell bottom border as
+	 * `.ui-canvas-table-row > th|td` (full bleed with `border-separate`). A rule on
+	 * `<thead>` is unreliable here, so do not zero header cell bottoms.
+	 */
+	.ui-canvas-sticky-table-header {
+		border-bottom: 0;
+		box-shadow: none;
+		transition: box-shadow 0.2s ease;
+	}
+
+	/* Drop a soft shadow under the sticky header once its list is scrolled. */
+	[data-list-scrolled="true"] .ui-canvas-sticky-table-header {
+		box-shadow: 0 6px 8px -6px oklab(from var(--raw-background) 0.3 a b / 0.16);
+	}
+
+	/**
+	 * Card surfaces (`ui-card-*` preferred; `ui-canvas-*` kept as aliases).
+	 * Each class owns fill, radius, border, shadow, and (when interactive) hover.
+	 * Do not also apply Tailwind `border` / `bg-card` / `rounded-*` / `hover:bg-*`
+	 * / `hover:shadow-*` on the same node.
+	 */
+	.ui-card-panel,
+	.ui-canvas-panel,
+	.ui-card-elevated,
+	.ui-canvas-elevated,
+	.ui-card-raised,
+	.ui-canvas-raised {
+		color: var(--ui-card-fg);
+		background-color: var(--ui-card-bg);
+		border-style: solid;
+		-webkit-backdrop-filter: var(--ui-card-filter);
+		backdrop-filter: var(--ui-card-filter);
+		transition:
+			background-color 150ms ease-out,
+			box-shadow 150ms ease-out;
+	}
+
+	/**
+	 * Section / detail card on the page canvas (settings blocks, read-only panels).
+	 */
+	.ui-card-panel,
+	.ui-canvas-panel {
+		border-color: var(--ui-canvas-panel-border-c);
+		border-width: var(--ui-canvas-panel-border-w);
+		border-radius: var(--ui-card-elevated-radius);
+		box-shadow: var(--ui-canvas-panel-shadow);
+	}
+
+	/** A document. In the dark it keeps the fill of a card. */
+	.ui-card-paper {
+		--ui-card-bg: var(--background);
+		border-color: var(--border);
+	}
+
+	.dark .ui-card-paper {
+		--ui-card-bg: var(--card);
+	}
+
+	/**
+	 * Primary list/card surface on the page canvas (table shell, teaser cards).
+	 */
+	.ui-card-elevated,
+	.ui-canvas-elevated {
+		border-color: var(--ui-canvas-shell-border-c);
+		border-width: var(--ui-canvas-shell-border-w);
+		border-radius: var(--ui-card-elevated-radius);
+		box-shadow: var(--ui-canvas-shell-shadow);
+	}
+
+	/**
+	 * Low-elevation card (grid / list group cards) — softer/tighter than the
+	 * primary shell, for stacked groups that should not compete with it.
+	 */
+	.ui-card-raised,
+	.ui-canvas-raised {
+		border-color: var(--ui-canvas-raised-border-c);
+		border-width: var(--ui-canvas-raised-border-w);
+		border-radius: var(--ui-card-raised-radius);
+		box-shadow: var(--ui-canvas-raised-shadow);
+	}
+
+	/**
+	 * Interactive hover — paint-only: a deeper fill. Auto-applies when
+	 * the surface *is* the control (`a` / `button` / `role=button`). Use
+	 * `.ui-card-interactive` on a wrapping `div` with a stretch link inside.
+	 */
+	:is(.ui-card-raised, .ui-card-elevated, .ui-card-panel, .ui-canvas-raised, .ui-canvas-elevated, .ui-canvas-panel):is(
+			a,
+			button,
+			[role="button"]
+		):not(.ui-card-selected):hover,
+	.ui-card-interactive:not(.ui-card-selected):hover {
+		background-color: var(--ui-card-hover-bg);
+		box-shadow: var(--ui-card-hover-shadow);
+	}
+
+	/**
+	 * Selected / active card — 1px primary outline + primary-tinted elevation.
+	 * Pair with `.ui-card-raised` (or elevated/panel). Do not also apply Tailwind
+	 * `ring-*` / `shadow-*` on the same node (they fight this box-shadow).
+	 */
+	.ui-card-selected {
+		border-color: var(--ui-card-selected-border-c);
+		border-style: solid;
+		border-width: var(--ui-card-selected-border-w);
+		box-shadow: var(--ui-card-selected-shadow);
+	}
+
+	.ui-card-selected:hover {
+		box-shadow: var(--ui-card-selected-hover-shadow);
+	}
+
+	/**
+	 * Row hover inside a card (list rows, table rows). Paint-only.
+	 */
+	.ui-row-hover:hover,
+	.ui-canvas-table-row:hover {
+		background-color: var(--ui-row-hover-bg);
+	}
+
+	.ui-canvas-table-row[data-state="selected"] {
+		background-color: var(--ui-row-selected-bg);
+	}
+
+	/**
+	 * Logical: separator above a docked footer (pagination strip).
+	 */
+	.ui-canvas-stack-top {
+		border-top-color: var(--ui-canvas-stack-top-border-c);
+		border-top-style: solid;
+		border-top-width: var(--ui-canvas-stack-top-border-w);
+		box-shadow: var(--ui-canvas-stack-top-shadow);
+	}
+
+	/**
+	 * Logical: floating panel (dropdown, select menu, inspector popovers).
+	 */
+	.ui-canvas-floating {
+		background-color: var(--popover);
+		border-color: var(--ui-canvas-floating-border-c);
+		border-style: solid;
+		border-width: var(--ui-canvas-floating-border-w);
+		box-shadow: var(--ui-canvas-floating-shadow);
+		-webkit-backdrop-filter: blur(12px);
+		backdrop-filter: blur(12px);
+	}
+
+	/**
+	 * Logical: translucent floating panel (Apple-menu-style glass) — a lighter
+	 * alternative to `.ui-canvas-floating` for surfaces that deliberately read
+	 * the content behind them. Fill + blur live here; elevation is
+	 * `--shadow-ember-overlay` on the same node (`[box-shadow:var(--shadow-ember-overlay)]`).
+	 * Put fill + blur + overlay shadow on the **Popup** (the animated node), not
+	 * the Positioner: scaling the Positioner fights Base UI’s placement
+	 * `transform` and the origin collapses to the top-left. Do not pair Tailwind
+	 * `ring-*` with `shadow-*`.
+	 */
+	.ui-canvas-glass {
+		background-color: var(--popover);
+		-webkit-backdrop-filter: blur(40px);
+		backdrop-filter: blur(40px);
+	}
+
+	/**
+	 * Modal surface. Frosted glass: a real alpha (color-mix against
+	 * `transparent` often bakes an opaque fill) plus a blur of the page
+	 * directly behind the panel. The overlay only dims; it does not blur
+	 * the viewport.
+	 */
+	.ui-dialog-surface {
+		background-color: oklch(from var(--background) l c h / 0.96);
+		border: 1px solid var(--semantic-color-border-edge);
+		box-shadow:
+			0 0 0 100vmax oklch(0% 0 0 / 0.32),
+			0 24px 48px oklch(0% 0 0 / 0.16),
+			inset 0 1px 0 oklch(from var(--canvas) l c h / 0.8);
+		-webkit-backdrop-filter: blur(16px) saturate(1.7);
+		backdrop-filter: blur(16px) saturate(1.7);
+	}
+
+	/**
+	 * Slim, always-visible scrollbar for small scrollports inside chrome (a
+	 * dialog field, a compact list). The platform default is either invisible
+	 * until you scroll — which hides that there IS more — or wide enough to
+	 * crowd a narrow field.
+	 */
+	.ui-thin-scrollbar {
+		scrollbar-color: color-mix(in oklab, currentColor 22%, transparent) transparent;
+		scrollbar-width: thin;
+	}
+
+	.ui-thin-scrollbar::-webkit-scrollbar {
+		width: 6px;
+		height: 6px;
+	}
+
+	.ui-thin-scrollbar::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	.ui-thin-scrollbar::-webkit-scrollbar-thumb {
+		background-color: color-mix(in oklab, currentColor 22%, transparent);
+		border-radius: 9999px;
+	}
+
+	.ui-thin-scrollbar:hover::-webkit-scrollbar-thumb {
+		background-color: color-mix(in oklab, currentColor 34%, transparent);
+	}
+
+	/**
+	 * DESIGN.md main-area scroller: fills the shell column, one overflow-y,
+	 * and a bottom safe area so the last block can clear overlapping chrome
+	 * (copilot FAB). Prefer this over ad-hoc `overflow-y-auto pb-10`.
+	 */
+	.ui-page-scroll {
+		display: flex;
+		flex: 1 1 0%;
+		flex-direction: column;
+		width: 100%;
+		min-height: 0;
+		padding-bottom: var(--ui-scroll-safe-bottom);
+		overflow-y: auto;
+		scroll-padding-bottom: var(--ui-scroll-safe-bottom);
+	}
+
+	/**
+	 * Fades a scrollport's CONTENT out at the bottom edge, signalling "there is
+	 * more" without painting anything. A gradient overlay cannot do this job on
+	 * wizards chrome: the glass surfaces are translucent by design
+	 * (`--popover` is `oklch(from var(--card) l c h / 0.72)`), so an overlay in the
+	 * same colour stacks a second layer over the first and reads as a darker
+	 * band. A mask has no colour of its own, so it works on any surface and in
+	 * both themes.
+	 */
+	.ui-scroll-fade-b {
+		-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent 100%);
+		mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent 100%);
+	}
+
+	/**
+	 * The same mask at the top, for a page scroller under a transparent
+	 * topbar (`topbarOverlap`): content scrolling up blends out under the
+	 * shell row instead of running into the breadcrumb and actions.
+	 */
+	.ui-scroll-fade-t {
+		-webkit-mask-image: linear-gradient(
+			to bottom,
+			transparent calc(var(--shell-row) - 1rem),
+			#000 calc(var(--shell-row) + 1rem)
+		);
+		mask-image: linear-gradient(
+			to bottom,
+			transparent calc(var(--shell-row) - 1rem),
+			#000 calc(var(--shell-row) + 1rem)
+		);
+	}
+}
+
+/*
+ * A value changed where it stands: plain text at rest, a soft fill under the pointer, a thin edge while typing.
+ * Every field on a card is one; a box is for what is asked for once: dialogs, searches, and what is marked `data-boxed`.
+ * Outside the layers, as it wins over a control's own fill and edge.
+ */
+.ui-in-place,
+:is(.ui-card-panel, .ui-card-raised) :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-date-picker]):not([type="search"], [data-boxed], [data-boxed] *) {
+	background-color: transparent;
+	border-color: transparent;
+	border-radius: 0.375rem;
+	box-shadow: none;
+
+	&:hover:not(:disabled, [data-disabled]) {
+		background-color: var(--edit);
+	}
+
+	&:is(:focus-within, [data-popup-open]):not(:disabled, [data-disabled]) {
+		background-color: var(--edit);
+		border-color: color-mix(in oklab, var(--ring) 70%, transparent);
+	}
+
+	&[aria-invalid="true"] {
+		border-color: var(--destructive);
+	}
+
+	/* Without a pointer nothing tells where to tap, so the fill stays. */
+	@media (hover: none) {
+		&:not(:disabled, [data-disabled]) {
+			background-color: var(--edit);
+		}
+	}
+}
+
+/* Under its label, the value starts where the label starts. */
+:is(.ui-card-panel, .ui-card-raised) label + :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-date-picker]):not([data-boxed], [data-boxed] *) {
+	margin-left: -0.6875rem;
+	width: calc(100% + 0.6875rem);
+}

@@ -1,0 +1,178 @@
+/*
+ * The themes in a person's settings (settings.tsx): a gallery of cards, then a row per further choice, set apart by
+ * lines. Its text starts where the section's heading does. All of it answers to the width of the section itself.
+ */
+.section {
+	container-type: inline-size;
+	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-small);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+.title {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	font-weight: var(--semantic-font-weight-ui-selected);
+}
+
+.title svg {
+	flex: none;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-text-secondary);
+}
+
+.gallery {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding-block-end: var(--semantic-dimension-space-padding-x-large);
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small) var(--semantic-dimension-space-gap-medium);
+	padding-block: var(--semantic-dimension-space-padding-large);
+	border-block-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+.row > :nth-child(n + 3) {
+	grid-column: 1 / -1;
+}
+
+.bar {
+	display: grid;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
+	padding: 3px;
+	border-radius: var(--semantic-dimension-radius-large);
+	background: var(--semantic-color-background-fill-secondary);
+}
+
+/* The radio button lies over all of its card or part, unseen: it takes the press, the keys and the focus. */
+.input {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	inline-size: 100%;
+	block-size: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.card,
+.part {
+	position: relative;
+	color: var(--semantic-color-text-secondary);
+	text-align: center;
+}
+
+.card {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.part {
+	display: grid;
+	place-items: center;
+	min-block-size: 2.25rem;
+	padding-inline: var(--semantic-dimension-space-padding-x-small);
+	border-radius: calc(var(--semantic-dimension-radius-large) - 3px);
+}
+
+.picture {
+	display: block;
+	inline-size: 100%;
+	border-radius: var(--semantic-dimension-radius-large);
+	outline: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+/* The mark hangs beside the name, so the name stays in the middle as it comes and goes. */
+.name {
+	position: relative;
+	justify-self: center;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.name svg {
+	position: absolute;
+	inset-block-start: calc(50% - 0.5rem);
+	inset-inline-start: calc(100% + 0.25rem);
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.card:has(:checked),
+.part:has(:checked) {
+	color: var(--semantic-color-text-primary);
+	font-weight: var(--semantic-font-weight-ui-selected);
+}
+
+.card:has(:checked) .picture {
+	outline: var(--semantic-dimension-border-width-medium) solid var(--semantic-color-background-fill-selected);
+	outline-offset: 2px;
+}
+
+.part:has(:checked) {
+	background: light-dark(
+		var(--semantic-color-background-canvas),
+		color-mix(in oklab, var(--semantic-color-text-primary) 18%, var(--semantic-color-background-surface))
+	);
+	box-shadow:
+		0 0 0 1px rgb(0 0 0 / 0.05),
+		0 1px 3px rgb(0 0 0 / 0.14);
+}
+
+.card:has(:focus-visible) .picture,
+.part:has(:focus-visible) {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 8px var(--semantic-color-focus-halo);
+}
+
+@media (hover: hover) {
+	.card:hover,
+	.part:hover {
+		color: var(--semantic-color-text-primary);
+	}
+
+	.card:not(:has(:checked), :has(:focus-visible)):hover .picture {
+		outline-color: var(--semantic-color-border-primary);
+	}
+}
+
+@media (pointer: coarse) {
+	.part {
+		min-block-size: 2.75rem;
+	}
+}
+
+@media (forced-colors: active) {
+	.picture {
+		forced-color-adjust: none;
+	}
+
+	.part:has(:checked) {
+		outline: 2px solid Highlight;
+	}
+}
+
+@container (width < 34rem) {
+	.cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

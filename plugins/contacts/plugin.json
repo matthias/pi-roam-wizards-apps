@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "wizards.contacts",
+	"version": "0.1.0",
+	"title": "Contacts",
+	"description": "Companies and people the organization deals with, kept by people and agents together.",
+	"icon": "group",
+	"requires": []
+}

@@ -1,0 +1,539 @@
+{
+	"new": "New",
+	"more": "More",
+	"appSettings": "Settings",
+	"datePicker": {
+		"placeholder": "Pick a date"
+	},
+	"save": "Save",
+	"saving": "Saving...",
+	"common": {
+		"none": "None"
+	},
+	"menu": {
+		"contacts": "Contacts"
+	},
+	"settings": {
+		"categories": {
+			"wizards": "Wizards",
+			"commercial": "Commercial",
+			"work": "Work",
+			"knowledge": "Knowledge",
+			"agents": "Agents",
+			"integrations": "Integrations",
+			"platform": "Platform",
+			"other": "Other"
+		},
+		"generalTitle": "General Settings",
+		"generalDescription": "Placeholders for upcoming persisted app preferences.",
+		"general": {
+			"nameUpdated": "Workspace name updated",
+			"nameUpdateFailed": "Failed to update workspace name",
+			"logoUpdated": "Logo updated",
+			"logoUpdateFailed": "Failed to upload logo"
+		},
+		"workspaceName": "Workspace name",
+		"appLabel": "App label",
+		"preview": "Preview",
+		"workspaceInitTitle": "Workspace Initialization",
+		"workspaceInitDescription": "Run this once to create the first admin user in core.",
+		"initializing": "Initializing...",
+		"initWorkspaceAdmin": "Initialize Workspace Admin",
+		"initCompleted": "Workspace admin initialization completed.",
+		"initFailed": "Initialization failed.",
+		"appearanceTitle": "Appearance",
+		"tenant": {
+			"title": "Tenant",
+			"description": "Switch the workspace this session is signed into. Superadmins with more than one tenant switch from here.",
+			"empty": "No tenants yet.",
+			"sessionRefreshFailed": "Tenant switched, but live updates need a new sign-in. Reload or sign in again."
+		},
+		"notificationStreamsTitle": "Notification streams",
+		"appearanceDescription": "Choose your color mode (light / dark / system).",
+		"accessibility": "Accessibility",
+		"accessibilityDescription": "Adjust contrast and color-blind filters for the interface.",
+		"contrastTitle": "Contrast",
+		"colorBlindTitle": "Color Blindness",
+		"contrast": {
+			"normal": "Standard",
+			"high": "High Contrast"
+		},
+		"colorBlind": {
+			"redGreen": "Protanopia / Deuteranopia (Red-Green)",
+			"blueYellow": "Tritanopia (Blue-Yellow)"
+		},
+		"colorTone": "Color tone",
+		"colorToneDescription": "Base hue for the interface. All theme colors are derived from this value.",
+		"resetToDefault": "Reset to default",
+		"resetAll": "Reset all",
+		"colorsTitle": "Colors",
+		"colorsDescription": "Adjust the color scheme of the interface",
+		"colorPrimaryLabel": "Primary Color",
+		"colorPrimaryDesc": "Main color...",
+		"colorSecondaryLabel": "Secondary Color",
+		"colorSecondaryDesc": "Supporting...",
+		"colorBackgroundLabel": "Background Color",
+		"colorBackgroundDesc": "Page canvas background...",
+		"colorSidebarLabel": "Sidebar Color",
+		"colorSidebarDesc": "App bar sidebar background...",
+		"colorSetEmber": "Ember (Default)",
+		"colorSetOcean": "Ocean Blue",
+		"colorSetCobalt": "Cobalt Blue",
+		"colorSetMoss": "Moss Green",
+		"colorSetRose": "Rose Pink",
+		"saveSettings": "Save Settings",
+		"saving": "Saving…",
+		"loading": "Loading…",
+		"appearancePreview": "Preview",
+		"appearancePreviewHint": "Changes apply as you adjust. Save to persist.",
+		"livePreview": "Live preview",
+		"livePreviewDescription": "Your changes apply instantly. Save to persist.",
+		"previewPrimary": "Primary",
+		"previewCard": "Card",
+		"previewSecondary": "Secondary",
+		"language": "Language",
+		"languageDescription": "Display language for the interface.",
+		"mode": "Mode",
+		"modeDescription": "Light, dark, or follow system preference.",
+		"font": "Font",
+		"fontDescription": "Primary UI font family.",
+		"fontSize": "Font size",
+		"fontSizeDescription": "Base font size scaling.",
+		"chatUi": "Chat UI",
+		"chatUiDescription": "How agent messages appear in chats.",
+		"chatStyleCanvas": "Agent on the canvas",
+		"chatStyleBubbles": "Agent in bubbles",
+		"runtimeTitle": "Runtime",
+		"runtimeDescription": "Environment wiring for the current app runtime.",
+		"apiBaseUrl": "API base URL",
+		"envOverride": "Use VITE_API_BASE_URL to override per environment.",
+		"preferredAppearance": "Preferred language and theme",
+		"userPreferencesOverride": "User preferences (Profile) override language and theme.",
+		"preferredAppearanceOverride": "These override tenant defaults.",
+		"development": {
+			"title": "Development",
+			"refresh": "Refresh",
+			"tabs": {
+				"agents": "Agents",
+				"searchIndex": "Search index"
+			},
+			"sessionIndex": {
+				"title": "Chat session search index",
+				"description": "Embeddings and chunks for hybrid search over your chat history. Rebuild after bulk imports or when sidebar search misses content.",
+				"totalSessions": "Sessions",
+				"indexedSessions": "Indexed sessions",
+				"indexMissing": "Sessions missing index",
+				"lastIndexed": "Last indexed",
+				"lastIndexedHint": "Newest document row",
+				"rebuildIndex": "Rebuild session index",
+				"rebuildSummary": "Reindex processed {{processed}} sessions. Failed: {{failed}}.",
+				"loadFailed": "Failed to load chat search index status.",
+				"rebuildFailed": "Failed to rebuild chat search index.",
+				"testSearchTitle": "Test session search",
+				"testSearchDescription": "Run hybrid search against indexed chat content (messages and session summaries).",
+				"testSearchPlaceholder": "Try a phrase from an older chat",
+				"testSearch": "Test search",
+				"testSearchFailed": "Test search failed.",
+				"testSearchSummary": "{{count}} matches (before UI limits).",
+				"testSearchEmpty": "No chunks matched this query.",
+				"score": "Score"
+			},
+			"sessions": {
+				"title": "Sessions",
+				"description": "Inspect orchestrator sessions and runs in this tenant. Useful while iterating on agents — wipe state cleanly between experiments.",
+				"totalSessions": "Total sessions",
+				"activeSessions": "Active",
+				"activeHint": "Running or waiting",
+				"failedSessions": "Failed",
+				"totalRuns": "Total runs",
+				"runsHint": "Across all agents",
+				"idleHint": "{{count}} idle",
+				"lastMessage": "Last message",
+				"clearAll": "Clear all sessions",
+				"loadFailed": "Failed to load session stats.",
+				"clearFailed": "Failed to clear sessions.",
+				"clearedSummary": "Cleared {{count}} sessions.",
+				"clearedPartial": "Cleared {{deleted}} sessions, but {{remaining}} remain — they may have been created concurrently. Refresh and retry.",
+				"confirmTitle": "Delete all sessions?",
+				"confirmDescription": "This permanently removes all {{count}} orchestrator sessions and their runs for this tenant. There is no undo. Use this to start agents from a clean state."
+			}
+		},
+		"searchIndex": {
+			"title": "Search index",
+			"tabs": {
+				"overview": "Overview",
+				"parameters": "Parameters",
+				"test": "Test search"
+			},
+			"overview": {
+				"embeddingModel": "Embedding model",
+				"embeddingModelHint": "One model for every index, set platform-wide in the model role bindings. After it changes, affected rows show as stale until the index is rebuilt.",
+				"description": "Health and effective configuration of every registered search index, across the core and AI runtimes.",
+				"reloadProviders": "Reload providers",
+				"providersFailed": "Failed to load the provider list.",
+				"loading": "Loading providers…",
+				"empty": "No search index providers are registered.",
+				"systemBadge": "system",
+				"selfScopedHint": "Status and rebuild for this index are scoped to your own account (per-user content).",
+				"statusUnsupported": "This provider does not report indexing status.",
+				"refresh": "Refresh",
+				"rebuild": "Rebuild index",
+				"rebuildProgress": "Rebuilding {{done}} / {{total}}…",
+				"rebuildSummary": "Reindex processed {{processed}} documents. Failed: {{failed}}.",
+				"statusFailed": "Failed to load status for this provider.",
+				"rebuildFailed": "Rebuild failed."
+			},
+			"stats": {
+				"total": "Total",
+				"indexed": "Indexed",
+				"missing": "Missing",
+				"stale": "Stale",
+				"lastIndexedHint": "Last indexed {{when}}"
+			},
+			"config": {
+				"perTenant": "per tenant",
+				"none": "none",
+				"on": "on",
+				"off": "off",
+				"visibility": "Visibility",
+				"splitter": "Splitter",
+				"vectorThreshold": "Vector floor",
+				"fastPath": "Fast-path terms",
+				"trigram": "Title trigram",
+				"unavailable": "No retrieval config reported (hand-rolled provider)."
+			},
+			"params": {
+				"description": "Knowledge base is the one source with persisted, per-tenant search parameters. Chunking changes apply to newly indexed content; rebuild to re-chunk existing rows.",
+				"kbTitle": "Knowledge base parameters",
+				"loading": "Loading settings…",
+				"loadFailed": "Failed to load knowledge base settings.",
+				"vectorMinSimilarity": "Vector min similarity",
+				"vectorMinSimilarityHint": "Minimum cosine for a semantic-only match (0–1).",
+				"chunkStrategy": "Chunk strategy",
+				"chunkMaxLength": "Chunk max length",
+				"chunkOverlap": "Chunk overlap",
+				"verifierMinTerms": "Verifier min query terms",
+				"verifierMinTermsHint": "The LLM verifier runs only for queries with at least this many terms.",
+				"verifierMaxCandidates": "Verifier max candidates",
+				"save": "Save",
+				"saved": "Saved.",
+				"saveFailed": "Failed to save settings.",
+				"constantsNote": "Inbox, contacts, and chat thresholds are compile-time constants — shown read-only on the Overview cards."
+			},
+			"test": {
+				"title": "Test search",
+				"description": "Run a query against any provider with tunable settings and inspect the ranked matches, per-signal scores, and round-trip latency.",
+				"provider": "Provider",
+				"strategy": "Strategy",
+				"strategy_hybrid": "Hybrid",
+				"strategy_lexical": "Lexical",
+				"strategy_semantic": "Semantic",
+				"limit": "Limit",
+				"minScore": "Min score",
+				"minScorePlaceholder": "optional",
+				"query": "Query",
+				"queryPlaceholder": "Enter a search query…",
+				"run": "Run search",
+				"failed": "Search failed.",
+				"summary": "{{count}} matches in {{ms}} ms.",
+				"empty": "No matches for this query.",
+				"fields": "Matched"
+			}
+		},
+		"ai": {
+			"title": "AI",
+			"overviewDescription": "Default models and usage for this workspace.",
+			"modelsOverview": "Chat model: {{model}}",
+			"modelsOverviewUnbound": "Chat model: no role binding",
+			"usageOverview": "{{when}} · {{cost}}",
+			"usageOverviewWithLimit": "{{when}} · {{cost}} of {{limit}}"
+		},
+		"connections": {
+			"title": "Connections",
+			"overviewDescription": "The services this Organization offers and their credentials.",
+			"linkedOverview": "{{count}} accounts in {{services}} services",
+			"emptyOverview": "No accounts connected yet"
+		},
+		"aiModels": {
+			"menuLabel": "AI models"
+		},
+		"aiUsage": {
+			"menuLabel": "AI usage",
+			"title": "AI usage & limits",
+			"loading": "Loading usage…",
+			"saving": "Saving…",
+			"savePeriod": "Save period",
+			"currentPeriod": "Current period",
+			"periodDescription": "Token cost and request volume for the current billing period.",
+			"periodSettingsTitle": "Billing period",
+			"periodSettingsDescription": "Choose calendar or rolling, and the period unit. Other limit settings are managed by your operator.",
+			"periodMode": "Period mode",
+			"periodCalendar": "Calendar",
+			"periodRolling": "Rolling",
+			"periodUnit": "Period unit",
+			"unitDay": "Day",
+			"unitWeek": "Week",
+			"unitMonth": "Month",
+			"cost": "Cost",
+			"inputTokens": "Input tokens",
+			"outputTokens": "Output tokens",
+			"requests": "Requests",
+			"hardLimit": "Hard limit",
+			"softLimitReached": "You have reached the soft cost limit for this period.",
+			"hardLimitReached": "Your tenant has reached the hard cost limit for this period.",
+			"byModelTitle": "Usage by model",
+			"byModelDescription": "Token and cost totals broken down per model and feature for the current period.",
+			"byUserTitle": "Usage by user",
+			"byUserDescription": "Per-user breakdown for tenant administrators.",
+			"perUserNoUser": "System or no user",
+			"model": "Model",
+			"feature": "Feature",
+			"user": "User",
+			"noUsage": "No usage in this period yet."
+		},
+		"users": {
+			"title": "Users",
+			"description": "Manage members and permissions for this workspace.",
+			"manageAll": "Manage all users",
+			"noTeamMember": "No team member"
+		},
+		"appearance": {
+			"overviewDescription": "Set workspace language and color tone. Open Appearance for mode, fonts, and more.",
+			"manageAll": "Open appearance settings",
+			"saveFailed": "Failed to save appearance"
+		},
+		"plugins": {
+			"title": "Modules",
+			"description": "Open settings for modules in your workspace.",
+			"showActive": "Active",
+			"showAll": "All",
+			"filterAriaLabel": "Show active or all modules",
+			"noModules": "No modules found.",
+			"noActiveModules": "No active modules.",
+			"deactivateConfirmTitle": "Deactivate {{name}}?",
+			"deactivateConfirmDescription": "This module will be turned off. Switch to All to re-enable it.",
+			"deactivateDependentsWarning": "These modules depend on it and will be deactivated too:",
+			"deactivateBlockedByDependents": "These modules depend on it. A mandatory dependency cannot be deactivated — disable or remove the dependency first:",
+			"deactivateConfirmAction": "Deactivate",
+			"deactivateConfirmActionWithDependents": "Deactivate all",
+			"mandatoryBadge": "mandatory"
+		},
+		"roles": {
+			"title": "Roles & permissions",
+			"menuLabel": "Roles & permissions"
+		},
+		"integrationKeys": {
+			"menuLabel": "Integration keys"
+		}
+	},
+	"profile": {
+		"privateInfo": "Private contact info",
+		"privateInfoDescription": "Only visible to you. Not shared with other users.",
+		"phone": "Phone"
+	},
+	"spaces": {
+		"home": {
+			"addDescription": "Add a description…"
+		}
+	},
+	"company": {
+		"title": "Organization files",
+		"description": "What every space can read. Agents see these folders read-only under /company; the organization drive is written by people allowed to publish, and each space's folder by its own people.",
+		"driveTitle": "Organization drive",
+		"spacesTitle": "Shared by spaces",
+		"noSpaces": "No space shares a public folder yet.",
+		"empty": "No files yet.",
+		"upload": "Upload",
+		"download": "Download",
+		"delete": "Delete",
+		"uploadFailed": "Could not upload.",
+		"deleteFailed": "Could not delete.",
+		"downloadFailed": "Could not open the file.",
+		"openLink": "Open organization files",
+		"memoryTitle": "Organization memory",
+		"memoryDescription": "What every agent in every Space is told on every turn. An agent asks for approval before adding here."
+	},
+	"covers": {
+		"add_cover_hint": "Add cover",
+		"change_cover_hint": "Change cover",
+		"cover_dialog_description": "Pick a colour, a gradient or a picture.",
+		"cover_dialog_title": "Cover",
+		"cover_picker_color_tab": "Color",
+		"cover_picker_gradient_tab": "Gradient",
+		"cover_picker_image_tab": "Image",
+		"cover_picker_tone_light": "Light",
+		"cover_picker_tone_vibrant": "Vibrant",
+		"cover_picker_upload_button": "Choose image file",
+		"cover_picker_upload_failed": "Could not upload the image.",
+		"cover_picker_upload_not_image": "Please choose an image file (JPEG, PNG, WebP, or GIF).",
+		"cover_picker_upload_too_large": "Image must be at most 12 MB.",
+		"cover_picker_uploading": "Uploading…",
+		"cover_upload_drop_hint": "Drag and drop an image here, or use the button below.",
+		"remove_cover": "Remove cover"
+	},
+	"ask": {
+		"title": "Ask",
+		"placeholder": "What should change?",
+		"chat": "Chat",
+		"newChat": "New chat",
+		"send": "Send",
+		"sent": "Sent to {{chat}}",
+		"open": "Open",
+		"noModel": "An agent needs an AI model. There is none here yet.",
+		"addModel": "Add a model provider"
+	},
+	"changes": {
+		"title": "Last changes",
+		"none": "Nothing was changed yet.",
+		"undo": "Undo",
+		"undone": "Taken back",
+		"made": "Created",
+		"deleted": "Deleted",
+		"several_one": "{{count}} record changed",
+		"several_other": "{{count}} records changed"
+	},
+	"editor": {
+		"contentPlaceholder": "Write, or type '/' for commands…",
+		"blockMenu": {
+			"search": "Search actions…",
+			"turnInto": "Turn into",
+			"text": "Text",
+			"heading1": "Heading 1",
+			"heading2": "Heading 2",
+			"heading3": "Heading 3",
+			"bulletList": "Bullet list",
+			"orderedList": "Numbered list",
+			"quote": "Quote",
+			"duplicate": "Duplicate",
+			"delete": "Delete",
+			"addBlock": "Add block",
+			"dragHandle": "Drag to move"
+		},
+		"bubble": {
+			"link": "Link",
+			"unlink": "Remove link",
+			"applyUrl": "Apply",
+			"urlPlaceholder": "URL or page name",
+			"bold": "Bold",
+			"italic": "Italic",
+			"underline": "Underline",
+			"strike": "Strikethrough",
+			"code": "Inline code",
+			"searchPlaceholder": "Search pages…",
+			"noResults": "No page found"
+		},
+		"slash": {
+			"text": {
+				"title": "Text",
+				"description": "Plain paragraph"
+			},
+			"heading1": {
+				"title": "Heading 1",
+				"description": "Large heading"
+			},
+			"heading2": {
+				"title": "Heading 2",
+				"description": "Medium heading"
+			},
+			"heading3": {
+				"title": "Heading 3",
+				"description": "Small heading"
+			},
+			"bulletList": {
+				"title": "Bullet list",
+				"description": "List with bullets"
+			},
+			"orderedList": {
+				"title": "Numbered list",
+				"description": "List with numbers"
+			},
+			"taskList": {
+				"title": "Checklist",
+				"description": "To tick off"
+			},
+			"quote": {
+				"title": "Quote",
+				"description": "Set-off quotation"
+			},
+			"code": {
+				"title": "Code",
+				"description": "Code with highlighting"
+			},
+			"divider": {
+				"title": "Divider",
+				"description": "Horizontal line"
+			},
+			"callout": {
+				"title": "Callout",
+				"description": "Highlighted box"
+			},
+			"table": {
+				"title": "Table",
+				"description": "Table with 3×3 cells"
+			},
+			"image": {
+				"title": "Image",
+				"description": "Image from an address"
+			}
+		}
+	},
+	"import": {
+		"other": "More ways to add",
+		"open": "Import",
+		"title": "Import {{what}}",
+		"hint": "From Excel or CSV. The first line names the columns.",
+		"cardsHint": "From Excel, CSV or an address book (vCard). The first line names the columns.",
+		"drop": "Drop a file here",
+		"choose": "Choose a file",
+		"paste": "Or paste the table here, copied from Excel for example",
+		"next": "Continue",
+		"knows": "Recognized: {{fields}}",
+		"noTable": "{{name}}: there is no table in it.",
+		"tooLong": "At most {{count}} lines at once. Split the table.",
+		"tooLarge": "The table is too large. Split it or leave out long columns.",
+		"column": "Column",
+		"example": "Example",
+		"field": "Becomes",
+		"leave": "Leave out",
+		"checking": "Checking …",
+		"made_one": "{{count}} new record",
+		"made_other": "{{count}} new records",
+		"filled": "{{count}} filled in",
+		"there": "{{count}} there already",
+		"unknown": "{{field}} not found ({{what}}): {{names}}",
+		"left_one": "{{count}} line is left out",
+		"left_other": "{{count}} lines are left out",
+		"line": "Line {{line}}: {{why}}",
+		"more": "and {{count}} more",
+		"back": "Another table",
+		"run": "Import",
+		"runCount": "Import {{count}}",
+		"done_one": "{{count}} record imported",
+		"done_other": "{{count}} records imported",
+		"undo": "Undo",
+		"nothing": "Nothing new comes of it."
+	},
+	"start": {
+		"begin": "Start",
+		"addTo": "Add to {{place}}",
+		"open": "Open in {{place}}",
+		"everywhere": "this Pi",
+		"mayNot": "You may not add apps here. Ask whoever runs this Pi.",
+		"addToPi": "Use outside an organization"
+	},
+	"organizationStart": {
+		"title": "Set up your organization",
+		"hint": "The organization gets a place of its own in Pi, with the apps you choose. Next it reads your website and documents.",
+		"name": "Organization name",
+		"apps": "Apps",
+		"none": "None of the apps is installed. Ask whoever runs this Pi to install them.",
+		"installs": "Missing apps are installed first. That takes about a minute.",
+		"installing": "Installing the apps …",
+		"making": "Setting up …",
+		"wizards": "Wizards",
+		"wizardsHint": "Agents that take on a whole job and ask you when they need you. You write your own in the studio.",
+		"start": "Set up",
+		"moves": "Is in your Pi already. It moves into the organization with everything in it."
+	},
+	"record": { "open": "Open in {{app}}", "gone": "This record is gone.", "share": "Share" }
+}

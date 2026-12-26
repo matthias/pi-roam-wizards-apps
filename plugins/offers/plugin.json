@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "wizards.offers",
+	"version": "0.1.0",
+	"title": "Offers",
+	"description": "Offers to contacts, written in blocks by people and agents together.",
+	"icon": "description",
+	"requires": []
+}
