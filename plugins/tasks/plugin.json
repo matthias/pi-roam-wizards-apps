@@ -3,7 +3,7 @@
 	"name": "wizards.tasks",
 	"version": "0.1.0",
 	"title": "Tasks",
-	"description": "What is to be done, by whom and until when, kept by people and agents together.",
+	"description": "One list of tasks for people and agents. Give one to an agent, and its chat starts.",
 	"icon": "task_alt",
 	"requires": []
 }

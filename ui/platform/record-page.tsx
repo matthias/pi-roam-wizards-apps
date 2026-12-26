@@ -3,7 +3,7 @@
 
 import { ArrowUpRight, Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { App, Field, Plain, PlainRow } from "../../kit/define.ts";
+import type { App, Field, Plain, PlainRow, StoredRow } from "../../kit/define.ts";
 import { shownValue, typedDecimal } from "../../kit/format.ts";
 import type { RecordPage as Page } from "../../kit/shapes.ts";
 import { Button } from "../ui-core/components/ui/button.tsx";
@@ -68,6 +68,7 @@ export function SingleRecord({
 	const shown = Object.entries(entity.fields).filter(
 		([key, field]) =>
 			!field.hidden &&
+			!field.internal &&
 			field.type !== "file" &&
 			!blank(row?.[key]) &&
 			(alone ? !read?.drawn || source.change !== undefined : !read?.drawn && entity.columns.includes(key)),
@@ -121,7 +122,11 @@ export function SingleRecord({
 								<dd className="min-w-0 text-sm">
 									<Value
 										change={
-											!alone || source.change === undefined || page?.locked !== undefined || !typed(field)
+											!alone ||
+											source.change === undefined ||
+											page?.locked !== undefined ||
+											entity.elsewhere?.(row as StoredRow)?.fields.includes(key) ||
+											!typed(field)
 												? undefined
 												: (value) => doing(() => source.change!(key, value, row[key] ?? null))
 										}

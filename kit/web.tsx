@@ -257,27 +257,32 @@ export function appWeb(
 		const above = apps.kind === "ready" ? apps.rows.findLast((row) => row.letIn !== false) : undefined;
 		const place = above?.from ?? workspace;
 		const other = useThing(kind, place, above?.thing as AppThing | undefined, ["revision"]);
+		// Pi lists what is above to a guest of this place too, but gives it only where the app is.
+		const alone = apps.kind === "ready" && (above === undefined || other.kind === "unavailable");
 		const singles = useThings(workspace, { kind: single ?? kind, from: "here" });
 		const own = useThing(
 			single ?? (kind as unknown as SingleKind),
 			workspace,
-			(above === undefined && singles.kind === "ready" ? singles.rows[0]?.thing : undefined) as
-				| SingleThing
-				| undefined,
+			(alone && singles.kind === "ready" ? singles.rows[0]?.thing : undefined) as SingleThing | undefined,
 			["revision"],
 		);
-		if (above !== undefined)
-			return other.kind === "ready" ? (
-				<div className="wizards-in-place">
-					<Screen held={other.held} inside={workspace} route={route} workspace={place} />
-					{Foot && (
-						<div className="wizards-foot">
-							<Foot place={workspace} />
-						</div>
-					)}
-				</div>
-			) : null;
-		return own.kind === "ready" && Face ? <Face held={own.held} workspace={workspace} /> : null;
+		const shown = alone ? (
+			own.kind === "ready" && Face ? (
+				<Face held={own.held} workspace={workspace} />
+			) : null
+		) : other.kind === "ready" ? (
+			<Screen held={other.held} inside={workspace} route={route} workspace={place} />
+		) : null;
+		return shown === null ? null : (
+			<div className="wizards-in-place">
+				{shown}
+				{Foot && (
+					<div className="wizards-foot">
+						<Foot place={workspace} />
+					</div>
+				)}
+			</div>
+		);
 	}
 	return defineFacet((_host, self) => {
 		collect(self, Translations, messages.translations);

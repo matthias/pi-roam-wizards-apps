@@ -23,6 +23,8 @@ type FieldBase = {
 	readonly derived?: true;
 	/** Kept from agents and pages. */
 	readonly hidden?: true;
+	/** Says nothing to whoever has the record alone, without the app: not shown there. */
+	readonly internal?: true;
 	/** A word more for the agents. */
 	readonly about?: string;
 	readonly start?: Stored;
@@ -133,6 +135,8 @@ export type Drawn = { readonly html: string; readonly css: string; readonly name
 export type Entity = {
 	readonly label: Words;
 	readonly plural: Words;
+	/** Kept from whoever has the record it is a part of alone, without the app. */
+	readonly internal?: true;
 	readonly about?: string;
 	/** The text field a record is called by. */
 	readonly title: string;

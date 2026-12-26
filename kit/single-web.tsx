@@ -7,12 +7,13 @@ import {
 	thingPage,
 	useErrorText,
 	useLinks,
+	useThing,
 	useThings,
 } from "@earendil-works/pi-roam/v1/web";
 import { type FunctionComponent, useMemo } from "react";
 import { type RecordSource, SingleRecord } from "../ui/platform/record-page.tsx";
 import type { App } from "./define.ts";
-import type { AppKind } from "./kind.ts";
+import type { AppKind, AppThing } from "./kind.ts";
 import type { AppMessages } from "./messages.ts";
 import type { SingleKind } from "./single.ts";
 
@@ -28,7 +29,10 @@ export function recordFace(
 		const links = useLinks();
 		const says = useErrorText();
 		const apps = useThings(workspace, { kind });
-		const at = apps.kind === "ready" ? apps.rows.findLast((row) => row.letIn !== false)?.thing : undefined;
+		// Pi lists the app of a place above to a guest of this place too, but gives it only where it is.
+		const row = apps.kind === "ready" ? apps.rows.findLast((row) => row.letIn !== false) : undefined;
+		const above = useThing(kind, row?.from ?? workspace, row?.thing as AppThing | undefined, ["revision"]);
+		const at = above.kind === "ready" ? row?.thing : undefined;
 		const source = useMemo(
 			(): RecordSource | undefined =>
 				read && {

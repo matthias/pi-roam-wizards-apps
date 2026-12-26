@@ -106,6 +106,7 @@ export const projectsApp: App = {
 				pi_place: {
 					...text("Project in Pi", "Projekt in Pi"),
 					by: "app",
+					internal: true,
 					about: "The workspace of its project in Pi, with its chats, documents and people. Empty: it has none yet.",
 				},
 				archived: {
@@ -113,6 +114,7 @@ export const projectsApp: App = {
 					label: words("Archived", "Archiviert"),
 					start: 0,
 					by: "app",
+					internal: true,
 					about: "Its project in Pi is archived, private or gone.",
 				},
 				subtitle: text("Subtitle", "Untertitel"),
@@ -131,15 +133,18 @@ export const projectsApp: App = {
 					type: "bool",
 					label: words("Plans time", "Plant Zeit"),
 					start: 1,
+					internal: true,
 					about: "false: a project without phases and dates, for tasks and notes only.",
 				},
 				cover: {
 					...text("Cover", "Titelbild"),
 					max: 2_000,
+					internal: true,
 					about: 'JSON: {"type":"color"|"gradient","value":"<CSS>"}.',
 				},
 				enabled_tabs: {
 					...text("Tabs shown", "Gezeigte Reiter"),
+					internal: true,
 					about: "Comma-separated, in their order; empty: the usual ones.",
 				},
 			},
@@ -199,6 +204,7 @@ export const projectsApp: App = {
 		note: {
 			label: words("note", "Notiz"),
 			plural: words("Notes", "Notizen"),
+			internal: true,
 			title: "title",
 			columns: ["title"],
 			sort: { field: "order_index" },

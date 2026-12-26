@@ -41,6 +41,18 @@ main :has(> [data-coding-hosted] > [data-coding-hosted-view] .wizards-app) {
 	min-block-size: 0;
 }
 
+/* The record by itself, for a guest of the project. */
+.wizards-in-place > .wizards-ui {
+	flex: 1;
+	min-block-size: 0;
+	overflow-y: auto;
+	padding: 1.25rem;
+}
+
+.wizards-foot:empty {
+	display: none;
+}
+
 .wizards-foot {
 	flex: none;
 	padding-block: 0.75rem;

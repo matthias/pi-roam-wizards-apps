@@ -2,6 +2,7 @@
 
 import { BACKGROUND_CONTEXT as context, mayMake, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
+import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { AddThing, useLinks, useWatch, useWorkspace } from "@earendil-works/pi-roam/v1/web";
 import { StartComposer } from "@earendil-works/pi-roam/v1/web/coding";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -69,4 +70,9 @@ function Named({ project, name, then }: Naming) {
 	return null;
 }
 
-export const StartChat = ({ place }: { readonly place: WorkspaceId }) => <StartComposer place={place} />;
+/** Nothing for who may not start one. */
+export function StartChat({ place }: { readonly place: WorkspaceId }) {
+	const held = useWorkspace(place, NOTHING);
+	const makes = useWatch(held.kind === "ready" ? held.held.can.present?.makes : undefined);
+	return makes !== undefined && mayMake(makes, SessionWorkspace) ? <StartComposer place={place} /> : null;
+}

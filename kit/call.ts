@@ -4,6 +4,7 @@ import { type Caller, type Ctx, invalid, type PiRoamPrincipal } from "@earendil-
 import { ITSELF } from "./clock.ts";
 import type { Who } from "./define.ts";
 import { foldersAt } from "./folders.ts";
+import { reaches } from "./inside.ts";
 import type { AppMessages } from "./messages.ts";
 import { nearAt } from "./near.ts";
 import { type Host, placeOf } from "./place.ts";
@@ -27,7 +28,14 @@ export async function reaching<T>(
 	fn: (records: Records, call: Call) => Promise<T>,
 ): Promise<T> {
 	const place = () => placeOf(host, app, ctx);
-	const near = nearAt(host, place, async (other) => (await ticksOn(other, ctx)).includes("read"), ctx);
+	const near = nearAt(
+		host,
+		place,
+		async (other) =>
+			(await ticksOn(other, ctx)).includes("read") &&
+			(await reaches({ host, app: other, caller, tick: "read" }, ctx)),
+		ctx,
+	);
 	const folders = foldersAt(host, place, caller, ctx);
 	try {
 		return await fn(records, { who: whoOf(caller, ctx), near, folders });

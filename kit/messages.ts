@@ -15,6 +15,9 @@ export function appMessages(maker: Maker, app: App) {
 			tickRead: "Read",
 			tickWrite: "Change",
 			refused: (why: string) => why,
+			notInside: "This belongs to a place you are not in.",
+			notAllInside:
+				"Somebody in this chat may not do this where it is kept, so its agents can't either. A private chat can.",
 			mayNotSend: "You may not write in this chat.",
 			approval: `${app.label.en}: approve?`,
 			approve: "Approve",
@@ -33,6 +36,9 @@ export function appMessages(maker: Maker, app: App) {
 			tickRead: "Lesen",
 			tickWrite: "Ändern",
 			refused: (why: string) => why,
+			notInside: "Das gehört zu einem Ort, in dem du nicht bist.",
+			notAllInside:
+				"Jemand in diesem Chat darf das dort nicht, wo es liegt, also dürfen es die Agenten auch nicht. Ein privater Chat darf es.",
 			mayNotSend: "Du darfst in diesem Chat nicht schreiben.",
 			approval: `${app.label.de}: freigeben?`,
 			approve: "Freigeben",

@@ -1,5 +1,4 @@
 import { FolderPlus } from "lucide-react";
-import { Band } from "../../../platform/band.tsx";
 import { useTranslation } from "../../../platform/i18n.ts";
 import { LiveText, TITLE_IN_PLACE } from "../../../platform/live-text.tsx";
 import { isThere } from "../../../platform/records.ts";
@@ -92,7 +91,7 @@ export function ProjectDetailHeader({
 				title={title}
 			/>
 			{project.pi_place ? null : (
-				<Band className="px-page pb-3">
+				<div className="px-page pt-4">
 					<div
 						className={cn(
 							"flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 px-4 py-3 text-sm",
@@ -107,7 +106,7 @@ export function ProjectDetailHeader({
 							</Button>
 						) : null}
 					</div>
-				</Band>
+				</div>
 			)}
 		</>
 	);

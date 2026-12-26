@@ -255,7 +255,10 @@ export function singles(maker: Maker, app: App, kind: SingleKind, store: AppStor
 					record: (_args, ctx) =>
 						on(ctx, async (id, records, call) => {
 							const page = await records.record(call, entity, id);
-							return page && { ...page, children: page.children.filter(({ part }) => part) };
+							if (page === null) return null;
+							const children = page.children.filter((one) => one.part && !app.entities[one.entity]?.internal);
+							// A change of this record can have been one with others'.
+							return { ...page, children, history: [] };
 						}),
 					drawn: (_args, ctx) => on(ctx, (id, records, call) => records.document(call, entity, id)),
 					pdf: async (_args, ctx) => {

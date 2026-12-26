@@ -26,6 +26,7 @@ import { reaching } from "./call.ts";
 import { eachMinute } from "./clock.ts";
 import { type App, Refused } from "./define.ts";
 import { say, shownValue } from "./format.ts";
+import { insideOnly } from "./inside.ts";
 import type { AppKind, ApprovalRequest, AskData, AskEntry } from "./kind.ts";
 import type { AppMessages, Maker } from "./messages.ts";
 import { printed } from "./pdf.ts";
@@ -89,19 +90,25 @@ export function appServer(
 						? ["read", "write"]
 						: ((await until(gives.answers, () => true, ctx))[one]?.ticks ?? []);
 
-				const on = <T>(ctx: Ctx<PiRoamPrincipal>, fn: (records: Records, call: Call) => Promise<T>): Promise<T> =>
-					reaching(
-						{ host: runtime.value.host, app: thing, records: kept.value!.of(thing), caller, ticksOn, messages },
-						ctx,
-						fn,
-					);
+				const as =
+					(tick: "read" | "write") =>
+					async <T>(ctx: Ctx<PiRoamPrincipal>, fn: (records: Records, call: Call) => Promise<T>): Promise<T> => {
+						const { host } = runtime.value;
+						await insideOnly({ host, app: thing, caller, tick, messages }, ctx);
+						return reaching(
+							{ host, app: thing, records: kept.value!.of(thing), caller, ticksOn, messages },
+							ctx,
+							fn,
+						);
+					};
+				const [on, writing] = [as("read"), as("write")];
 
 				return {
 					revision: () => revision,
 					recent: (_args, ctx) => on(ctx, (records) => records.recent()),
 					find: (query, ctx) => on(ctx, (records, call) => records.find(call, query)),
 					record: ({ entity, id }, ctx) => on(ctx, (records, call) => records.record(call, entity, id)),
-					single: async ({ id }, ctx) => (await things?.of({ app: thing, id }, ctx)) ?? null,
+					single: ({ id }, ctx) => on(ctx, async () => (await things?.of({ app: thing, id }, ctx)) ?? null),
 					drawn: ({ entity, id }, ctx) => on(ctx, (records, call) => records.document(call, entity, id)),
 					pdf: async ({ entity, id }, ctx) => {
 						const drawn = await on(ctx, (records, call) => records.document(call, entity, id));
@@ -117,22 +124,22 @@ export function appServer(
 						return { name, mime, base64: Buffer.from(bytes).toString("base64") };
 					},
 					keep: ({ name, mime, base64, ...piece }, ctx) =>
-						on(ctx, async (records) => {
+						writing(ctx, async (records) => {
 							const bytes = uploads.add({ ...piece, bytes: Buffer.from(base64, "base64") });
 							return bytes === undefined ? {} : records.keep({ name, mime, bytes });
 						}),
 					change: async ({ changes }, ctx) => {
-						const { set, ids } = await on(ctx, (records, call) => records.change(call, changes));
+						const { set, ids } = await writing(ctx, (records, call) => records.change(call, changes));
 						return { set, ids: [...ids] };
 					},
 					act: (args, ctx) =>
-						on(ctx, async (records, call) => {
+						writing(ctx, async (records, call) => {
 							const { reads } = records.action(args.action);
 							if (reads !== undefined && (await call.near.app(reads, true)) === undefined)
 								throw new Refused(`This needs the app "${reads}" in this place, and Read on it.`);
 							return records.act(call, args);
 						}),
-					undo: ({ set }, ctx) => on(ctx, (records, call) => records.undo(call, set)),
+					undo: ({ set }, ctx) => writing(ctx, (records, call) => records.undo(call, set)),
 					ask: async ({ session, at, passage, text, requestId }, ctx) => {
 						const principal = ctx.principal;
 						if (principal?.kind !== "person") throw forbidden("wizards: only a person asks");
