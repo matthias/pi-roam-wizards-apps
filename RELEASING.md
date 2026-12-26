@@ -47,7 +47,7 @@ Start from GitHub's `main`.
 
 3. Push the branch, open a pull request with the commit's title, and squash-merge it once CI is green.
 
-4. Tag it. This starts the release on GitHub: tests, packages to npm for approval, release notes.
+4. Tag it. This starts the release on GitHub: tests, packages to npm for approval, release notes, and `wizards-apps.tar.gz` for Pi Roams without npm.
 
    ```bash
    npm run release tag

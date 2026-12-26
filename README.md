@@ -2,13 +2,25 @@
 
 Contacts, offers, invoices, projects, tasks, time and knowledge that people and agents work on together, in your [Pi](https://www.npmjs.com/package/@earendil-works/pi-roam).
 
+It needs Pi Roam 1.11 or newer.
+
+**In the Mac app**, which has no npm: download the apps in Terminal,
+
+```bash
+curl -fL https://github.com/matthias/pi-roam-wizards-apps/releases/latest/download/wizards-apps.tar.gz | tar xz -C ~
+```
+
+then open **Plugins** in Pi, choose **Add plugin** and enter `~/wizards-apps`. Keep the folder: Pi runs the apps from there.
+
+**In a Pi Roam that has npm:**
+
 ```bash
 pi-roam plugin install npm:@getwizards/pi-roam-wizards-apps-setup
 ```
 
-Then choose **Set up your organization** in the sidebar. It asks for your organization's name and which apps you want, and brings them along.
+Then choose **Set up your organization** in the sidebar. It asks for your organization's name and which apps you want.
 
-Every app is a plugin of its own in `plugins`, and a package of its own on npm:
+Every app is a plugin of its own in `plugins`, and a package of its own on npm. Installing a single one needs npm:
 
 | App | Package |
 | --- | --- |
