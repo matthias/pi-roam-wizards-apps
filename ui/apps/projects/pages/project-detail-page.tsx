@@ -1,14 +1,14 @@
 import { PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { isEditable } from "../../../platform/editable.tsx";
 import { useTranslation } from "../../../platform/i18n.ts";
 import { usePageConfig } from "../../../platform/index.tsx";
+import { usePiProjects } from "../../../platform/pi-projects.ts";
 import { showsRecord, useShownRecord } from "../../../platform/point.ts";
 import { recordsOf } from "../../../platform/records.ts";
 import { useParams } from "../../../platform/router.tsx";
 import { DocSidebarLayout, DocSidebarToggle } from "../../../ui-core/components/layout/doc-sidebar/doc-sidebar.tsx";
 import { useDocSidebar } from "../../../ui-core/components/layout/doc-sidebar/doc-sidebar-store.ts";
-import { Tabs } from "../../../ui-core/components/ui/tabs.tsx";
 import { cn } from "../../../ui-core/utils.ts";
 import { useCreateTaskMutation } from "../../tasks/complex-optimistic-mutations.ts";
 import { NewTaskDialog } from "../../tasks/components/new-task-dialog.tsx";
@@ -19,31 +19,37 @@ import type { ProjectPhase } from "../api.ts";
 import { PhaseDeleteDialog } from "../components/phase-delete-dialog.tsx";
 import { ProjectDetailHeader } from "../components/project-detail-header.tsx";
 import { ProjectDetailSkeleton } from "../components/project-detail-skeleton.tsx";
-import { ProjectNotesTab } from "../components/project-notes-tab.tsx";
 import { ProjectPlanningTab } from "../components/project-planning-tab.tsx";
 import { ProjectSettingsPanel } from "../components/project-settings-panel.tsx";
-import { ProjectTabsConfigDialog } from "../components/project-tabs-config-dialog.tsx";
-import { ProjectTeamMembersSection } from "../components/project-team-members-section.tsx";
-import { ProjectTimeplanSection } from "../components/project-timeplan-section.tsx";
 import { TaskPanel } from "../components/task-panel.tsx";
 import { useProjectDetailHandlers } from "../hooks/use-project-detail-handlers.ts";
-import { DEFAULT_ENABLED_TABS, projectTabs, useProjectTabs } from "../hooks/use-project-tabs.ts";
 import { useProjectsRootCrumb } from "../hooks/use-projects-root-crumb.ts";
-import { PROJECT_NOTES_SIDEBAR_KEY, PROJECT_SETTINGS_SIDEBAR_KEY } from "../lib/project-settings-sidebar.ts";
+import { PROJECT_SETTINGS_SIDEBAR_KEY } from "../lib/project-settings-sidebar.ts";
 import {
 	useCreateProjectPhaseMutation,
 	useDeleteProjectTaskMutation,
+	useJoinPiProjectMutation,
 	useUpdateProjectDetailMutation,
 	useUpdateProjectPhaseMutation,
 	useUpdateProjectTaskMutation,
-	useUploadProjectCoverMutation,
 } from "../optimistic-mutations.ts";
-import { useProjectQuery } from "../queries.ts";
+import { useProjectIn, useProjectQuery } from "../queries.ts";
 
 const NOBODY: TeamMemberCatalogRow[] = [];
 
+/** The overview of the project of Pi in `place`, shown by that project. */
+export function ProjectInPiPage() {
+	const { place = "" } = useParams<{ place: string }>();
+	const { data: id } = useProjectIn(place);
+	return id ? <ProjectOverview id={id} /> : <ProjectDetailSkeleton />;
+}
+
 export function ProjectDetailPage() {
 	const { id = "" } = useParams<{ id: string }>();
+	return <ProjectOverview id={id} />;
+}
+
+function ProjectOverview({ id }: { readonly id: string }) {
 	const { t, i18n } = useTranslation("projects");
 	const editable = isEditable("projects");
 	const showTasks = recordsOf("tasks") !== undefined;
@@ -54,13 +60,10 @@ export function ProjectDetailPage() {
 	const [openTaskId, setOpenTaskId] = useState<string | null>(null);
 	const [addTaskPhaseId, setAddTaskPhaseId] = useState<string | null>(null);
 	const [newTaskOpen, setNewTaskOpen] = useState(false);
-	const [openTabsConfig, setOpenTabsConfig] = useState(false);
 	const settingsSidebar = useDocSidebar(PROJECT_SETTINGS_SIDEBAR_KEY);
-	const notesSidebar = useDocSidebar(PROJECT_NOTES_SIDEBAR_KEY);
 
 	const peopleQuery = useTeamMembersCatalogQuery();
 	const people = peopleQuery.data ?? NOBODY;
-	const hasPeople = !peopleQuery.isError;
 	const taskStatusDefinitions =
 		useTaskSettingsQuery().data?.task_status_definitions ?? BUILTIN_TASK_STATUS_DEFINITIONS;
 
@@ -68,10 +71,17 @@ export function ProjectDetailPage() {
 	const project = projectQuery.data;
 	useShownRecord("project", project?.id);
 
+	// A project of Pi is shown there, wherever it was opened from.
+	const { inside, make, open } = usePiProjects();
+	const elsewhere = inside === undefined && project?.pi_place && !project.archived ? project.pi_place : undefined;
+	useEffect(() => {
+		if (elsewhere) open(elsewhere, { replace: true });
+	}, [elsewhere, open]);
+
 	const createPhaseMutation = useCreateProjectPhaseMutation(id);
 	const updatePhaseMutation = useUpdateProjectPhaseMutation(id);
 	const updateProjectMutation = useUpdateProjectDetailMutation(id);
-	const uploadCoverMutation = useUploadProjectCoverMutation(id);
+	const joinMutation = useJoinPiProjectMutation(id);
 	const createTaskMutation = useCreateTaskMutation();
 	const updateTaskMutation = useUpdateProjectTaskMutation(id);
 	const deleteTaskMutation = useDeleteProjectTaskMutation(id);
@@ -86,39 +96,14 @@ export function ProjectDetailPage() {
 
 	const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
-	const { activeTab, setActiveTab } = useProjectTabs();
-	const enabledTabs = project?.enabled_tabs ?? DEFAULT_ENABLED_TABS;
-	const allTabs = projectTabs(project?.timeplan_enabled ?? true);
-	const visibleTabs = allTabs
-		.filter((tab) => tab.required || enabledTabs.includes(tab.id))
-		.sort((a, b) => (a.required || b.required ? 0 : enabledTabs.indexOf(a.id) - enabledTabs.indexOf(b.id)));
-	const shownTab = visibleTabs.some((tab) => tab.id === activeTab) ? activeTab : "planning";
-
-	// The sidebar belongs to the tab: the settings beside the overview, the pages beside the notes.
-	const tabSidebar =
-		shownTab === "planning"
-			? {
-					key: PROJECT_SETTINGS_SIDEBAR_KEY,
-					label: t("detail.projectSettings.title"),
-					state: settingsSidebar,
-				}
-			: shownTab === "notes"
-				? {
-						key: PROJECT_NOTES_SIDEBAR_KEY,
-						label: t("detail.notes.pages"),
-						state: notesSidebar,
-					}
-				: null;
-	const sidebarInlineOpen = tabSidebar?.state.mode === "inline" && tabSidebar.state.open;
-	const sidebarKey = tabSidebar?.key;
-	const sidebarLabel = tabSidebar?.label;
+	const sidebarInlineOpen = settingsSidebar.mode === "inline" && settingsSidebar.open;
 
 	const rootCrumb = useProjectsRootCrumb();
 	usePageConfig({
 		breadcrumbs: useMemo(() => [rootCrumb, { label: projectTitle ?? "…" }], [rootCrumb, projectTitle]),
 		actions: useMemo(
-			() => (sidebarKey && sidebarLabel ? <DocSidebarToggle label={sidebarLabel} storageKey={sidebarKey} /> : null),
-			[sidebarKey, sidebarLabel],
+			() => <DocSidebarToggle label={t("detail.projectSettings.title")} storageKey={PROJECT_SETTINGS_SIDEBAR_KEY} />,
+			[t],
 		),
 	});
 
@@ -138,7 +123,7 @@ export function ProjectDetailPage() {
 	if (projectQuery.isError) {
 		return <p className="p-page text-destructive text-sm">{projectQuery.error.message || t("detail.loadFailed")}</p>;
 	}
-	if (project === undefined) {
+	if (project === undefined || elsewhere) {
 		return <ProjectDetailSkeleton />;
 	}
 	if (project === null) {
@@ -146,9 +131,6 @@ export function ProjectDetailPage() {
 	}
 
 	const dateLocale = i18n.language.startsWith("de") ? "de" : "en";
-	const openTaskCount = [...project.general_tasks, ...project.phases.flatMap((phase) => phase.tasks)].filter(
-		({ status }) => status !== "done" && status !== "cancelled",
-	).length;
 	const addPhase = async () => setAddedPhaseId(await handlePhaseCreate(t("detail.timeline.newPhase")));
 	const addTask = (phaseId: string | null) => {
 		setAddTaskPhaseId(phaseId);
@@ -159,12 +141,16 @@ export function ProjectDetailPage() {
 		setOpenTaskId(null);
 	};
 
-	// The Gantt, and a row with an open sidebar, are as wide as the cover; reading stays narrower.
-	const wide = shownTab === "timeplan" || sidebarInlineOpen === true;
-	const rowClassName = cn(
-		"px-page pt-2 pb-24 sm:pt-4 md:pt-5",
-		wide ? "max-w-6xl" : shownTab === "notes" ? "max-w-5xl" : "max-w-3xl",
-	);
+	const wide = sidebarInlineOpen;
+	const rowClassName = cn("px-page pt-2 pb-24 sm:pt-4 md:pt-5", wide ? "max-w-6xl" : "max-w-3xl");
+	const makeInPi =
+		editable && make && !joinMutation.isPending
+			? () =>
+					make(
+						(place) => joinMutation.mutate(place, { onSuccess: () => open(place, { replace: true }) }),
+						project.title.slice(0, 200),
+					)
+			: undefined;
 
 	const planning = (
 		<ProjectPlanningTab
@@ -193,89 +179,37 @@ export function ProjectDetailPage() {
 	);
 
 	return (
-		<Tabs
-			className="flex h-full flex-col overflow-hidden"
-			onValueChange={setActiveTab}
-			value={shownTab}
-			{...showsRecord("project", project.id)}
-		>
+		<div className="flex h-full flex-col overflow-hidden" {...showsRecord("project", project.id)}>
 			<ProjectDetailHeader
 				{...(editable
 					? {
 							onClientChange: updateProjectMutation.mutate,
-							onConfigureClick: () => setOpenTabsConfig(true),
-							onCoverChange: (cover) => updateProjectMutation.mutate({ cover }),
-							onCoverUpload: uploadCoverMutation.mutateAsync,
 							onSubtitleChange: (subtitle) => updateProjectMutation.mutate({ subtitle }),
 						}
 					: {})}
-				openTaskCount={openTaskCount}
+				{...(makeInPi ? { onMakeInPi: makeInPi } : {})}
 				project={project}
-				team={hasPeople ? { catalog: people, editable } : null}
-				visibleTabs={visibleTabs}
 				wide={wide}
 			/>
 			<div className="min-h-0 flex-1 overflow-y-auto">
-				{shownTab === "planning" ? (
-					<DocSidebarLayout
-						className={rowClassName}
-						inlineMinWidth={1100}
-						resizable
-						sidebar={
-							<ProjectSettingsPanel
-								followsPhases={project.phases.some(({ start_date, end_date }) => start_date || end_date)}
-								{...(editable ? { onSave: updateProjectMutation.mutate } : {})}
-								project={project}
-								team={
-									hasPeople ? (
-										<ProjectTeamMembersSection
-											catalog={people}
-											defaultExpanded
-											editable={editable}
-											projectId={id}
-											projectTeamMembers={project.project_team}
-											variant="sidebar"
-										/>
-									) : null
-								}
-							/>
-						}
-						sidebarLabel={t("detail.projectSettings.title")}
-						storageKey={PROJECT_SETTINGS_SIDEBAR_KEY}
-					>
-						{planning}
-					</DocSidebarLayout>
-				) : shownTab === "notes" ? (
-					<ProjectNotesTab className={rowClassName} editable={editable} projectId={id} />
-				) : (
-					<div className={cn("w-full", rowClassName)}>
-						<div className="mt-4">
-							<ProjectTimeplanSection
-								dateLocale={dateLocale}
-								endDate={project.end_date}
-								{...(editable
-									? {
-											onPhaseCreate: handlePhaseCreate,
-											onPhaseAdd: () => void addPhase(),
-											onPhaseTitleUpdate: handlePhaseTitleUpdate,
-											onPhaseUpdate: handlePhaseUpdate,
-										}
-									: {})}
-								phases={project.phases}
-								startDate={project.start_date}
-							/>
-						</div>
-					</div>
-				)}
+				<DocSidebarLayout
+					className={rowClassName}
+					inlineMinWidth={1100}
+					resizable
+					sidebar={
+						<ProjectSettingsPanel
+							followsPhases={project.phases.some(({ start_date, end_date }) => start_date || end_date)}
+							{...(editable ? { onSave: updateProjectMutation.mutate } : {})}
+							project={project}
+						/>
+					}
+					sidebarLabel={t("detail.projectSettings.title")}
+					storageKey={PROJECT_SETTINGS_SIDEBAR_KEY}
+				>
+					{planning}
+				</DocSidebarLayout>
 			</div>
 
-			<ProjectTabsConfigDialog
-				availableTabs={allTabs}
-				enabledTabs={enabledTabs}
-				onClose={() => setOpenTabsConfig(false)}
-				onTabsChange={(tabs) => updateProjectMutation.mutate({ enabled_tabs: tabs })}
-				open={openTabsConfig}
-			/>
 			<PhaseDeleteDialog
 				onClose={() => setPhaseToDelete(null)}
 				onConfirm={async (choice) => {
@@ -304,6 +238,6 @@ export function ProjectDetailPage() {
 				statuses={taskStatusDefinitions}
 				taskId={openTaskId}
 			/>
-		</Tabs>
+		</div>
 	);
 }

@@ -29,7 +29,7 @@ import {
 import type { PlainRow } from "../kit/define.ts";
 import type { Wanted } from "../kit/shapes.ts";
 import type { SingleThing } from "../kit/single.ts";
-import { parts as projects } from "../plugins/projects/contract.ts";
+import { OverviewView, parts as projects } from "../plugins/projects/contract.ts";
 import { installed } from "./installed.ts";
 
 type In = Ctx<PiRoamPrincipal>;
@@ -63,18 +63,16 @@ it("a project of Pi and its record are one", async () => {
 					const rows = (await held.find!({ entity: "project" }, ctx)).rows as PlainRow[];
 					if (is(rows)) return rows;
 					assert.ok(Date.now() < end, JSON.stringify(rows));
-					await until(held.revision!, (one) => one !== now, withAbortSignal(AbortSignal.timeout(1_000), ctx)).catch(
-						() => {},
-					);
+					await until(
+						held.revision!,
+						(one) => one !== now,
+						withAbortSignal(AbortSignal.timeout(1_000), ctx),
+					).catch(() => {});
 				}
 			};
 			const make = async (name: string, more = {}) =>
-				(
-					await here.makeWorkspace!(
-						{ kind: Project.name, name, input: { folder: folder(), ...more } },
-						ctx,
-					)
-				).workspace;
+				(await here.makeWorkspace!({ kind: Project.name, name, input: { folder: folder(), ...more } }, ctx))
+					.workspace;
 			const change = async (changes: Wanted[]) => (await held.change!({ changes }, ctx)).ids;
 			return { here, held, once, make, change };
 		};
@@ -91,6 +89,7 @@ it("a project of Pi and its record are one", async () => {
 			const mine = rows[0]!.thing as SingleThing;
 			const project = await ctx.get(Workspace, { workspace: site });
 			await until(project.state, () => project.setRole !== undefined, soon(ctx));
+			assert.deepEqual(project.info.value.opensWith, { kind: "view", view: OverviewView });
 			await project.setRole!({ party: { kind: "person", person: guest.person }, role: "participant" }, ctx);
 			await as(t, guest, async (g) => {
 				const one = await g.get(projects.single.contract, { workspace: site, thing: mine });
@@ -143,7 +142,13 @@ it("a project of Pi and its record are one", async () => {
 			const { once } = await work(ctx);
 			await new Promise((done) => setTimeout(done, 3_000));
 			const rows = await once((rows) => rows.length === 2);
-			assert.deepEqual(rows.map(({ id, archived }) => [id, archived]).sort(), [["old", false], [site as WorkspaceId, false]].sort());
+			assert.deepEqual(
+				rows.map(({ id, archived }) => [id, archived]).sort(),
+				[
+					["old", false],
+					[site as WorkspaceId, false],
+				].sort(),
+			);
 		});
 	} finally {
 		await t.close(context);

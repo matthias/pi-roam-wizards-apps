@@ -14,6 +14,7 @@ import {
 	createPhase,
 	deletePhase,
 	deleteProject,
+	joinPiProject,
 	type ProjectPhaseCreateInput,
 	type ProjectPhasePatch,
 	type ProjectsPaginatedResponse,
@@ -21,7 +22,6 @@ import {
 	type ProjectWithPhasesAndTasks,
 	updatePhase,
 	updateProject,
-	uploadProjectCover,
 } from "./api.ts";
 import {
 	insertPhase,
@@ -52,6 +52,13 @@ export function useDeleteProjectsMutation() {
 		},
 	});
 }
+
+/** A project from before goes on as the one just made in Pi. */
+export const useJoinPiProjectMutation = (project: string) =>
+	useMutation({
+		mutationFn: (place: string) => joinPiProject(project, place),
+		onError: (error) => toast.error(error.message),
+	});
 
 type Project = ProjectWithPhasesAndTasks | undefined;
 
@@ -121,9 +128,6 @@ export const useDeleteProjectPhaseMutation = (project: string) =>
 
 export const useUpdateProjectDetailMutation = (project: string) =>
 	useProjectChange(project, (patch: ProjectUpdateInput) => updateProject(project, patch), patchProject);
-
-export const useUploadProjectCoverMutation = (project: string) =>
-	useMutation({ mutationFn: (file: File) => uploadProjectCover(project, file) });
 
 export function useCreateProjectPhaseMutation(project: string) {
 	const client = useQueryClient();

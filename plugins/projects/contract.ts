@@ -10,6 +10,8 @@ import { projectsPlugin } from "./plugin.ts";
 export const messages = appMessages(projectsPlugin, projectsApp);
 export const ProjectsKind = appKind(projectsPlugin, messages);
 export const ProjectsView = projectsPlugin.view("app");
+/** What a project of Pi opens with. */
+export const OverviewView = projectsPlugin.view("overview");
 
 /** What the kit makes the app's facets from. */
 export const parts = {

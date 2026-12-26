@@ -353,24 +353,6 @@
 		"memoryTitle": "Organisations-Gedächtnis",
 		"memoryDescription": "Was jeder Agent in jedem Space in jedem Zug erfährt. Ein Agent fragt um Freigabe, bevor er hier etwas ergänzt."
 	},
-	"covers": {
-		"add_cover_hint": "Cover hinzufügen",
-		"change_cover_hint": "Cover ändern",
-		"cover_dialog_description": "Farbe, Verlauf oder Bild wählen.",
-		"cover_dialog_title": "Cover",
-		"cover_picker_color_tab": "Farbe",
-		"cover_picker_gradient_tab": "Verlauf",
-		"cover_picker_image_tab": "Bild",
-		"cover_picker_tone_light": "Hell",
-		"cover_picker_tone_vibrant": "Kräftig",
-		"cover_picker_upload_button": "Bilddatei wählen",
-		"cover_picker_upload_failed": "Bild konnte nicht hochgeladen werden.",
-		"cover_picker_upload_not_image": "Bitte eine Bilddatei wählen (JPEG, PNG, WebP oder GIF).",
-		"cover_picker_upload_too_large": "Bild darf höchstens 12 MB groß sein.",
-		"cover_picker_uploading": "Wird hochgeladen…",
-		"cover_upload_drop_hint": "Bild hierher ziehen oder die Schaltfläche unten nutzen.",
-		"remove_cover": "Cover entfernen"
-	},
 	"ask": {
 		"title": "Fragen",
 		"placeholder": "Was soll sich ändern?",
@@ -535,5 +517,9 @@
 		"start": "Einrichten",
 		"moves": "Ist schon in deinem Pi. Zieht mit allem, was darin ist, in die Organisation um."
 	},
-	"record": { "open": "In {{app}} öffnen", "gone": "Diesen Eintrag gibt es nicht mehr.", "share": "Teilen" }
+	"record": {
+		"open": "In {{app}} öffnen",
+		"gone": "Diesen Eintrag gibt es nicht mehr.",
+		"share": "Teilen"
+	}
 }

@@ -94,7 +94,9 @@ export const projectsApp: App = {
 			settle,
 			liesIn: "pi_place",
 			elsewhere: ({ pi_place }) =>
-				pi_place ? { fields: ["title"], says: "Its name is that of its project in Pi: rename it there." } : undefined,
+				pi_place
+					? { fields: ["title"], says: "Its name is that of its project in Pi: rename it there." }
+					: undefined,
 			goes: async (_tx, { title, pi_place, archived }) => {
 				if (pi_place && !archived)
 					throw new Refused(`"${title}" is a project in Pi: archive it there, then it can be deleted here.`);

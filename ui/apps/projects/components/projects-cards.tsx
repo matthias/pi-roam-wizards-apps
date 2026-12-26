@@ -2,7 +2,6 @@ import { MoreVertical, Trash2 } from "lucide-react";
 import { useTranslation } from "../../../platform/i18n.ts";
 import { showsRecord } from "../../../platform/point.ts";
 import { Link } from "../../../platform/router.tsx";
-import { AvatarStack } from "../../../ui-core/components/layout/shell/avatar-stack.tsx";
 import { Checkbox } from "../../../ui-core/components/ui/checkbox.tsx";
 import {
 	DropdownMenu,
@@ -12,7 +11,6 @@ import {
 } from "../../../ui-core/components/ui/dropdown-menu.tsx";
 import { cn } from "../../../ui-core/utils.ts";
 import type { ProjectListItem } from "../api.ts";
-import { teamProfiles } from "../lib/project-display-members.ts";
 import { useProjectTaskCounts } from "../queries.ts";
 
 type TableSize = "compact" | "normal";
@@ -27,19 +25,10 @@ interface ProjectCardProps {
 	onDelete?: (projectId: string) => void;
 	onSelectOne: (id: string, checked: boolean) => void;
 	project: ProjectListItem;
-	showTeamMembers: boolean;
 	tableSize: TableSize;
 }
 
-function ProjectCard({
-	project,
-	tableSize,
-	onCardClick,
-	onSelectOne,
-	onDelete,
-	isSelected,
-	showTeamMembers,
-}: ProjectCardProps) {
+function ProjectCard({ project, tableSize, onCardClick, onSelectOne, onDelete, isSelected }: ProjectCardProps) {
 	const { t, i18n } = useTranslation("projects");
 	const countsQuery = useProjectTaskCounts(project.id);
 	const counts = countsQuery.data ?? {};
@@ -52,7 +41,6 @@ function ProjectCard({
 	const clientLabel = project.client_name ?? "—";
 	const clientUrl = project.client_id?.trim() ? `/mdl/contacts/${project.client_id}` : null;
 	const subtitle = project.subtitle?.trim();
-	const team = showTeamMembers ? teamProfiles(project.project_team) : [];
 
 	return (
 		<div
@@ -165,12 +153,6 @@ function ProjectCard({
 			<p className={cn("text-muted-foreground text-xs", tableSize === "compact" ? "mt-1" : "mt-2")}>
 				{formatDate(project.start_date, i18n.language)} – {formatDate(project.end_date, i18n.language)}
 			</p>
-
-			{team.length > 0 && (
-				<div className="mt-2 flex items-center justify-end">
-					<AvatarStack max={4} profiles={team} size="sm" />
-				</div>
-			)}
 		</div>
 	);
 }
@@ -181,7 +163,6 @@ export interface ProjectsCardsProps {
 	onSelectOne: (id: string, checked: boolean) => void;
 	projects: ProjectListItem[];
 	selectedIds: Set<string>;
-	showTeamMembers?: boolean;
 	tableSize: TableSize;
 }
 
@@ -192,7 +173,6 @@ export function ProjectsCards({
 	onSelectOne,
 	onDelete,
 	selectedIds,
-	showTeamMembers = true,
 }: ProjectsCardsProps) {
 	return (
 		<div
@@ -209,7 +189,6 @@ export function ProjectsCards({
 					onDelete={onDelete}
 					onSelectOne={onSelectOne}
 					project={p}
-					showTeamMembers={showTeamMembers}
 					tableSize={tableSize}
 				/>
 			))}

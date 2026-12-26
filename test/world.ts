@@ -1,7 +1,18 @@
 // An organization in a real Pi with its page open in a browser: every app in one place, with sample records.
 
+import { mkdtempSync, realpathSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { BACKGROUND_CONTEXT as context, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import {
+	BACKGROUND_CONTEXT as context,
+	type ThingId,
+	ThingsList,
+	until,
+	Workspace,
+	type WorkspaceId,
+	withAbortSignal,
+} from "@earendil-works/pi-roam/v1";
+import { Project } from "@earendil-works/pi-roam/v1/coding";
 import {
 	type OpenedPage,
 	openPage,
@@ -53,6 +64,10 @@ export type World = {
 	change(app: AppName, changes: Wanted[]): Promise<readonly string[]>;
 	/** Runs an app's action as the owner. */
 	act(app: AppName, action: string, id?: string, input?: Record<string, Plain>): Promise<void>;
+	/** Makes a project of Pi in the place, and waits until the projects app lists it; its place. */
+	project(name: string): Promise<WorkspaceId>;
+	/** The path of a place below the organization. */
+	below(place: WorkspaceId): string;
 	close(): Promise<void>;
 };
 
@@ -112,6 +127,22 @@ export async function openWorld(
 				if (held.act === undefined) throw new Error(`${app} can't be changed`);
 				await held.act({ action, input, ...(id === undefined ? {} : { id }) }, ctx);
 			}, context),
+		project: async (name) =>
+			client.root(async (ctx) => {
+				const soon = withAbortSignal(AbortSignal.timeout(20_000), ctx);
+				const here = await ctx.get(Workspace, { workspace });
+				await until(here.state, () => here.makeWorkspace !== undefined, soon);
+				const folder = realpathSync(mkdtempSync(`${tmpdir()}/project-`));
+				const made = await here.makeWorkspace!({ kind: Project.name, name, input: { folder } }, ctx);
+				const { list } = await ctx.get(ThingsList, {
+					workspace: made.workspace,
+					kind: projects.single.name,
+					from: "here",
+				});
+				await until(list, ({ rows }) => rows.length === 1, soon);
+				return made.workspace;
+			}, context),
+		below: (place) => targetPath([...path, place], { kind: "workspace", workspace: place }),
 		close: () => page.close(context),
 	};
 }
@@ -212,32 +243,27 @@ export async function sampleRecords(
 		{ entity: "contact", set: { type: "person", first_name: "Lena", last_name: "Hofer", roles: "team" } },
 		{ entity: "contact", set: { type: "person", first_name: "Jonas", last_name: "Berger", roles: "team" } },
 	]);
-	const [project, phase] = await world.change("projects", [
+	const project = await world.project("Website Müller");
+	const [, phase] = await world.change("projects", [
 		{
 			entity: "project",
-			as: "p1",
-			set: { title: "Website Müller", subtitle: "Neuer Auftritt bis zum Sommer", client_id: client! },
+			id: project,
+			set: { subtitle: "Neuer Auftritt bis zum Sommer", client_id: client!, timeplan_enabled: true },
 		},
 		{
 			entity: "phase",
 			as: "ph1",
-			set: { project_id: "p1", title: "Konzept", start_date: "2027-01-04", end_date: "2027-01-29" },
+			set: { project_id: project, title: "Konzept", start_date: "2027-01-04", end_date: "2027-01-29" },
 		},
 		{
 			entity: "phase",
 			set: {
-				project_id: "p1",
+				project_id: project,
 				title: "Umsetzung",
 				start_date: "2027-02-01",
 				end_date: "2027-04-16",
 				is_main: true,
 			},
-		},
-		{ entity: "member", set: { project_id: "p1", contact_id: lena!, role: "lead" } },
-		{ entity: "member", set: { project_id: "p1", contact_id: jonas!, role_name: "Entwicklung" } },
-		{
-			entity: "note",
-			set: { project_id: "p1", title: "Kick-off", content: "## Ziele\n\n- Mehr Anfragen\n- Weniger Pflege" },
 		},
 		{ entity: "project", set: { title: "Interne Ablage", timeplan_enabled: false } },
 	]);
@@ -256,7 +282,7 @@ export async function sampleRecords(
 		task({
 			title: "Texte der alten Website sammeln",
 			assignee_kind: "agent",
-			project_id: project!,
+			project_id: project,
 			due_date: "2027-01-08",
 		}),
 		task({ title: "Hosting vergleichen", status: "backlog", priority: "low" }),
@@ -276,12 +302,12 @@ export async function sampleRecords(
 		entry(0, 3.5, { task_id: first!, discipline: "Design", start_time: "09:00", notes: "Kopfbereich skizziert" }),
 		entry(1, 2, { task_id: first!, discipline: "Design", start_time: "10:00" }),
 		entry(1, 1.25, { task_id: first!, discipline: "Design", start_time: "14:00", notes: "Referenzen" }),
-		entry(2, 1, { project_id: project!, notes: "Abstimmung mit dem Kunden" }),
+		entry(2, 1, { project_id: project, notes: "Abstimmung mit dem Kunden" }),
 		entry(2, 0.5, { manual_project_title: "Büro", manual_task_title: "Ablage", billable: false }),
 		entry(0, 6, { task_id: first!, person_id: lena! }),
 		{ entity: "report", set: { title: "Website Müller", group_by: "project,user" } },
 	]);
-	return { offer: offer!, invoice: invoice!, task: first!, project: project! };
+	return { offer: offer!, invoice: invoice!, task: first!, project };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

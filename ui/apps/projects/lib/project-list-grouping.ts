@@ -21,11 +21,6 @@ export function resolveProjectListGroupKey(
 		return project.client_name?.trim() || ungroupedLabel;
 	}
 
-	if (groupBy === "lead") {
-		const lead = project.project_team.find(({ user_id }) => user_id === project.lead_id);
-		return lead?.full_name || ungroupedLabel;
-	}
-
 	if (groupBy === "timeframe") {
 		const todayStr = new Date().toISOString().slice(0, 10);
 		const start = project.start_date;

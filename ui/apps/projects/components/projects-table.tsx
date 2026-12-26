@@ -13,7 +13,6 @@ import {
 	TableSelectionHeader,
 } from "../../../ui-core/components/admin/list/table-selection-cell.tsx";
 import { TableSortableHeader } from "../../../ui-core/components/admin/list/table-sortable-header.tsx";
-import { AvatarStack } from "../../../ui-core/components/layout/shell/avatar-stack.tsx";
 import { DropdownMenuItem, DropdownMenuSeparator } from "../../../ui-core/components/ui/dropdown-menu.tsx";
 import {
 	Table,
@@ -25,7 +24,6 @@ import {
 } from "../../../ui-core/components/ui/table.tsx";
 import { cn } from "../../../ui-core/utils.ts";
 import type { ProjectListItem } from "../api.ts";
-import { teamProfiles } from "../lib/project-display-members.ts";
 import type { ProjectsListGroup } from "../lib/project-list-grouping.ts";
 import type { ProjectTaskProgressSummary } from "../lib/project-task-progress.ts";
 import { ProjectTasksProgressCell } from "./project-tasks-progress-cell.tsx";
@@ -74,7 +72,6 @@ interface ProjectsTableProps {
 	onToggleGroup: (id: string) => void;
 	progressByProjectId: Map<string, ProjectTaskProgressSummary>;
 	selectedIds: Set<string>;
-	showTeamMembers?: boolean;
 	sortBy: ProjectsSortColumn;
 	sortOrder: "asc" | "desc";
 	tableSize: TableSize;
@@ -97,7 +94,6 @@ export function ProjectsTable({
 	onRowClick,
 	onToggleGroup,
 	onDelete,
-	showTeamMembers = true,
 	progressByProjectId,
 	taskProgressLoading = false,
 }: ProjectsTableProps) {
@@ -116,7 +112,6 @@ export function ProjectsTable({
 		startDate: t("list.columns.startDate"),
 		endDate: t("list.columns.endDate"),
 		tasks: t("list.columns.tasks"),
-		team: t("list.columns.team"),
 	};
 
 	const compact = tableSize === "compact";
@@ -214,17 +209,6 @@ export function ProjectsTable({
 														isLoading={taskProgressLoading}
 														summary={progressByProjectId.get(p.id)}
 													/>
-												) : key === "team" ? (
-													(() => {
-														if (!showTeamMembers) {
-															return "—";
-														}
-														const profiles = teamProfiles(p.project_team);
-														if (profiles.length === 0) {
-															return "—";
-														}
-														return <AvatarStack max={4} profiles={profiles} size="sm" />;
-													})()
 												) : (
 													"—"
 												);

@@ -1,4 +1,4 @@
-export type ProjectListGroupBy = "none" | "client" | "timeframe" | "lead";
+export type ProjectListGroupBy = "none" | "client" | "timeframe";
 
 export function projectListGroupBySelectOptions(
 	t: (key: string) => string,
@@ -7,18 +7,16 @@ export function projectListGroupBySelectOptions(
 		{ value: "none", label: t("filters.groupByNone") },
 		{ value: "client", label: t("filters.groupByClient") },
 		{ value: "timeframe", label: t("filters.groupByTimeframe") },
-		{ value: "lead", label: t("filters.groupByLead") },
 	];
 }
 
 export interface ProjectListFilterState {
 	clientId?: string;
 	groupBy: ProjectListGroupBy;
-	leadId?: string;
 }
 
 export function hasActiveProjectListChipFilters(value: ProjectListFilterState): boolean {
-	return !!(value.clientId || value.leadId);
+	return !!value.clientId;
 }
 
 export function hasActiveProjectListFilters(value: ProjectListFilterState): boolean {

@@ -21,7 +21,6 @@ export function getProjectsToolbarLabels(
 	groupByNone: string;
 	groupByClient: string;
 	groupByTimeframe: string;
-	groupByLead: string;
 	displayedColumns: string;
 	hiddenInTable: string;
 	showAll: string;
@@ -31,7 +30,6 @@ export function getProjectsToolbarLabels(
 	client: string;
 	startDate: string;
 	endDate: string;
-	team: string;
 	tasks: string;
 	itemsPerPage: string;
 	viewModeGroup: string;
@@ -56,7 +54,6 @@ export function getProjectsToolbarLabels(
 		groupByNone: t("filters.groupByNone"),
 		groupByClient: t("filters.groupByClient"),
 		groupByTimeframe: t("filters.groupByTimeframe"),
-		groupByLead: t("filters.groupByLead"),
 		displayedColumns: t("displayedColumns"),
 		hiddenInTable: t("hiddenInTable"),
 		showAll: t("showAll"),
@@ -66,7 +63,6 @@ export function getProjectsToolbarLabels(
 		client: t("list.columns.client"),
 		startDate: t("list.columns.startDate"),
 		endDate: t("list.columns.endDate"),
-		team: t("list.columns.team"),
 		tasks: t("list.columns.tasks"),
 		itemsPerPage: t("itemsPerPage"),
 		viewModeGroup: t("viewModeGroup"),

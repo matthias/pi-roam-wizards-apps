@@ -10,6 +10,7 @@ import {
 	type ThingId,
 	Translations,
 	type WorkspaceId,
+	type WorkspaceKind,
 	withAbortSignal,
 } from "@earendil-works/pi-roam/v1";
 import { ModelProvider } from "@earendil-works/pi-roam/v1/providers";
@@ -27,11 +28,13 @@ import {
 	useThings,
 	useWatch,
 	useWorkspace,
+	type WorkspaceViewProps,
+	workspaceView,
 } from "@earendil-works/pi-roam/v1/web";
 import { useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useModelNotice, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { type EntryRendererProps, entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type ComponentType, useCallback, useEffect, useMemo, useState } from "react";
+import { type ComponentType, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { WizardsApp } from "../ui/platform/app.tsx";
 import type { Chat, Chats } from "../ui/platform/ask.tsx";
@@ -52,11 +55,18 @@ import {
 import { recordMentionPage } from "./mention-web.tsx";
 import type { AppMessages, Maker } from "./messages.ts";
 import type { ChangeSet } from "./shapes.ts";
-import type { SingleKind } from "./single.ts";
-import { singlePage } from "./single-web.tsx";
+import type { SingleKind, SingleThing } from "./single.ts";
+import { recordFace, singlePage } from "./single-web.tsx";
 import type { AppStart } from "./start.ts";
 import { startPage } from "./start-web.tsx";
 import { inPieces } from "./uploads.ts";
+
+/** What `around` gets: the app's place, and the place whose view shows it, if one does. */
+export type Around = {
+	readonly workspace: WorkspaceId;
+	readonly inside: WorkspaceId | undefined;
+	readonly children: ReactNode;
+};
 
 type Icon = typeof DescriptionIcon;
 type ViewIdOf = ReturnType<Maker["view"]>;
@@ -117,13 +127,31 @@ export function appWeb(
 		readonly pages: ComponentType;
 		/** The pages choose folders on the machines of the place. */
 		readonly folders?: true;
+		/** What the pages need of Pi around them. */
+		readonly around?: ComponentType<Around>;
+		/** The app as a view of the places its records lie in. */
+		readonly inPlaces?: {
+			readonly view: ViewIdOf;
+			readonly kinds: readonly Pick<WorkspaceKind, "name">[];
+			/** Which page shows the record of `place`. */
+			address(place: WorkspaceId): string;
+			/** Stands below the page, out of the reach of its styles. */
+			readonly foot?: ComponentType<{ readonly place: WorkspaceId }>;
+		};
 		/** Other apps whose records the pages change too, where the place has them and the person's role allows it. */
 		readonly beside?: readonly Beside[];
 	},
 ) {
 	const besides = page.beside ?? [];
 	const Pages = page.pages;
-	function Screen({ held, workspace, route }: ThingViewProps<AppKind, ["revision"], string>) {
+	const Around = page.around ?? (({ children }: Around) => children);
+	function Screen({
+		held,
+		workspace,
+		route,
+		inside,
+	}: Omit<ThingViewProps<AppKind, ["revision"], string>, "thing"> & { readonly inside?: WorkspaceId }) {
+		const start = inside === undefined ? page.start : page.inPlaces!.address(inside);
 		const { can } = held;
 		const things = useThings(workspace);
 		const others = useBesides(besides, workspace, things);
@@ -158,13 +186,15 @@ export function appWeb(
 			(address: string, { replace }: { readonly replace: boolean }) => {
 				const piece = segmentsOf(address);
 				const owner = OWNERS[piece[0] ?? ""] ?? app.name;
-				if (owner === app.name) return (replace ? route.replace : route.go)(address);
+				// A place shows its own record; what else there is of the app is shown by the app.
+				if (owner === app.name && (inside === undefined || address.split("?")[0] === start))
+					return (replace ? route.replace : route.go)(address);
 				const wanted = kind.name.replace(`.${app.name}.`, `.${owner}.`);
 				const thing = things.kind === "ready" ? things.rows.find((row) => row.kind === wanted)?.thing : undefined;
 				if (thing === undefined) toast.error(`${owner} is not in this place.`);
 				else links.open({ kind: "thing", workspace, thing }, { kind: "piece", piece });
 			},
-			[route, things, links, workspace, app.name, kind.name.replace],
+			[route, things, links, workspace, inside, start, app.name, kind.name.replace],
 		);
 		const [adding, setAdding] = useState(false);
 		const reachable = useChats(workspace, can.read, links);
@@ -180,7 +210,7 @@ export function appWeb(
 				<WizardsApp
 					app={app}
 					chats={chats}
-					address={route.value || page.start}
+					address={route.value || start}
 					go={go}
 					row={row}
 					revision={[
@@ -196,13 +226,15 @@ export function appWeb(
 					{...(page.settings === undefined ? {} : { settings: page.settings })}
 				>
 					{/* Drawn with every change of what can be reached: the pages ask for it while they are drawn. */}
-					{page.folders ? (
-						<FoldersHere workspace={workspace}>
+					<Around inside={inside} workspace={workspace}>
+						{page.folders ? (
+							<FoldersHere workspace={workspace}>
+								<Pages />
+							</FoldersHere>
+						) : (
 							<Pages />
-						</FoldersHere>
-					) : (
-						<Pages />
-					)}
+						)}
+					</Around>
 				</WizardsApp>
 				{adding ? (
 					<AddThing
@@ -215,12 +247,50 @@ export function appWeb(
 			</>
 		);
 	}
+	const pieceOf = (id: string) => segmentsOf(`${page.start}/${id}`);
+	const Foot = page.inPlaces?.foot;
+	const Face = single && recordFace({ app, kind }, pieceOf);
+	/** The app of a place above, at the record of this one; for who has not the app, the record itself. */
+	function InPlace({ workspace, route }: WorkspaceViewProps<readonly [], string>) {
+		const apps = useThings(workspace, { kind });
+		const above = apps.kind === "ready" ? apps.rows.findLast((row) => row.letIn !== false) : undefined;
+		const place = above?.from ?? workspace;
+		const other = useThing(kind, place, above?.thing as AppThing | undefined, ["revision"]);
+		const singles = useThings(workspace, { kind: single ?? kind, from: "here" });
+		const own = useThing(
+			single ?? (kind as unknown as SingleKind),
+			workspace,
+			(above === undefined && singles.kind === "ready" ? singles.rows[0]?.thing : undefined) as
+				| SingleThing
+				| undefined,
+			["revision"],
+		);
+		if (above !== undefined)
+			return other.kind === "ready" ? (
+				<div className="wizards-in-place">
+					<Screen held={other.held} inside={workspace} route={route} workspace={place} />
+					{Foot && (
+						<div className="wizards-foot">
+							<Foot place={workspace} />
+						</div>
+					)}
+				</div>
+			) : null;
+		return own.kind === "ready" && Face ? <Face held={own.held} workspace={workspace} /> : null;
+	}
 	return defineFacet((_host, self) => {
 		collect(self, Translations, messages.translations);
 		entryRenderer(self, entry, AskBody);
 		if (Object.values(app.actions ?? {}).some((action) => action.approval)) approvalPage(self, approval, messages);
-		const pieceOf = (id: string) => segmentsOf(`${page.start}/${id}`);
-		if (single !== undefined) singlePage(self, { app, kind, messages, single }, { icon: page.icon, pieceOf });
+		if (single !== undefined && Face) singlePage(self, { messages, single }, { icon: page.icon, face: Face });
+		if (page.inPlaces !== undefined)
+			workspaceView(self, {
+				id: page.inPlaces.view,
+				title: messages.message("overview"),
+				component: InPlace,
+				kinds: page.inPlaces.kinds,
+				route: ADDRESS,
+			});
 		if (app.mention !== undefined)
 			recordMentionPage(self, { app, kind, messages, mention }, app.mention, {
 				icon: page.icon,

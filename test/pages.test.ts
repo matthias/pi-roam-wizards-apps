@@ -16,7 +16,7 @@ before(async () => {
 });
 after(() => world?.close());
 
-const { js, once, press, shows, type } = hands(() => world.page);
+const { js, makeInPi, once, press, shows, type } = hands(() => world.page);
 
 const open = (app: AppName) => world.page.open(world.path(app));
 const FIELD = `document.querySelector('[data-record^="block"] [data-field="title"] [contenteditable], [data-record^="block"] [data-field="title"] textarea, [data-record^="block"] [data-field="title"] input')`;
@@ -249,12 +249,17 @@ describe("an organization at work", () => {
 		assert.equal(await js(`document.querySelectorAll(".wizards-app input:not([disabled])").length`), 0);
 	});
 
-	it("makes a project, a task in it and a page of notes", async () => {
+	it("makes a project as Pi does, for one that was here before, and a task in it", async () => {
+		await world.change("projects", [
+			{ entity: "project", as: "fest", set: { title: "Sommerfest", subtitle: "Im Hof", timeplan_enabled: false } },
+		]);
 		await open("projects");
-		await press("New project", 'document.querySelector("[aria-label=\\"New project\\"]")');
-		await once("the title", 'document.activeElement?.id === "title"');
-		await type("Sommerfest");
-		await press("Create", saying("button", "Create"));
+		await press("the project", saying("td", "Sommerfest"));
+		await press("make it", saying("button", "Make it a project in Pi"));
+		await makeInPi();
+		await once("Pi's project", `${saying("nav a, nav button, aside a, a", "Sommerfest")} !== undefined`);
+		await shows("Im Hof");
+		await once("a chat's field", 'document.querySelector(".wizards-foot [data-coding-start-composer]") !== null');
 		await shows("No general tasks yet");
 		await press("Add task", saying("button", "Add task"));
 		await once("the dialog", 'document.querySelector("[role=dialog]")?.contains(document.activeElement)');
@@ -265,14 +270,9 @@ describe("an organization at work", () => {
 			"the task on its card",
 			`!document.querySelector("[role=dialog]") && ${saying("button, span, p", "Ort finden")} !== undefined`,
 		);
-		await press("Notes", saying("[role=tab]", "Notes"));
-		await press("the page", 'document.querySelector(".tiptap")');
-		await type("Bitte ohne Regen");
-		await pause(2500);
 		await open("projects");
 		await press("the project", saying("td", "Sommerfest"));
-		await press("Notes", saying("[role=tab]", "Notes"));
-		await shows("Bitte ohne Regen");
+		await shows("Ort finden");
 	});
 
 	it("logs time typed with a comma, and bills it", async () => {

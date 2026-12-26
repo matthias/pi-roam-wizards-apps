@@ -16,8 +16,6 @@ interface ProjectSettingsPanelProps {
 	project: ProjectListItem;
 	/** The phases have dates, and the project follows them. */
 	followsPhases: boolean;
-	/** The team section (with the contacts app), after the client. */
-	team?: ReactNode;
 }
 
 /** Label left, control right — the offer sidebar's row. */
@@ -30,8 +28,8 @@ function SettingRow({ children, label }: { children: ReactNode; label: string })
 	);
 }
 
-/** The project's client, team and time planning, beside its overview. */
-export function ProjectSettingsPanel({ followsPhases, onSave, project, team }: ProjectSettingsPanelProps) {
+/** The project's client and time planning, beside its overview. */
+export function ProjectSettingsPanel({ followsPhases, onSave, project }: ProjectSettingsPanelProps) {
 	const { t } = useTranslation("projects");
 	const plansTime = project.timeplan_enabled;
 
@@ -42,8 +40,6 @@ export function ProjectSettingsPanel({ followsPhases, onSave, project, team }: P
 				clientName={project.client_name}
 				onChange={onSave}
 			/>
-
-			{team}
 
 			{/* The section's switch is the setting; its card exists only while on. */}
 			<SettingsSection

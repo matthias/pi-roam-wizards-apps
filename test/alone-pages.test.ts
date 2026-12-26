@@ -68,14 +68,12 @@ describe("the page of an app alone", () => {
 		}));
 
 	it("projects", () =>
-		alone("projects", async ({ press, once, type }) => {
+		alone("projects", async ({ makeInPi, press, once }) => {
 			await press("New project", 'document.querySelector("[aria-label=\\"New project\\"]")');
-			await once("the title", 'document.activeElement?.id === "title"');
-			await type("Sommerfest");
-			await press("Create", saying("button", "Create"));
+			await makeInPi();
 			await once(
-				"its page",
-				`[...document.querySelectorAll(".wizards-band input, .wizards-band textarea")].some(({ value }) => value === "Sommerfest")`,
+				"its overview",
+				'document.querySelector(".wizards-in-place .wizards-band h1")?.textContent === "Project"',
 			);
 		}));
 

@@ -5,6 +5,7 @@ import { isEditable } from "../../../platform/editable.tsx";
 import { useTranslation } from "../../../platform/i18n.ts";
 import { AddButton } from "../../../platform/import.tsx";
 import { usePageConfig } from "../../../platform/index.tsx";
+import { usePiProjects } from "../../../platform/pi-projects.ts";
 import { recordsOf } from "../../../platform/records.ts";
 import { useNavigate } from "../../../platform/router.tsx";
 import { AdminListCardsView } from "../../../ui-core/components/admin/list/admin-list-cards-view.tsx";
@@ -34,9 +35,7 @@ import {
 	TableRow,
 } from "../../../ui-core/components/ui/table.tsx";
 import { useTableSelection } from "../../../ui-core/hooks/useTableSelection.ts";
-import { useTeamMembersCatalogQuery } from "../../tasks/people.ts";
 import type { ProjectListItem } from "../api.ts";
-import { ProjectCreateModal } from "../components/project-create-modal.tsx";
 import { ProjectListFilterBar } from "../components/project-list-filter-bar.tsx";
 import {
 	hasActiveProjectListChipFilters,
@@ -75,9 +74,8 @@ const PROJECTS_DISPLAY_DEFAULTS = {
 		startDate: true,
 		endDate: true,
 		tasks: true,
-		team: true,
 	} satisfies ProjectsColumnVisibility,
-	columnOrder: ["title", "client", "tasks", "startDate", "endDate", "team"] as (keyof ProjectsColumnVisibility)[],
+	columnOrder: ["title", "client", "tasks", "startDate", "endDate"] as (keyof ProjectsColumnVisibility)[],
 };
 
 export function ProjectsListPage() {
@@ -95,7 +93,6 @@ export function ProjectsListPage() {
 		display;
 
 	const [page, setPage] = useState(1);
-	const [createOpen, setCreateOpen] = useState(false);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
 	const [filtersExpanded, setFiltersExpanded] = useState(false);
@@ -115,23 +112,24 @@ export function ProjectsListPage() {
 			sortBy,
 			sortOrder,
 			client_id: filters.clientId,
-			lead_id: filters.leadId,
 		}),
-		[page, pageSize, search, sortBy, sortOrder, filters.clientId, filters.leadId],
+		[page, pageSize, search, sortBy, sortOrder, filters.clientId],
 	);
 
 	const projectsQuery = useProjectsList(params);
 	const projects = projectsQuery.data?.data ?? EMPTY_PROJECTS;
 	const editable = isEditable("projects");
-	const teamMembersEnabled = !useTeamMembersCatalogQuery().isError;
+	const { make, open } = usePiProjects();
+	const addProject = useMemo(() => make && (() => make((place) => open(place))), [make, open]);
+	const openProject = ({ id, pi_place }: ProjectListItem) =>
+		pi_place ? open(pi_place) : navigate(`/mdl/projects/${id}`);
 	const tasksEnabled = recordsOf("tasks") !== undefined;
 	const effectiveColumnVisibility = {
 		...columnVisibility,
-		team: columnVisibility.team && teamMembersEnabled,
 		tasks: columnVisibility.tasks && tasksEnabled,
 	};
 	const effectiveColumnOrder = columnOrder.filter(
-		(key) => (key !== "team" || teamMembersEnabled) && (key !== "tasks" || tasksEnabled),
+		(key) => key in columnVisibility && (key !== "tasks" || tasksEnabled),
 	);
 	const showTasksColumn = effectiveColumnVisibility.tasks;
 	const projectIds = useMemo(() => projects.map((project) => project.id), [projects]);
@@ -156,10 +154,10 @@ export function ProjectsListPage() {
 					<AddButton
 						imports={{ app: "projects", takes: PROJECT_TABLE, what: t("menu.projects") }}
 						label={t("list.addProject")}
-						onAdd={() => setCreateOpen(true)}
+						{...(addProject ? { onAdd: addProject } : {})}
 					/>
 				) : null,
-			[editable, t],
+			[editable, addProject, t],
 		),
 	});
 
@@ -263,7 +261,6 @@ export function ProjectsListPage() {
 					setColumnVisibility={display.setColumnVisibility}
 					setTableSize={display.setTableSize}
 					setViewMode={display.setViewMode}
-					showTeamColumn={teamMembersEnabled}
 					sortBy={sortBy}
 					sortOrder={sortOrder}
 					tableSize={tableSize}
@@ -332,8 +329,8 @@ export function ProjectsListPage() {
 								<Button onClick={() => handleSearchChange("")} variant="outline">
 									{t("list.clearSearch")}
 								</Button>
-							) : !editable ? null : (
-								<Button onClick={() => setCreateOpen(true)}>
+							) : !editable || !addProject ? null : (
+								<Button onClick={addProject}>
 									<Plus className="mr-1.5 h-3.5 w-3.5" />
 									{t("list.addProject")}
 								</Button>
@@ -365,14 +362,13 @@ export function ProjectsListPage() {
 							groups={groupedProjects}
 							isGroupOpen={isGroupOpen}
 							{...(editable ? { onDelete: setDeletingId } : {})}
-							onRowClick={(p) => navigate(`/mdl/projects/${p.id}`)}
+							onRowClick={openProject}
 							onSelectAll={handleSelectAll}
 							onSelectOne={handleSelectOne}
 							onSortChange={handleSortChange}
 							onToggleGroup={toggleGroup}
 							progressByProjectId={taskProgressQuery.data ?? NO_PROGRESS}
 							selectedIds={selectedIds}
-							showTeamMembers={teamMembersEnabled}
 							sortBy={sortBy}
 							sortOrder={sortOrder}
 							tableSize={tableSize}
@@ -401,12 +397,11 @@ export function ProjectsListPage() {
 										{open ? (
 											<div className={grouped ? "mb-2" : undefined}>
 												<ProjectsCards
-													onCardClick={(p) => navigate(`/mdl/projects/${p.id}`)}
+													onCardClick={openProject}
 													{...(editable ? { onDelete: setDeletingId } : {})}
 													onSelectOne={handleSelectOne}
 													projects={group.projects}
 													selectedIds={selectedIds}
-													showTeamMembers={teamMembersEnabled}
 													tableSize={tableSize}
 												/>
 											</div>
@@ -430,12 +425,6 @@ export function ProjectsListPage() {
 					/>
 				)}
 			</div>
-
-			<ProjectCreateModal
-				onOpenChange={setCreateOpen}
-				onCreated={(id) => navigate(`/mdl/projects/${id}`)}
-				open={createOpen}
-			/>
 
 			<ProjectsDeleteConfirmDialog
 				isDeleting={deleteMutation.isPending}

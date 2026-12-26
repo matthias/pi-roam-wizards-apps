@@ -26,23 +26,11 @@
 			"client": "Client",
 			"startDate": "Start date",
 			"endDate": "End date",
-			"tasks": "Tasks",
-			"team": "Team"
+			"tasks": "Tasks"
 		},
 		"sortByCreatedAt": "Created"
 	},
 	"detail": {
-		"notes": {
-			"pages": "Pages",
-			"newPage": "New page",
-			"untitled": "Untitled",
-			"titleLabel": "Page title",
-			"pageActions": "Page actions",
-			"deletePage": "Delete page",
-			"deleteTitle": "Delete “{{title}}”?",
-			"deleteDescription": "The page and its content are deleted for good.",
-			"empty": "No notes yet."
-		},
 		"clientInfo": {
 			"empty": "No client linked to this project.",
 			"viewInContacts": "View in contacts",
@@ -54,18 +42,6 @@
 		"subtitle": {
 			"add": "Add subtitle…",
 			"label": "Subtitle"
-		},
-		"tabs": {
-			"planning": "Overview",
-			"notes": "Notes",
-			"configure": "Configure tabs",
-			"displayed": "Displayed tabs",
-			"hidden": "Hidden tabs",
-			"showAll": "Show all",
-			"hideAll": "Hide all",
-			"hideTab": "Hide tab",
-			"showTab": "Show tab",
-			"timeplan": "Time planning"
 		},
 		"addPhase": "Add phase",
 		"generalTasks": "General tasks",
@@ -112,28 +88,6 @@
 				"month": "M"
 			}
 		},
-		"members": {
-			"toggleLabel": "Edit",
-			"toggleLabelClose": "Close",
-			"addLink": "Add team member",
-			"listHeading": "Project Team",
-			"emptyDescription": "Add project members here so they are easy to assign across tasks.",
-			"remove": "Remove",
-			"removeConfirmTitle": "Remove {{name}} from project?",
-			"removeConfirmDescription": "They leave the project team. Their tasks stay assigned to them.",
-			"projectRole": {
-				"project-lead": "Project Lead",
-				"project-member": "Project Member",
-				"project-external": "External Member"
-			},
-			"editRole": "Edit role",
-			"roleLabel": "Role",
-			"roleNameLabel": "Role name (optional)",
-			"roleNamePlaceholder": "e.g. Projektleitung, Architect",
-			"addPlaceholder": "Search and add team members…",
-			"saveFailed": "Could not save team.",
-			"emptyCatalogLink": "Add team members"
-		},
 		"projectSettings": {
 			"title": "Project settings",
 			"timeplanSection": "Time planning",
@@ -142,8 +96,6 @@
 			"endDate": "End date",
 			"clientSection": "Client",
 			"clientSectionDescription": "The contact or organization this project runs for.",
-			"teamSection": "Team",
-			"teamSectionDescription": "Who works on this project.",
 			"datesFollowPhases": "Start and end follow the phases."
 		},
 		"notFound": "There is no such project.",
@@ -156,20 +108,7 @@
 		"done": "done"
 	},
 	"create": {
-		"title": "Create project",
-		"projectTitle": "Project title",
-		"client": "Client",
-		"clientOptional": "Client (optional)",
-		"noClient": "No client",
-		"cancel": "Cancel",
-		"create": "Create",
-		"titleRequired": "Project title is required",
-		"createFailed": "Failed to create project",
-		"timeplan": {
-			"enable": "Enable time plan",
-			"startDate": "Start date",
-			"endDate": "End date"
-		}
+		"noClient": "No client"
 	},
 	"settings": {
 		"title": "Project settings",
@@ -234,14 +173,10 @@
 		"groupByNone": "No grouping",
 		"groupByClient": "Client",
 		"groupByTimeframe": "Timeframe status",
-		"groupByLead": "Project Lead",
 		"clearGroupBy": "Clear grouping",
 		"client": "Client",
 		"clearClient": "Clear client filter",
 		"allClients": "All clients",
-		"lead": "Lead",
-		"clearLead": "Clear lead filter",
-		"allLeads": "All leads",
 		"showFilters": "Show filters",
 		"hideFilters": "Hide filters",
 		"clearAll": "Clear all",
@@ -269,8 +204,8 @@
 		"updateFailed": "Could not save the phase.",
 		"deleteFailed": "Could not delete the phase."
 	},
-	"cover": {
-		"openTasks_one": "{{count}} open task",
-		"openTasks_other": "{{count}} open tasks"
+	"pi": {
+		"none": "This project is not in Pi yet: it has no chats, documents or people of its own.",
+		"make": "Make it a project in Pi"
 	}
 }

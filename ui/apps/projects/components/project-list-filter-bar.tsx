@@ -33,7 +33,7 @@ export function ProjectListFilterBar({
 	const allProjectsQuery = useProjectsList({ page: 1, pageSize: 200 });
 	const allProjects = allProjectsQuery.data?.data;
 
-	// Only who is a client or leads a project; more would find nothing.
+	// Only who is a client; more would find nothing.
 	const clientOptions = useMemo(
 		() => [
 			{ value: "__all__", label: t("filters.allClients") },
@@ -41,27 +41,10 @@ export function ProjectListFilterBar({
 		],
 		[allProjects, t],
 	);
-	const leadOptions = useMemo(
-		() => [
-			{ value: "__all__", label: t("filters.allLeads") },
-			...choices(
-				(allProjects ?? []).map(({ lead_id, project_team }) => [
-					lead_id,
-					project_team.find(({ user_id }) => user_id === lead_id)?.full_name,
-				]),
-			),
-		],
-		[allProjects, t],
-	);
 
 	const selectedClientLabel = useMemo(
 		() => clientOptions.find((option) => option.value === (value.clientId ?? "__all__"))?.label,
 		[clientOptions, value.clientId],
-	);
-
-	const selectedLeadLabel = useMemo(
-		() => leadOptions.find((option) => option.value === (value.leadId ?? "__all__"))?.label,
-		[leadOptions, value.leadId],
 	);
 
 	const showClearAll = hasActiveProjectListFilters(value);
@@ -105,23 +88,6 @@ export function ProjectListFilterBar({
 					value={value.clientId ?? "__all__"}
 				/>
 			)}
-
-			<ListFilterChip
-				activeLabel={selectedLeadLabel}
-				ariaLabel={t("filters.lead")}
-				clearLabel={t("filters.clearLead")}
-				isActive={!!value.leadId}
-				label={t("filters.lead")}
-				onClear={() => onChange({ ...value, leadId: undefined })}
-				onSelect={(leadId) =>
-					onChange({
-						...value,
-						leadId: leadId === "__all__" ? undefined : leadId,
-					})
-				}
-				options={leadOptions}
-				value={value.leadId ?? "__all__"}
-			/>
 
 			{showClearAll ? (
 				<Button

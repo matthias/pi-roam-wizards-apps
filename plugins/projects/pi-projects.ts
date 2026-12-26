@@ -1,13 +1,20 @@
 // Every project of Pi has its record here, by itself: named as in Pi, archived with it. A project that was here before
 // Pi's brings its notes along as documents.
 
-import type { Ctx, FacetHost, PiRoamPrincipal, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import {
+	type Ctx,
+	type FacetHost,
+	type PiRoamPrincipal,
+	Workspace,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { DocumentKind } from "@earendil-works/pi-roam/v1/markdown-documents";
 import { makeThing, Things } from "@earendil-works/pi-roam/v1/server";
 import type { Stored, StoredRow } from "../../kit/define.ts";
 import { type Followed, follow } from "../../kit/follow.ts";
 import type { AppStore } from "../../kit/store.ts";
+import { OverviewView } from "./contract.ts";
 import { projectsPlugin } from "./plugin.ts";
 
 const PROJECT = "projects.project";
@@ -35,6 +42,12 @@ export function followPiProjects(host: FacetHost<PiRoamPrincipal>, store: AppSto
 	follow(host, projectsPlugin, "projects", store, PiProjects, async ({ records, call, rows, ctx }) => {
 		const now = await records.reading(call);
 		const { make, change } = lacking(await now.all(PROJECT), rows);
+		// Once, as it is first listed: whoever chooses another view for it keeps that.
+		for (const { place } of make) {
+			const project = await ctx.get(Workspace, { workspace: place });
+			if (project.info.value.opensWith === null)
+				await project.setOpensWith!({ opensWith: { kind: "view", view: OverviewView } }, ctx);
+		}
 		if (make.length + change.length > 0)
 			await records.own(call, async (tx) => {
 				const wanted = lacking(await tx.all(PROJECT), rows);
@@ -59,7 +72,10 @@ export function followPiProjects(host: FacetHost<PiRoamPrincipal>, store: AppSto
 /** The note as a document in the project; the same one if this was cut off before. */
 async function documentOf(note: StoredRow, workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>): Promise<string> {
 	const by = { kind: "plugin", plugin: projectsPlugin.name } as const;
-	const name = String(note.title ?? "").trim().slice(0, 200) || "Notes";
+	const name =
+		String(note.title ?? "")
+			.trim()
+			.slice(0, 200) || "Notes";
 	const key = `note:${note.id}`;
 	const made = await makeThing(await ctx.get(Things, {}), DocumentKind, { workspace, name, input: {}, by, key }, ctx);
 	const held = await ctx.get(DocumentKind.contract, { workspace, thing: made.thing });

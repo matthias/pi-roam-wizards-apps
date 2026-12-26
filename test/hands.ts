@@ -1,5 +1,6 @@
 // What a person does on a page, in a test's browser.
 
+import { tmpdir } from "node:os";
 import { setTimeout as pause } from "node:timers/promises";
 import type { OpenedPage } from "@earendil-works/pi-roam/v1/testing";
 
@@ -38,5 +39,27 @@ export function hands(page: () => OpenedPage) {
 
 	const shows = (text: string) => once(text, `document.body.innerText.includes(${JSON.stringify(text)})`);
 	const type = (text: string) => page().browser.call("Input.insertText", { text });
-	return { js, once, press, shows, type };
+	/** Fills in Pi's sheet for a new project: only its folder is asked for. */
+	const makeInPi = async () => {
+		await press(
+			"the folder",
+			`[...document.querySelectorAll("[role=dialog] button")].find((e) => /^Folder|Choose$/.test(e.textContent.trim()))`,
+		);
+		await once("the folder's field", 'document.activeElement?.matches("input")');
+		await type(tmpdir());
+		await once("the folder", `document.querySelector("[role=option]") !== null`);
+		await pause(800);
+		await page().browser.call("Input.dispatchKeyEvent", {
+			type: "keyDown",
+			key: "Enter",
+			code: "Enter",
+			windowsVirtualKeyCode: 13,
+		});
+		await press(
+			"Make",
+			`${saying("[role=dialog] button", "Make")}?.closest("button:not([disabled], [aria-disabled=true])")`,
+		);
+		await once("the sheet gone", 'document.querySelector("[role=dialog]") === null');
+	};
+	return { js, makeInPi, once, press, shows, type };
 }

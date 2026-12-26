@@ -30,7 +30,6 @@ export interface ProjectsColumnVisibility {
 	endDate: boolean;
 	startDate: boolean;
 	tasks: boolean;
-	team: boolean;
 	title: boolean;
 }
 
@@ -64,7 +63,6 @@ interface ProjectsTableToolbarProps {
 		groupByNone: string;
 		groupByClient: string;
 		groupByTimeframe: string;
-		groupByLead: string;
 		displayedColumns: string;
 		hiddenInTable: string;
 		showAll: string;
@@ -75,7 +73,6 @@ interface ProjectsTableToolbarProps {
 		client: string;
 		startDate: string;
 		endDate: string;
-		team: string;
 		tasks: string;
 		itemsPerPage: string;
 	};
@@ -93,7 +90,6 @@ interface ProjectsTableToolbarProps {
 	setColumnVisibility: (value: ProjectsColumnVisibility) => void;
 	setTableSize: (size: TableSize) => void;
 	setViewMode: (mode: ViewMode) => void;
-	showTeamColumn?: boolean;
 	sortBy: ProjectsSortColumn;
 	sortOrder: SortOrder;
 	tableSize: TableSize;
@@ -187,15 +183,13 @@ function ProjectsDisplayMenu(props: {
 }
 
 export function ProjectsTableToolbar(props: ProjectsTableToolbarProps) {
-	const allColumns: ColumnConfig<keyof ProjectsColumnVisibility>[] = [
+	const columns: ColumnConfig<keyof ProjectsColumnVisibility>[] = [
 		{ key: "title", label: props.labels.title, icon: User },
 		{ key: "client", label: props.labels.client, icon: User },
 		{ key: "startDate", label: props.labels.startDate, icon: Calendar },
 		{ key: "endDate", label: props.labels.endDate, icon: Calendar },
 		{ key: "tasks", label: props.labels.tasks, icon: ListTodo },
-		{ key: "team", label: props.labels.team, icon: User },
 	];
-	const columns = allColumns.filter((column) => props.showTeamColumn !== false || column.key !== "team");
 
 	const sortOptions = [
 		{ value: "title" as ProjectsSortColumn, label: props.labels.sortByTitle },
@@ -217,7 +211,6 @@ export function ProjectsTableToolbar(props: ProjectsTableToolbarProps) {
 		{ value: "none", label: props.labels.groupByNone },
 		{ value: "client", label: props.labels.groupByClient },
 		{ value: "timeframe", label: props.labels.groupByTimeframe },
-		{ value: "lead", label: props.labels.groupByLead },
 	];
 
 	const selectedCount = props.selectedCount ?? 0;

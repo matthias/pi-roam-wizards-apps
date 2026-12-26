@@ -26,23 +26,11 @@
 			"client": "Kunde",
 			"startDate": "Startdatum",
 			"endDate": "Fälligkeitsdatum",
-			"tasks": "Aufgaben",
-			"team": "Team"
+			"tasks": "Aufgaben"
 		},
 		"sortByCreatedAt": "Erstellt"
 	},
 	"detail": {
-		"notes": {
-			"pages": "Seiten",
-			"newPage": "Neue Seite",
-			"untitled": "Ohne Titel",
-			"titleLabel": "Seitentitel",
-			"pageActions": "Seitenaktionen",
-			"deletePage": "Seite löschen",
-			"deleteTitle": "„{{title}}“ löschen?",
-			"deleteDescription": "Die Seite und ihr Inhalt werden dauerhaft gelöscht.",
-			"empty": "Noch keine Notizen."
-		},
 		"clientInfo": {
 			"empty": "Diesem Projekt ist kein Kunde zugeordnet.",
 			"viewInContacts": "In Kontakten anzeigen",
@@ -54,18 +42,6 @@
 		"subtitle": {
 			"add": "Untertitel hinzufügen…",
 			"label": "Untertitel"
-		},
-		"tabs": {
-			"planning": "Übersicht",
-			"notes": "Notizen",
-			"configure": "Tabs konfigurieren",
-			"displayed": "Angezeigte Tabs",
-			"hidden": "Ausgeblendete Tabs",
-			"showAll": "Alle anzeigen",
-			"hideAll": "Alle ausblenden",
-			"hideTab": "Tab ausblenden",
-			"showTab": "Tab anzeigen",
-			"timeplan": "Zeitplanung"
 		},
 		"addPhase": "Phase hinzufügen",
 		"generalTasks": "Allgemeine Aufgaben",
@@ -112,28 +88,6 @@
 				"month": "M"
 			}
 		},
-		"members": {
-			"toggleLabel": "Bearbeiten",
-			"toggleLabelClose": "Schließen",
-			"addLink": "Teammitglied hinzufügen",
-			"listHeading": "Projektteam",
-			"emptyDescription": "Füge hier Projektmitglieder hinzu, damit sie in Aufgaben schnell zugewiesen werden können.",
-			"remove": "Entfernen",
-			"removeConfirmTitle": "{{name}} aus dem Projekt entfernen?",
-			"removeConfirmDescription": "Die Person verlässt das Projektteam. Ihre Aufgaben bleiben ihr zugewiesen.",
-			"projectRole": {
-				"project-lead": "Projektleitung",
-				"project-member": "Projektmitglied",
-				"project-external": "Externes Mitglied"
-			},
-			"editRole": "Rolle bearbeiten",
-			"roleLabel": "Rolle",
-			"roleNameLabel": "Rollenname (optional)",
-			"roleNamePlaceholder": "z.B. Projektleitung, Architekt",
-			"addPlaceholder": "Teammitglieder suchen und hinzufügen…",
-			"saveFailed": "Team konnte nicht gespeichert werden.",
-			"emptyCatalogLink": "Teammitglieder anlegen"
-		},
 		"projectSettings": {
 			"title": "Projekt-Einstellungen",
 			"timeplanSection": "Zeitplanung",
@@ -142,8 +96,6 @@
 			"endDate": "Enddatum",
 			"clientSection": "Kunde",
 			"clientSectionDescription": "Kontakt oder Organisation, für die dieses Projekt läuft.",
-			"teamSection": "Team",
-			"teamSectionDescription": "Wer an diesem Projekt arbeitet.",
 			"datesFollowPhases": "Beginn und Ende folgen den Phasen."
 		},
 		"notFound": "Dieses Projekt gibt es nicht.",
@@ -156,20 +108,7 @@
 		"done": "erledigt"
 	},
 	"create": {
-		"title": "Projekt erstellen",
-		"projectTitle": "Projekttitel",
-		"client": "Kunde",
-		"clientOptional": "Kunde (optional)",
-		"noClient": "Kein Kunde",
-		"cancel": "Abbrechen",
-		"create": "Erstellen",
-		"titleRequired": "Projekttitel ist erforderlich",
-		"createFailed": "Projekt konnte nicht erstellt werden",
-		"timeplan": {
-			"enable": "Zeitplan aktivieren",
-			"startDate": "Startdatum",
-			"endDate": "Enddatum"
-		}
+		"noClient": "Kein Kunde"
 	},
 	"settings": {
 		"title": "Projekt-Einstellungen",
@@ -234,14 +173,10 @@
 		"groupByNone": "Keine Gruppierung",
 		"groupByClient": "Kunde",
 		"groupByTimeframe": "Zeitrahmen-Status",
-		"groupByLead": "Projektleitung",
 		"clearGroupBy": "Gruppierung aufheben",
 		"client": "Kunde",
 		"clearClient": "Kundenfilter aufheben",
 		"allClients": "Alle Kunden",
-		"lead": "Projektleitung",
-		"clearLead": "Leitungsfilter aufheben",
-		"allLeads": "Alle Leitungen",
 		"showFilters": "Filter anzeigen",
 		"hideFilters": "Filter ausblenden",
 		"clearAll": "Alle löschen",
@@ -269,8 +204,8 @@
 		"updateFailed": "Phase konnte nicht gespeichert werden.",
 		"deleteFailed": "Phase konnte nicht gelöscht werden."
 	},
-	"cover": {
-		"openTasks_one": "{{count}} offene Aufgabe",
-		"openTasks_other": "{{count}} offene Aufgaben"
+	"pi": {
+		"none": "Dieses Projekt ist noch nicht in Pi: Es hat noch keine eigenen Chats, Dokumente und Personen.",
+		"make": "Als Projekt in Pi anlegen"
 	}
 }

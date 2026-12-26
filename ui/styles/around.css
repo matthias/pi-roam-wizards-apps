@@ -28,6 +28,38 @@ main :has(> [data-coding-hosted] > [data-coding-hosted-view] .wizards-app) {
 	--gutter: var(--semantic-dimension-space-padding-x-large);
 }
 
+/* A place shown by an app: the app's page, and below it what Pi Roam draws itself. */
+.wizards-in-place {
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	min-block-size: 0;
+}
+
+.wizards-in-place > .wizards-app {
+	flex: 1;
+	min-block-size: 0;
+}
+
+.wizards-foot {
+	flex: none;
+	padding-block: 0.75rem;
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+}
+
+/* Below a page the field is enough: no mark, no greeting, no tour. */
+.wizards-foot :has(> [data-coding-start-places]) > :not([data-coding-start-places], [role="alert"]),
+.wizards-foot [data-onboarding-show-around] {
+	display: none;
+}
+
+.wizards-foot [data-coding-start-composer],
+.wizards-foot :has(> [data-coding-start-places]) {
+	padding-block: 0;
+	margin-block: 0;
+	gap: 0.5rem;
+}
+
 /* The head of a record's page goes up behind the top row. A line closes the row once the head is scrolled away. */
 main:has([data-coding-hosted-view] .wizards-app .wizards-band):not(:has(main .wizards-app)) {
 	--line: transparent;

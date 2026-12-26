@@ -353,24 +353,6 @@
 		"memoryTitle": "Organization memory",
 		"memoryDescription": "What every agent in every Space is told on every turn. An agent asks for approval before adding here."
 	},
-	"covers": {
-		"add_cover_hint": "Add cover",
-		"change_cover_hint": "Change cover",
-		"cover_dialog_description": "Pick a colour, a gradient or a picture.",
-		"cover_dialog_title": "Cover",
-		"cover_picker_color_tab": "Color",
-		"cover_picker_gradient_tab": "Gradient",
-		"cover_picker_image_tab": "Image",
-		"cover_picker_tone_light": "Light",
-		"cover_picker_tone_vibrant": "Vibrant",
-		"cover_picker_upload_button": "Choose image file",
-		"cover_picker_upload_failed": "Could not upload the image.",
-		"cover_picker_upload_not_image": "Please choose an image file (JPEG, PNG, WebP, or GIF).",
-		"cover_picker_upload_too_large": "Image must be at most 12 MB.",
-		"cover_picker_uploading": "Uploading…",
-		"cover_upload_drop_hint": "Drag and drop an image here, or use the button below.",
-		"remove_cover": "Remove cover"
-	},
 	"ask": {
 		"title": "Ask",
 		"placeholder": "What should change?",
@@ -535,5 +517,9 @@
 		"start": "Set up",
 		"moves": "Is in your Pi already. It moves into the organization with everything in it."
 	},
-	"record": { "open": "Open in {{app}}", "gone": "This record is gone.", "share": "Share" }
+	"record": {
+		"open": "Open in {{app}}",
+		"gone": "This record is gone.",
+		"share": "Share"
+	}
 }
