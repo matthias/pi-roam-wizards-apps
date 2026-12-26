@@ -273,7 +273,8 @@ describe("an organization at work", () => {
 		// The agent's chat starts in the project; it answers without being done, so the task waits for a person.
 		await shows("Waiting for you");
 		await press("the task", saying("button, span, p", "Ort finden"));
-		await press("its chat", saying("button", "Open chat"));
+		// In its panel: the notice that the agent started has the same button, under the panel.
+		await press("its chat", saying("[role=dialog] button", "Open chat"));
 		await shows("Do this task: Ort finden");
 		await once("its answer", "/^ok$/m.test(document.body.innerText)");
 		await open("projects");
