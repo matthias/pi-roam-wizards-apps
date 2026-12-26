@@ -47,13 +47,13 @@ Start from GitHub's `main`.
 
 3. Push the branch, open a pull request with the commit's title, and squash-merge it once CI is green.
 
-4. Tag it. This starts the release on GitHub: tests, packages to npm for approval, release notes.
+4. Tag it. This starts the release on GitHub: tests, the branch `release` moved to the tag, packages to npm for approval, release notes. People install that branch, so from then on Pi offers them the update.
 
    ```bash
    npm run release tag
    ```
 
-5. Approve the packages on npmjs.com under **Staged Packages**. Until then nobody gets them.
+5. Once the packages are on npm (the repository variable `NPM` is `on`): approve them on npmjs.com under **Staged Packages**. Until then nobody gets them from there.
 
 6. Install it in a Pi and look at **What's new**.
 

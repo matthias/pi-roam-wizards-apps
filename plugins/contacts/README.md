@@ -3,7 +3,7 @@
 The companies and people you deal with.
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-contacts
+pi-roam plugin install git:github.com/wizards-hq/pi-roam-wizards-apps@release
 ```
 
 Then choose **Start with Contacts** in the sidebar. It adds Contacts to your Pi, or to an organization you have there.

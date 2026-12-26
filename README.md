@@ -3,26 +3,23 @@
 Contacts, offers, invoices, projects, tasks, time and knowledge that people and agents work on together, in your [Pi](https://www.npmjs.com/package/@earendil-works/pi-roam).
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-wizards-apps-setup
+pi-roam plugin install git:github.com/wizards-hq/pi-roam-wizards-apps@release
 ```
 
 Then choose **Set up your organization** in the sidebar. It asks for your organization's name and which apps you want, and brings them along.
 
-Every app is a plugin of its own in `plugins`, and a package of its own on npm:
+Every app is a plugin of its own. All of them come together, and you turn off those you don't need on Pi's Plugins page:
 
-| App | Package |
-| --- | --- |
-| [Organization](plugins/organization) | `@wizards/pi-roam-organization` |
-| [Contacts](plugins/contacts) | `@wizards/pi-roam-contacts` |
-| [Offers](plugins/offers) | `@wizards/pi-roam-offers` |
-| [Invoices](plugins/invoices) | `@wizards/pi-roam-invoices` |
-| [Projects](plugins/projects) | `@wizards/pi-roam-projects` |
-| [Tasks](plugins/tasks) | `@wizards/pi-roam-tasks` |
-| [Time](plugins/time) | `@wizards/pi-roam-time` |
-| [Knowledge](plugins/knowledge) | `@wizards/pi-roam-knowledge` |
-| [Setup](plugins/setup) | `@wizards/pi-roam-wizards-apps-setup` |
-| [Themes](plugins/themes) | `@wizards/pi-roam-themes` |
-| All of them but Setup | `@wizards/pi-roam-apps` |
+- [Organization](plugins/organization)
+- [Contacts](plugins/contacts)
+- [Offers](plugins/offers)
+- [Invoices](plugins/invoices)
+- [Projects](plugins/projects)
+- [Tasks](plugins/tasks)
+- [Time](plugins/time)
+- [Knowledge](plugins/knowledge)
+- [Setup](plugins/setup)
+- [Themes](plugins/themes)
 
 ## Working on it
 

@@ -3,7 +3,7 @@
 Hours worked, by person, project and task.
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-time
+pi-roam plugin install git:github.com/wizards-hq/pi-roam-wizards-apps@release
 ```
 
 Then choose **Start with Time tracking** in the sidebar. It adds Time tracking to your Pi, or to an organization you have there.

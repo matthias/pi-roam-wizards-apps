@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      # People install the branch `release`, and Pi offers them an update once it moves.
+      - run: git push origin HEAD:refs/heads/release
       - run: node scripts/release.ts publish --stage
         if: vars.NPM == 'on'
       - run: node scripts/release.ts notes "${GITHUB_REF_NAME#v}" | gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file -

@@ -3,7 +3,7 @@
 Invoices with numbers without gaps, as a PDF. Once issued they stay as they are.
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-invoices
+pi-roam plugin install git:github.com/wizards-hq/pi-roam-wizards-apps@release
 ```
 
 Then choose **Start with Invoices** in the sidebar. It adds Invoices to your Pi, or to an organization you have there.
