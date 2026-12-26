@@ -3,7 +3,7 @@
 The companies and people you deal with.
 
 ```bash
-pi-roam plugin install git:github.com/wizards-hq/pi-roam-wizards-apps@release
+pi-roam plugin install git:github.com/matthias/pi-roam-contacts
 ```
 
 Then choose **Start with Contacts** in the sidebar. It adds Contacts to your Pi, or to an organization you have there.
@@ -45,3 +45,5 @@ await contacts.act({ action: "log", input: { entries: JSON.stringify([{
 Contacts runs on its own. Offers, Invoices, Projects and Time tracking choose their clients from it where they are in the same place.
 
 Turned off or removed, its data stays in your Pi and is there again when you install it again.
+
+To have all wizards apps, remove this one first and install [all of them](https://github.com/matthias/pi-roam-wizards-apps): Pi takes each plugin from one place only. What you wrote stays.

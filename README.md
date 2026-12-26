@@ -3,23 +3,34 @@
 Contacts, offers, invoices, projects, tasks, time and knowledge that people and agents work on together, in your [Pi](https://www.npmjs.com/package/@earendil-works/pi-roam).
 
 ```bash
-pi-roam plugin install git:github.com/wizards-hq/pi-roam-wizards-apps@release
+pi-roam plugin install git:github.com/matthias/pi-roam-wizards-apps@release
 ```
 
 Then choose **Set up your organization** in the sidebar. It asks for your organization's name and which apps you want, and brings them along.
 
-Every app is a plugin of its own. All of them come together, and you turn off those you don't need on Pi's Plugins page:
+You turn off what you don't need on Pi's Plugins page.
 
-- [Organization](plugins/organization)
-- [Contacts](plugins/contacts)
-- [Offers](plugins/offers)
-- [Invoices](plugins/invoices)
-- [Projects](plugins/projects)
-- [Tasks](plugins/tasks)
-- [Time](plugins/time)
-- [Knowledge](plugins/knowledge)
-- [Setup](plugins/setup)
-- [Themes](plugins/themes)
+## One of them alone
+
+```bash
+pi-roam plugin install git:github.com/matthias/pi-roam-contacts
+```
+
+Every app works without the others and has a repository of its own, made from this one with each release:
+
+| App | Install |
+| --- | --- |
+| [Organization](plugins/organization) | `git:github.com/matthias/pi-roam-organization` |
+| [Contacts](plugins/contacts) | `git:github.com/matthias/pi-roam-contacts` |
+| [Offers](plugins/offers) | `git:github.com/matthias/pi-roam-offers` |
+| [Invoices](plugins/invoices) | `git:github.com/matthias/pi-roam-invoices` |
+| [Projects](plugins/projects) | `git:github.com/matthias/pi-roam-projects` |
+| [Tasks](plugins/tasks) | `git:github.com/matthias/pi-roam-tasks` |
+| [Time](plugins/time) | `git:github.com/matthias/pi-roam-time` |
+| [Knowledge](plugins/knowledge) | `git:github.com/matthias/pi-roam-knowledge` |
+| [Themes](plugins/themes) | `git:github.com/matthias/pi-roam-themes` |
+
+To go from single apps to all of them, remove the single ones first: Pi takes each plugin from one place only. What you wrote stays.
 
 ## Working on it
 

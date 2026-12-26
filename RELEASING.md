@@ -53,9 +53,19 @@ Start from GitHub's `main`.
    npm run release tag
    ```
 
-5. Once the packages are on npm (the repository variable `NPM` is `on`): approve them on npmjs.com under **Staged Packages**. Until then nobody gets them from there.
+5. Hand each plugin to its own repository, from the tag:
 
-6. Install it in a Pi and look at **What's new**.
+   ```bash
+   git switch --detach v0.2.0
+   ```
+
+   ```bash
+   node scripts/single.ts push
+   ```
+
+6. Once the packages are on npm (the repository variable `NPM` is `on`): approve them on npmjs.com under **Staged Packages**. Until then nobody gets them from there.
+
+7. Install it in a Pi and look at **What's new**.
 
 ## The first release of a package
 

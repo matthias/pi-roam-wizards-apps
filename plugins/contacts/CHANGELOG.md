@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Installs from GitHub, alone or together with all apps.
+
 ## [0.1.0] - 2026-12-26
 
 ### New

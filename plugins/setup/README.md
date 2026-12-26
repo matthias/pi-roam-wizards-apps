@@ -3,7 +3,7 @@
 Sets up your organization in Pi: it installs the wizards apps you choose, makes a place for the organization, and fills the apps from your website and documents.
 
 ```bash
-pi-roam plugin install git:github.com/wizards-hq/pi-roam-wizards-apps@release
+pi-roam plugin install git:github.com/matthias/pi-roam-wizards-apps@release
 ```
 
 Then choose **Set up your organization** in the sidebar. It asks for your organization's name and which apps you want, turns on those that are off, and goes on to your website and documents.

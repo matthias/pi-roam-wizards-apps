@@ -3,7 +3,7 @@
 One list of tasks for people and agents.
 
 ```bash
-pi-roam plugin install git:github.com/wizards-hq/pi-roam-wizards-apps@release
+pi-roam plugin install git:github.com/matthias/pi-roam-tasks
 ```
 
 Then choose **Start with Tasks** in the sidebar. It adds Tasks to your Pi, or to an organization you have there.
@@ -16,3 +16,5 @@ Then choose **Start with Tasks** in the sidebar. It adds Tasks to your Pi, or to
 Tasks runs on its own. With Projects in the same place tasks belong to projects, and an agent's chat starts in the project.
 
 Turned off or removed, its data stays in your Pi and is there again when you install it again.
+
+To have all wizards apps, remove this one first and install [all of them](https://github.com/matthias/pi-roam-wizards-apps): Pi takes each plugin from one place only. What you wrote stays.

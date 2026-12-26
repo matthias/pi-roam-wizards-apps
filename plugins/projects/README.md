@@ -3,7 +3,7 @@
 Projects with their team, phases, schedule and notes.
 
 ```bash
-pi-roam plugin install git:github.com/wizards-hq/pi-roam-wizards-apps@release
+pi-roam plugin install git:github.com/matthias/pi-roam-projects
 ```
 
 Then choose **Start with Projects** in the sidebar. It adds Projects to your Pi, or to an organization you have there.
@@ -17,3 +17,5 @@ Then choose **Start with Projects** in the sidebar. It adds Projects to your Pi,
 Projects runs on its own. With Tasks in the same place it shows a project's tasks; with Time tracking its hours.
 
 Turned off or removed, its data stays in your Pi and is there again when you install it again.
+
+To have all wizards apps, remove this one first and install [all of them](https://github.com/matthias/pi-roam-wizards-apps): Pi takes each plugin from one place only. What you wrote stays.
