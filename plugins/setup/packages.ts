@@ -2,7 +2,7 @@
 
 /** Where the plugin's own name says too little. */
 const NAMED: Readonly<Record<string, string>> = {
-	setup: "wizards-setup",
+	setup: "wizards-apps-setup",
 	runner: "wizards",
 	studio: "wizards-studio",
 };

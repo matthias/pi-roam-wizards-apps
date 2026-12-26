@@ -116,13 +116,13 @@ it("takes a second app beside it", async () => {
 });
 
 it("brings the other apps with Setup, and keeps what the first one has", async () => {
-	await add("npm:@wizards/pi-roam-wizards-setup");
+	await add("npm:@wizards/pi-roam-wizards-apps-setup");
 	await install(await control(), ["contacts", "offers", "invoices"], context);
 	assert.equal((await running(APPS.length)).length, APPS.length);
 	const { data } = await control();
 	assert.deepEqual(
 		data.sources.rows.map(({ source }) => source).filter((source) => source.includes("@wizards/")),
-		["npm:@wizards/pi-roam-apps", "npm:@wizards/pi-roam-wizards-setup"],
+		["npm:@wizards/pi-roam-apps", "npm:@wizards/pi-roam-wizards-apps-setup"],
 	);
 	assert.deepEqual(await found(pi, book), ["Müller Möbel"]);
 });

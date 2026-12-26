@@ -8,4 +8,4 @@ pi-roam plugin install npm:@wizards/pi-roam-apps
 
 Then choose the app you want to start with in the sidebar.
 
-To set up a whole organization step by step, install `npm:@wizards/pi-roam-wizards-setup` instead: it asks which apps you want and brings these along. Every app also comes as a package of its own, `npm:@wizards/pi-roam-contacts` for example.
+To set up a whole organization step by step, install `npm:@wizards/pi-roam-wizards-apps-setup` instead: it asks which apps you want and brings these along. Every app also comes as a package of its own, `npm:@wizards/pi-roam-contacts` for example.

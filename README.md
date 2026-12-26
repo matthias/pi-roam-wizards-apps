@@ -3,7 +3,7 @@
 Contacts, offers, invoices, projects, tasks, time and knowledge that people and agents work on together, in your [Pi](https://www.npmjs.com/package/@earendil-works/pi-roam).
 
 ```bash
-pi-roam plugin install npm:@wizards/pi-roam-wizards-setup
+pi-roam plugin install npm:@wizards/pi-roam-wizards-apps-setup
 ```
 
 Then choose **Set up your organization** in the sidebar. It asks for your organization's name and which apps you want, and brings them along.
@@ -20,7 +20,7 @@ Every app is a plugin of its own in `plugins`, and a package of its own on npm:
 | [Tasks](plugins/tasks) | `@wizards/pi-roam-tasks` |
 | [Time](plugins/time) | `@wizards/pi-roam-time` |
 | [Knowledge](plugins/knowledge) | `@wizards/pi-roam-knowledge` |
-| [Setup](plugins/setup) | `@wizards/pi-roam-wizards-setup` |
+| [Setup](plugins/setup) | `@wizards/pi-roam-wizards-apps-setup` |
 | [Themes](plugins/themes) | `@wizards/pi-roam-themes` |
 | All of them but Setup | `@wizards/pi-roam-apps` |
 
