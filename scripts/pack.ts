@@ -29,6 +29,14 @@ export const PLUGINS = readdirSync(join(ROOT, "plugins"))
 /** Every package. */
 export const PACKAGES = [...PLUGINS, ALL];
 
+/** The wizard figures are under a license of their own, `LICENSE-FIGURES`. */
+const FIGURES = join(ROOT, "ui/wizard/wizard.tsx");
+const FIGURES_CREDIT = `
+## License
+
+[MIT](LICENSE). Wizard figures © Thru The Heart Creative GmbH - Matthias Platzer, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [LICENSE-FIGURES](LICENSE-FIGURES).
+`;
+
 /** What Pi gives a plugin itself (Pi Roam's docs/plugins.md, "Imports"). */
 const HOST = /^(?:react|react-dom|marked|@earendil-works\/.+)$/;
 const FACETS = ["plugin.ts", "contract.ts", "server.ts", "worker.ts", "web.tsx"];
@@ -99,6 +107,7 @@ export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 		}
 	if (plugins.includes(HOME) && name !== START) nameHome(join(folder, "plugins", HOME), name);
 	const dependencies = dependenciesOf(packages, name);
+	const figures = files.has(FIGURES);
 	const external = root.chord.external.filter((one: string) => dependencies[one] !== undefined);
 	const { description } = name === ALL ? root : json(join(ROOT, "plugins", name, "plugin.json"));
 	const manifest = {
@@ -106,7 +115,7 @@ export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 		version: root.version,
 		description,
 		keywords: root.keywords,
-		license: root.license,
+		license: figures ? `(${root.license} AND CC-BY-4.0)` : root.license,
 		homepage: name === ALL ? root.homepage : `${HERE}/tree/main/plugins/${name}#readme`,
 		repository: name === ALL ? root.repository : { ...root.repository, directory: `plugins/${name}` },
 		bugs: root.bugs,
@@ -121,7 +130,8 @@ export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 	writeFileSync(join(folder, "package.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
 	cpSync(join(ROOT, "LICENSE"), join(folder, "LICENSE"));
 	const readme = name === ALL ? join(ROOT, "scripts/apps.md") : join(ROOT, "plugins", name, "README.md");
-	cpSync(readme, join(folder, "README.md"));
+	writeFileSync(join(folder, "README.md"), `${readFileSync(readme, "utf8")}${figures ? FIGURES_CREDIT : ""}`);
+	if (figures) cpSync(join(ROOT, "LICENSE-FIGURES"), join(folder, "LICENSE-FIGURES"));
 	return folder;
 }
 

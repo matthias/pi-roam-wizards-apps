@@ -40,4 +40,4 @@ How changes get into the changelog, and how a release is made: [RELEASING.md](RE
 
 ## License
 
-[MIT](LICENSE). The figures in `ui/wizard` are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[MIT](LICENSE). Wizard figures (`ui/wizard`) © Thru The Heart Creative GmbH - Matthias Platzer, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [LICENSE-FIGURES](LICENSE-FIGURES).
