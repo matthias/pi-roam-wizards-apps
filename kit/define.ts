@@ -107,7 +107,7 @@ export interface Tx {
 	only(entity: EntityName): Promise<StoredRow>;
 	/** The records whose fields equal `where`, in the entity's order. */
 	all(entity: EntityName, where?: Readonly<Record<string, Stored>>): Promise<readonly StoredRow[]>;
-	insert(entity: EntityName, values: Readonly<Record<string, Stored>>): Promise<string>;
+	insert(entity: EntityName, values: Readonly<Record<string, Stored>>, id?: string): Promise<string>;
 	update(entity: EntityName, id: string, values: Readonly<Record<string, Stored>>): Promise<void>;
 	remove(entity: EntityName, id: string): Promise<void>;
 	/** When a record was last changed, as an ISO time. */
@@ -157,6 +157,10 @@ export type Entity = {
 	settle?(tx: Tx, id: string): Promise<void>;
 	/** Refuses to let the record be deleted. */
 	goes?(tx: Tx, row: StoredRow): Promise<void>;
+	/** The field with the place its own thing lies in (`single.ts`), set by the app; empty: the app's own place. */
+	readonly liesIn?: string;
+	/** Fields of the record that are set elsewhere, and where, in words for the agent and the person. */
+	elsewhere?(row: StoredRow): { readonly fields: readonly string[]; readonly says: string } | undefined;
 	/** Why nobody may change the record or its parts any more. */
 	locked?(row: StoredRow): string | undefined;
 	/** The record as a document. */

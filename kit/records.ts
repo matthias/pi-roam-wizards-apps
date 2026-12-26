@@ -308,6 +308,14 @@ export class Records {
 		});
 	}
 
+	/** What the app's own server code writes: any field, nothing to take back. */
+	own(call: Call, fn: (tx: Tx) => Promise<void>): Promise<{ readonly set: string }> {
+		return this.#write(call, { undoable: false }, async (tx) => {
+			await fn(tx);
+			return {};
+		});
+	}
+
 	/** Runs an action. */
 	async act(
 		call: Call,
@@ -375,6 +383,16 @@ export class Records {
 		const held = await this.#open();
 		const { title } = this.entityOf(entity);
 		return new Map([...held.all(entity)].map(({ row }) => [row.id, String(row[title] ?? "")]));
+	}
+
+	/** The place each record's own thing lies in, for those with one (`Entity.liesIn`). */
+	async places(entity: string): Promise<ReadonlyMap<string, string>> {
+		const { liesIn } = this.entityOf(entity);
+		if (liesIn === undefined) return new Map();
+		const held = await this.#open();
+		return new Map(
+			[...held.all(entity)].flatMap(({ row }) => (row[liesIn] ? [[row.id, String(row[liesIn])] as const] : [])),
+		);
 	}
 
 	/** What a record is called; none when there is no such record. */
@@ -689,12 +707,14 @@ export class Records {
 		const entity = this.entityOf(name);
 		const full = this.nameOf(name);
 		const before = id === undefined ? undefined : await tx.get(full, id);
+		const elsewhere = before === undefined ? undefined : entity.elsewhere?.(before);
 		const values: Record<string, Stored> = {};
 		for (const [key, value] of Object.entries(set)) {
 			const field = visible(entity, key);
 			if (field.by === "app")
 				throw new Refused(`"${key}" is set by the app, not by hand.${field.about ? ` ${field.about}` : ""}`);
 			const stored = storedOf(key, field, value);
+			if (elsewhere?.fields.includes(key) && stored !== (before?.[key] ?? null)) throw new Refused(elsewhere.says);
 			values[key] = stored;
 			if (stored === null || stored === before?.[key]) continue;
 			if (field.type === "ref") await tx.names(field, String(stored));

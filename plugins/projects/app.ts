@@ -1,7 +1,7 @@
 // Projects: work for a client or for the organization itself, with its team, its phases in time, and its notes. Their tasks
 // are the tasks app's.
 
-import { type App, Refused, type Stored, type Tx, words } from "../../kit/define.ts";
+import { type Action, type App, Refused, type Stored, type Tx, words } from "../../kit/define.ts";
 import { projectImport } from "../../logic/import-projects.ts";
 import { coverOf } from "../../logic/projects.ts";
 
@@ -41,6 +41,32 @@ async function settle(tx: Tx, id: string): Promise<void> {
 const last = async (tx: Tx, entity: "projects.phase" | "projects.note", project: Stored | undefined) =>
 	Math.max(-1, ...(await tx.all(entity, { project_id: project! })).map(({ order_index }) => Number(order_index))) + 1;
 
+/** A project from before, or from a table, goes on as one that was just made in Pi. */
+const joinPiProject: Action = {
+	label: words("Continue as a project in Pi", "Als Projekt in Pi weiterführen"),
+	about: "Makes this project, which has no project in Pi yet, the record of one that was just made there and has nothing of its own. It keeps its id, client, phases, tasks and hours; its notes become documents there.",
+	on: "project",
+	input: { pi_project: { ...PROJECT, about: "The project listed here for the one made in Pi." } },
+	undo: false,
+	run: async (tx, { id, input }) => {
+		const mine = (await tx.get("projects.project", id))!;
+		const other = (await tx.get("projects.project", String(input.pi_project)))!;
+		if (mine.pi_place) throw new Refused(`"${mine.title}" is a project in Pi already.`);
+		if (!other.pi_place || other.archived) throw new Refused(`"${other.title}" is no project in Pi.`);
+		const used =
+			(await tx.all("projects.phase", { project_id: other.id })).length > 0 ||
+			(await tx.all("projects.note", { project_id: other.id })).length > 0 ||
+			(await tx.all("tasks.task", { project_id: other.id })).length > 0 ||
+			(await tx.all("time.entry", { project_id: other.id })).length > 0;
+		if (used) throw new Refused(`"${other.title}" has work of its own already.`);
+		const { pi_place = null, title = null, client_id = null } = other;
+		await tx.update("projects.project", other.id, { pi_place: null });
+		await tx.remove("projects.project", other.id);
+		await tx.update("projects.project", id, { pi_place, title, client_id: mine.client_id ?? client_id });
+		return { entity: "projects.project", id };
+	},
+};
+
 export const projectsApp: App = {
 	name: "projects",
 	label: words("Projects", "Projekte"),
@@ -49,8 +75,8 @@ export const projectsApp: App = {
 		"Projekte mit Team, Phasen, Zeitplan und Notizen.",
 	),
 	adds: words("New project", "Neues Projekt"),
-	about: "Projects with client, team, phases and notes. What is to be done in them are tasks (tasks.task) with the project's id in project_id and a phase's in phase_id.",
-	uses: ["contacts", "tasks", "organization"],
+	about: "Every project of Pi below this place, with its client and phases. A new one is made in Pi (pi__coding__project__make) and is listed here by itself, under its workspace's id; its chats, documents and people are in Pi. What is to be done in it are tasks (tasks.task) with the project's id in project_id and a phase's in phase_id.",
+	uses: ["contacts", "tasks", "time", "organization"],
 	mention: "project",
 	entities: {
 		project: {
@@ -66,8 +92,27 @@ export const projectsApp: App = {
 				words("Which tasks are missing?", "Welche Aufgaben fehlen?"),
 			],
 			settle,
+			liesIn: "pi_place",
+			elsewhere: ({ pi_place }) =>
+				pi_place ? { fields: ["title"], says: "Its name is that of its project in Pi: rename it there." } : undefined,
+			goes: async (_tx, { title, pi_place, archived }) => {
+				if (pi_place && !archived)
+					throw new Refused(`"${title}" is a project in Pi: archive it there, then it can be deleted here.`);
+			},
 			fields: {
 				title: { ...text("Title", "Titel"), required: true },
+				pi_place: {
+					...text("Project in Pi", "Projekt in Pi"),
+					by: "app",
+					about: "The workspace of its project in Pi, with its chats, documents and people. Empty: it has none yet.",
+				},
+				archived: {
+					type: "bool",
+					label: words("Archived", "Archiviert"),
+					start: 0,
+					by: "app",
+					about: "Its project in Pi is archived, private or gone.",
+				},
 				subtitle: text("Subtitle", "Untertitel"),
 				client_id: { type: "ref", to: "contacts.contact", label: words("Client", "Kunde") },
 				start_date: { ...date("Start", "Beginn"), about: "Follows the phases once one of them has a date." },
@@ -165,6 +210,7 @@ export const projectsApp: App = {
 				project_id: PROJECT,
 				title: text("Title", "Titel"),
 				content: { ...text("Content", "Inhalt"), long: true, max: 200_000, about: "Markdown." },
+				document: { ...text("Document", "Dokument"), by: "app", about: "The document in Pi it became." },
 				order_index: { type: "decimal", decimals: 0, label: words("Position", "Position") },
 			},
 		},
@@ -182,6 +228,6 @@ export const projectsApp: App = {
 			},
 		},
 	},
-	actions: { import_table: projectImport.action },
+	actions: { import_table: projectImport.action, join_pi_project: joinPiProject },
 	looks: { import_table: projectImport.look },
 };

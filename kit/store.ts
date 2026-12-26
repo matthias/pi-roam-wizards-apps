@@ -55,6 +55,8 @@ export type ServerParts = {
 	readonly fetches?: Fetches;
 	/** What the app does on its own, once a minute. */
 	readonly minutely?: Minutely;
+	/** More it serves or follows. */
+	readonly also?: (host: FacetHost<PiRoamPrincipal>, store: AppStore) => void;
 };
 
 /** A file's bytes are kept in parts of so many, as base64 text. */

@@ -61,6 +61,7 @@ export function appServer(
 	return defineFacet((host, self) => {
 		store.serve(host, own);
 		each?.serve(host);
+		own?.also?.(host, store);
 		if (own?.minutely !== undefined) eachMinute(host, maker, app.name, own.minutely);
 		serveRequestTypes(self, [approval]);
 		serveSelections(host, [start.placed]);

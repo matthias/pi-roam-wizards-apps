@@ -1,9 +1,11 @@
-// Keeps one thing per record (`single.ts`): made with the record in the place of its app, named like it, gone with it.
+// Keeps one thing per record (`single.ts`): made with the record in the place of its app, or in the one the record
+// says (`Entity.liesIn`), named like it, gone with it.
 // Records from before have theirs made at the start.
 
 import { setTimeout as pause } from "node:timers/promises";
 import {
 	BACKGROUND_CONTEXT,
+	type Context,
 	callerKeyOf,
 	contribute,
 	type FacetHost,
@@ -82,23 +84,40 @@ export function singles(maker: Maker, app: App, kind: SingleKind, store: AppStor
 				byThing.delete(line.thing);
 			};
 
+			/** Those of `places` that are there and not archived. */
+			const liveOf = async (places: ReadonlySet<string>, context: Context): Promise<ReadonlySet<string>> => {
+				if (places.size === 0) return places;
+				const found = await things.archivedOf({ workspaces: [...places] as WorkspaceId[] }, context);
+				return new Set(found.filter(({ archived }) => !archived).map(({ workspace }) => workspace as string));
+			};
+
 			/** Brings the things in step with the records as they are now; `names`: also those people renamed in Pi. */
 			const pass = async (signal: AbortSignal, names: boolean) => {
 				const context = withAbortSignal(signal, BACKGROUND_CONTEXT);
 				const wanted = new Map<string, Omit<Line, "thing">>();
 				/** Not in reach now, but not gone. */
 				const resting = new Set<ThingId>();
+				const asleep = new Set<string>();
 				const now = kept.value;
 				// The Pi stops, or the app is being replaced: nothing is known, so nothing is gone.
 				if (now === undefined) return;
 				for (const thing of now.things()) {
 					const place = (await placeOf(runtime.value.host, thing, context)) as WorkspaceId | undefined;
-					if (place === undefined) resting.add(thing);
-					else
-						for (const [id, title] of await now.of(thing).titles(entity)) {
-							const name = title.trim().slice(0, NAME_MAX) || app.entities[entity]!.label.en;
-							wanted.set(`${thing}:${id}`, { app: thing, id, name, place });
-						}
+					if (place === undefined) {
+						resting.add(thing);
+						continue;
+					}
+					const places = await now.of(thing).places(entity);
+					const live = await liveOf(new Set(places.values()), context);
+					for (const [id, title] of await now.of(thing).titles(entity)) {
+						const name = title.trim().slice(0, NAME_MAX) || app.entities[entity]!.label.en;
+						const own = places.get(id);
+						if (own === undefined) wanted.set(`${thing}:${id}`, { app: thing, id, name, place });
+						else if (live.has(own))
+							wanted.set(`${thing}:${id}`, { app: thing, id, name, place: own as WorkspaceId });
+						// Its place is archived, and it with it.
+						else asleep.add(`${thing}:${id}`);
+					}
 				}
 				// What goes takes its roles with it: only for an app the Pi itself says is gone, or a record that is.
 				const known = new Set(now.things());
@@ -112,7 +131,7 @@ export function singles(maker: Maker, app: App, kind: SingleKind, store: AppStor
 					}
 				const work: (() => Promise<void>)[] = [];
 				for (const [key, line] of lines)
-					if (!wanted.has(key) && !resting.has(line.app))
+					if (!wanted.has(key) && !asleep.has(key) && !resting.has(line.app))
 						work.push(async () => {
 							await things.remove({ thing: line.thing }, context);
 							await drop(line);
@@ -211,7 +230,8 @@ export function singles(maker: Maker, app: App, kind: SingleKind, store: AppStor
 					if (at === null) return null;
 					const { host } = runtime.value;
 					// The app went to another place: who is let in there is asked there.
-					if ((await placeOf(host, at.app, ctx)) !== (await placeOf(host, thing, ctx))) return null;
+					const own = (await kept.value!.of(at.app).places(entity)).get(at.id);
+					if ((own ?? (await placeOf(host, at.app, ctx))) !== (await placeOf(host, thing, ctx))) return null;
 					return reaching(
 						{
 							host,
