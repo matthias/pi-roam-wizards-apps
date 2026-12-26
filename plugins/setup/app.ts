@@ -135,10 +135,7 @@ export const setupApp: App = {
 				...(await atTheEnd(SOURCE)(tx, values)),
 				...(values.goes === undefined ? { goes: goesOf(String(values.title ?? ""), values.text) } : {}),
 			}),
-			prompts: [
-				words("Put this where it belongs", "Dorthin übernehmen, wo es hingehört"),
-				words("Say what is in it for us", "Sagen, was davon für uns wichtig ist"),
-			],
+			suggests: "import-documents",
 			fields: {
 				title: { type: "text", max: 300, label: words("Title", "Titel"), required: true },
 				kind: {

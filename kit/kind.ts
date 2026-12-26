@@ -11,6 +11,7 @@ import {
 	method,
 	nul,
 	obj,
+	oneOf,
 	opt,
 	participant,
 	SessionId,
@@ -24,8 +25,10 @@ import {
 import { defineMentionType } from "@earendil-works/pi-roam/v1/mentions";
 import type { AppMessages, Maker } from "./messages.ts";
 import { ChangeSet, Found, Query, RecordId, RecordPage, Row, Wanted } from "./shapes.ts";
+import { AskedList, SUGGESTED_MAX, SUGGESTION_MAX } from "./suggest.ts";
 
 const Name = str({ min: 1, max: 60 });
+const Suggestion = str({ min: 1, max: SUGGESTION_MAX });
 export const At = obj({ entity: Name, id: RecordId });
 
 /** What a person points at: a record, or one field of it. */
@@ -40,6 +43,8 @@ export const Ask = obj({
 	text: str({ min: 1, max: 4_000 }),
 	/** A retried send with the same id is placed once. */
 	requestId: str({ min: 1, max: 100 }),
+	/** The suggestions the person had before them. */
+	offered: opt(arr(Suggestion, { max: SUGGESTED_MAX })),
 });
 
 /** A kept file has at most 10 MB, and is sent in pieces of so many bytes (`uploads.ts`). */
@@ -99,11 +104,33 @@ export function appKind(maker: Maker, messages: AppMessages) {
 			keep: method(Piece, obj({ id: opt(str()), text: opt(str()) })),
 			/** Sends the calling person's prompt on what they point at to the agent of a session. */
 			ask: method(Ask, nul()),
+			/** What the calling person could hand over for a record, from the model of a session they may write in. */
+			suggest: method(
+				obj({ session: SessionId, entity: Name, id: RecordId, language: oneOf("en", "de") }),
+				arr(Suggestion),
+			),
+			/** What the calling person asked before, which their suggestions follow. */
+			asked: method(obj({}), AskedList),
+			forget: method(obj({ id: str({ max: 120 }) }), nul()),
 		},
 		ticks: {
 			read: {
 				label: messages.message("tickRead"),
-				gives: ["recent", "revision", "find", "record", "single", "drawn", "pdf", "look", "file", "ask"],
+				gives: [
+					"recent",
+					"revision",
+					"find",
+					"record",
+					"single",
+					"drawn",
+					"pdf",
+					"look",
+					"file",
+					"ask",
+					"suggest",
+					"asked",
+					"forget",
+				],
 				atLeast: viewer,
 			},
 			// A Participant's: whoever may write to the agents changes records through them anyway.

@@ -467,7 +467,9 @@ function useChats(
 							return made;
 						},
 					}),
-			send: async ({ id }, { at: pointed, passage, text }, requestId) => {
+			suggest: async ({ id: chat }, { entity, id }, language, signal) =>
+				read!.suggest({ session: sessionOf(chat as WorkspaceId), entity, id, language }, at(signal)),
+			send: async ({ id }, { at: pointed, passage, text, offered }, requestId) => {
 				const owner = /^(.+)\./.exec(pointed[0]?.entity ?? "")?.[1];
 				const from = owner === undefined ? read : readOf(owner);
 				await (from ?? read)!.ask(
@@ -480,6 +482,7 @@ function useChats(
 						text,
 						requestId,
 						...(passage === undefined ? {} : { passage }),
+						...(offered === undefined ? {} : { offered: [...offered] }),
 					},
 					at(),
 				);
@@ -530,6 +533,10 @@ function recordsOf(app: string, { read, write }: Held["can"]): Records {
 		writes: write !== undefined,
 		find: (query, signal) => reading().find(query, at(signal)),
 		record: (entity, id, signal) => reading().record({ entity, id }, at(signal)),
+		asked: async (signal) => reading().asked({}, at(signal)),
+		forget: async (id) => {
+			await reading().forget({ id }, at());
+		},
 		recent: async (signal) => [...(await reading().recent({}, at(signal)))] as ChangeSet[],
 		look: async (look, input, signal) =>
 			JSON.parse(await reading().look({ look, ...(input === undefined ? {} : { input }) }, at(signal))),

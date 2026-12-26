@@ -58,6 +58,8 @@ import {
 import { ChangeSet, Child, Found, Query, RecordId, Row, Wanted } from "./shapes.ts";
 import type { SingleKind } from "./single.ts";
 import { singleTools } from "./single-worker.ts";
+import type { ModelAnswer } from "./suggest.ts";
+import { answersFromModel } from "./suggest-worker.ts";
 
 const Thing = str<AppThing>();
 
@@ -67,14 +69,17 @@ export function appWorker({
 	approval,
 	mention,
 	single,
+	answer,
 }: {
 	readonly app: App;
 	readonly kind: AppKind;
 	readonly approval: ApprovalRequest;
 	readonly mention: RecordMention;
 	readonly single?: SingleKind;
+	readonly answer?: ModelAnswer;
 }) {
-	return defineFacet((_host, self) => {
+	return defineFacet((host, self) => {
+		if (answer !== undefined) answersFromModel(host, self, answer);
 		thingTools(self, kind, {
 			description: `${app.about}${skillsText(app, kind)}`,
 			tools: ({ here }) => [

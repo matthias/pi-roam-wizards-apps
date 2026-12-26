@@ -4,6 +4,7 @@ import { arr, editor, obj, opt, str } from "@earendil-works/pi-roam/v1";
 import { appKind, approvalRequest, askEntry, recordMention } from "../../kit/kind.ts";
 import { appMessages } from "../../kit/messages.ts";
 import { appStart } from "../../kit/start.ts";
+import { modelAnswer } from "../../kit/suggest.ts";
 import { setupApp } from "./app.ts";
 import { setupPlugin } from "./plugin.ts";
 
@@ -21,6 +22,7 @@ export const parts = {
 	mention: recordMention(setupPlugin),
 	approval: approvalRequest(setupPlugin, messages),
 	start: appStart(setupPlugin, SetupKind),
+	answer: modelAnswer(setupPlugin),
 };
 
 export const organizationMessages = setupPlugin.messages(

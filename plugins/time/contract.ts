@@ -3,6 +3,7 @@
 import { appKind, approvalRequest, askEntry, recordMention } from "../../kit/kind.ts";
 import { appMessages } from "../../kit/messages.ts";
 import { appStart } from "../../kit/start.ts";
+import { modelAnswer } from "../../kit/suggest.ts";
 import { timeApp } from "./app.ts";
 import { timePlugin } from "./plugin.ts";
 
@@ -20,4 +21,5 @@ export const parts = {
 	mention: recordMention(timePlugin),
 	approval: approvalRequest(timePlugin, messages),
 	start: appStart(timePlugin, TimeKind),
+	answer: modelAnswer(timePlugin),
 };

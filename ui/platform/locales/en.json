@@ -362,7 +362,12 @@
 		"sent": "Sent to {{chat}}",
 		"open": "Open",
 		"noModel": "An agent needs an AI model. There is none here yet.",
-		"addModel": "Add a model provider"
+		"addModel": "Add a model provider",
+		"learned": "What suggestions follow",
+		"learnedAbout": "Suggestions follow what you asked before. Only you see this list. Take out what should not count.",
+		"taken": "Suggestion you took",
+		"passed": "Suggestion you passed over",
+		"forget": "Forget"
 	},
 	"changes": {
 		"title": "Last changes",

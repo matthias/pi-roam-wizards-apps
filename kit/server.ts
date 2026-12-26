@@ -35,6 +35,8 @@ import type { SingleKind } from "./single.ts";
 import { singles } from "./single-server.ts";
 import type { AppStart } from "./start.ts";
 import { appStore, keptOf, type ServerParts } from "./store.ts";
+import type { ModelAnswer } from "./suggest.ts";
+import { askedBefore, askedOf, askModel, Suggestions } from "./suggest-server.ts";
 import { Uploads } from "./uploads.ts";
 
 export type AppParts = {
@@ -45,6 +47,8 @@ export type AppParts = {
 	readonly approval: ApprovalRequest;
 	readonly start: AppStart;
 	readonly single?: SingleKind;
+	/** Where the model is asked, for an app whose records have `suggests`. */
+	readonly answer?: ModelAnswer;
 };
 
 const ELSEWHERE = (app: string) =>
@@ -54,13 +58,16 @@ const ELSEWHERE = (app: string) =>
 
 export function appServer(
 	maker: Maker,
-	{ app, kind, messages, entry, approval, start, single }: AppParts,
+	{ app, kind, messages, entry, approval, start, single, answer }: AppParts,
 	own?: ServerParts,
 ) {
 	const store = appStore(maker, app);
 	const each = single === undefined ? undefined : singles(maker, app, single, store, messages);
+	const before = answer === undefined ? undefined : askedBefore(maker);
+	const suggestions = new Suggestions(app);
 	return defineFacet((host, self) => {
 		store.serve(host, own);
+		before?.serve(host);
 		each?.serve(host);
 		own?.also?.(host, store);
 		if (own?.minutely !== undefined) eachMinute(host, maker, app.name, own.minutely);
@@ -75,6 +82,7 @@ export function appServer(
 			},
 			deleted: async (thing, ctx) => {
 				await (await ctx.get(store.Store, {})).clear({ thing }, ctx);
+				if (before !== undefined) await (await ctx.get(before.Before, {})).clear({ thing }, ctx);
 			},
 			implement: ({ workspace, thing, caller, self }) => {
 				const kept = self.registry(keptOf(app.name));
@@ -140,9 +148,44 @@ export function appServer(
 							return records.act(call, args);
 						}),
 					undo: ({ set }, ctx) => writing(ctx, (records, call) => records.undo(call, set)),
-					ask: async ({ session, at, passage, text, requestId }, ctx) => {
-						const principal = ctx.principal;
-						if (principal?.kind !== "person") throw forbidden("wizards: only a person asks");
+					suggest: async ({ session, entity, id, language }, ctx) => {
+						const { person } = personOf(ctx);
+						if (before === undefined || answer === undefined) return [];
+						const access = await ctx.get(SessionAccess, { session, callerKey: callerKey(ctx.principal!) });
+						try {
+							if (!sends(await until(access.answer, (now) => now !== undefined, ctx)))
+								throw mayNotSend(messages);
+						} finally {
+							access.release();
+						}
+						const asked = await (await ctx.get(before.Before, {})).of({ thing, person }, ctx);
+						return on(ctx, async (records, call) => {
+							const page = await records.record(call, entity, id);
+							if (page === null) return [];
+							const wanted = {
+								thing,
+								person,
+								entity,
+								id,
+								language,
+								today: new Date().toISOString().slice(0, 10),
+							};
+							const model = askModel(runtime.value.host, answer, session, ctx);
+							return [...(await suggestions.of(wanted, page, call, asked, model))];
+						});
+					},
+					asked: async (_args, ctx) => {
+						const { person } = personOf(ctx);
+						return before === undefined ? [] : (await ctx.get(before.Before, {})).of({ thing, person }, ctx);
+					},
+					forget: async ({ id }, ctx) => {
+						const { person } = personOf(ctx);
+						if (before !== undefined) await (await ctx.get(before.Before, {})).forget({ thing, person, id }, ctx);
+						suggestions.drop({ thing, person });
+						return null;
+					},
+					ask: async ({ session, at, passage, text, requestId, offered = [] }, ctx) => {
+						const principal = personOf(ctx);
 						const pointed = await on(ctx, (records, call) => pointedAt(records, call, app, at));
 						const said = askText(app, kind, thing, pointed, passage, text);
 						if (said.length > SAID_MAX)
@@ -151,13 +194,8 @@ export function appServer(
 						const lost = new AbortController();
 						const watching = new AbortController();
 						try {
-							const sends = (now: { readonly ticks: readonly string[] } | null | undefined) =>
-								now?.ticks.includes("send") === true;
-							const mayNot = () =>
-								forbidden("wizards: you may not write in this chat", {
-									message: messages.message("mayNotSend"),
-								});
-							if (!sends(await until(access.answer, (now) => now !== undefined, ctx))) throw mayNot();
+							if (!sends(await until(access.answer, (now) => now !== undefined, ctx)))
+								throw mayNotSend(messages);
 							// Send withdrawn while the session's worker starts stops the prompt.
 							const stop = () => {
 								if (!watching.signal.aborted) lost.abort();
@@ -186,12 +224,23 @@ export function appServer(
 									),
 								withAbortSignal(lost.signal, ctx),
 							);
+							const [record] = at;
+							// A whole record alone: what is said of one field or passage is no task to learn from.
+							if (
+								before !== undefined &&
+								at.length === 1 &&
+								record?.field === undefined &&
+								passage === undefined &&
+								app.entities[record!.entity]?.suggests !== undefined
+							) {
+								const asked = askedOf(requestId, new Date().toISOString(), text, offered);
+								const { person } = principal;
+								await (await ctx.get(before.Before, {})).add({ thing, person, asked }, ctx);
+								suggestions.drop({ thing, person, ...record! });
+							}
 							return null;
 						} catch (error) {
-							if (lost.signal.aborted)
-								throw forbidden("wizards: you may not write in this chat", {
-									message: messages.message("mayNotSend"),
-								});
+							if (lost.signal.aborted) throw mayNotSend(messages);
 							throw error;
 						} finally {
 							watching.abort();
@@ -203,6 +252,16 @@ export function appServer(
 		});
 	});
 }
+
+function personOf({ principal }: Ctx<PiRoamPrincipal>) {
+	if (principal?.kind !== "person") throw forbidden("wizards: only a person asks");
+	return principal;
+}
+
+const sends = (now: { readonly ticks: readonly string[] } | null | undefined) => now?.ticks.includes("send") === true;
+
+const mayNotSend = (messages: AppMessages) =>
+	forbidden("wizards: you may not write in this chat", { message: messages.message("mayNotSend") });
 
 type Pointed = AskData["at"][number] & { readonly field?: string; readonly plain: string };
 

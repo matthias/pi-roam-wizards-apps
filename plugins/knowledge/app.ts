@@ -127,6 +127,9 @@ export const knowledgeApp: App = {
 	),
 	about: "What the organization knows, to look things up in: pages in folders, documents people dropped in, tables, websites and folders that keep themselves up to date, frequent questions. Look here before you answer something about the organization from memory, and name the page you took it from.",
 	mention: "page",
+	skills: {
+		"keep-knowledge": "turning notes and documents into pages, tasks and answers, and keeping what is written right",
+	},
 	entities: {
 		page: {
 			label: words("page", "Seite"),
@@ -151,11 +154,7 @@ export const knowledgeApp: App = {
 				source_id
 					? "This page comes from a source and is changed there. The action take_over makes it your own."
 					: undefined,
-			prompts: [
-				words("Shorten this", "Kürzer fassen"),
-				words("Check whether it is still right", "Prüfen, ob es noch stimmt"),
-				words("Say what is missing", "Sagen, was fehlt"),
-			],
+			suggests: "keep-knowledge",
 			fields: {
 				title: { type: "text", max: 300, label: words("Title", "Titel"), required: true },
 				text: { type: "text", long: true, max: 900_000, label: words("Text", "Text") },
@@ -237,7 +236,7 @@ export const knowledgeApp: App = {
 			columns: ["question", "answer"],
 			sort: { field: "order_index" },
 			start: atTheEnd("knowledge.question"),
-			prompts: [words("Write the answer from Knowledge", "Antwort aus dem Wissen schreiben")],
+			suggests: "keep-knowledge",
 			fields: {
 				question: { type: "text", label: words("Question", "Frage"), required: true },
 				answer: { type: "text", long: true, label: words("Answer", "Antwort") },

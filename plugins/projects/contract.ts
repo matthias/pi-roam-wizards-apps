@@ -4,6 +4,7 @@ import { appKind, approvalRequest, askEntry, recordMention } from "../../kit/kin
 import { appMessages } from "../../kit/messages.ts";
 import { singleKind } from "../../kit/single.ts";
 import { appStart } from "../../kit/start.ts";
+import { modelAnswer } from "../../kit/suggest.ts";
 import { projectsApp } from "./app.ts";
 import { projectsPlugin } from "./plugin.ts";
 
@@ -23,5 +24,6 @@ export const parts = {
 	mention: recordMention(projectsPlugin),
 	approval: approvalRequest(projectsPlugin, messages),
 	start: appStart(projectsPlugin, ProjectsKind),
+	answer: modelAnswer(projectsPlugin),
 	single: singleKind(projectsPlugin, projectsApp, messages),
 };

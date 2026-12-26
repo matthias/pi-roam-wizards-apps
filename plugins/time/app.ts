@@ -98,6 +98,9 @@ export const timeApp: App = {
 		"Hours worked, by person, day and what they were spent on. To bill them, the invoices app has the action " +
 		"from_time.",
 	uses: ["contacts", "projects", "tasks", "invoices", "organization"],
+	skills: {
+		"work-with-hours": "evaluating hours, billing them, and reporting them to a client",
+	},
 	entities: {
 		entry: {
 			label: words("time entry", "Zeiteintrag"),
@@ -108,10 +111,6 @@ export const timeApp: App = {
 			title: "work",
 			columns: ["work", "date", "hours", "person_id", "project_id", "discipline", "billable"],
 			sort: { field: "date", down: true },
-			prompts: [
-				words("Write the note in more detail", "Die Notiz ausführlicher schreiben"),
-				words("Split it in two", "In zwei teilen"),
-			],
 			start: async (tx, { person_id, date }) => ({
 				person_id: person_id ?? oneself(tx),
 				date: date ?? tx.today,
@@ -160,7 +159,7 @@ export const timeApp: App = {
 			title: "title",
 			columns: ["title", "group_by", "updated_at"],
 			sort: { field: "updated_at", down: true },
-			prompts: [words("Summarise this report", "Diesen Bericht zusammenfassen")],
+			suggests: "work-with-hours",
 			fields: {
 				title: { ...text("Title", "Titel"), required: true },
 				notes: { ...text("Notes", "Notizen"), long: true },

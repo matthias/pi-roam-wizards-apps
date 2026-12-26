@@ -362,7 +362,12 @@
 		"sent": "An {{chat}} gesendet",
 		"open": "Öffnen",
 		"noModel": "Ein Agent braucht ein KI-Modell. Hier gibt es noch keines.",
-		"addModel": "Modellanbieter hinzufügen"
+		"addModel": "Modellanbieter hinzufügen",
+		"learned": "Wonach sich Vorschläge richten",
+		"learnedAbout": "Vorschläge richten sich nach dem, was du bisher gefragt hast. Nur du siehst diese Liste. Nimm heraus, was nicht zählen soll.",
+		"taken": "Vorschlag, den du genommen hast",
+		"passed": "Vorschlag, den du übergangen hast",
+		"forget": "Vergessen"
 	},
 	"changes": {
 		"title": "Letzte Änderungen",

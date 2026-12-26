@@ -1,7 +1,7 @@
 // A prompt on what a person points at: right click a record, a field, ticked rows or a marked passage, or press Ask in
 // the title row, say what should change, and it goes to the agent of a chat here.
 
-import { ArrowUp, Sparkles } from "lucide-react";
+import { ArrowUp, History, Sparkles } from "lucide-react";
 import {
 	createContext,
 	type MouseEvent,
@@ -19,6 +19,7 @@ import { Button } from "../ui-core/components/ui/button.tsx";
 import { Popover, PopoverContent } from "../ui-core/components/ui/popover.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui-core/components/ui/select.tsx";
 import { Textarea } from "../ui-core/components/ui/textarea.tsx";
+import { AskedBefore, useAskedBefore } from "./asked-before.tsx";
 import { TITLE_ICON } from "./changes.tsx";
 import { useTranslation } from "./i18n.ts";
 import { type PointedAt, pointedFrom, tickedOn, useShown } from "./point.ts";
@@ -27,7 +28,13 @@ import { records } from "./records.ts";
 /** A chat a prompt can go to. */
 export type Chat = { readonly id: string; readonly name: string };
 
-export type Prompt = { readonly at: readonly PointedAt[]; readonly passage?: string; readonly text: string };
+export type Prompt = {
+	readonly at: readonly PointedAt[];
+	readonly passage?: string;
+	readonly text: string;
+	/** The suggestions that were there. */
+	readonly offered?: readonly string[];
+};
 
 /** The chats around an app, as the person looking may use them. */
 export type Chats = {
@@ -36,6 +43,8 @@ export type Chats = {
 	/** Starts a chat, in `place` if one may there; none: the person may not start one here. */
 	readonly start?: (name: string, place?: string) => Promise<Chat>;
 	send(chat: Chat, prompt: Prompt, requestId: string): Promise<void>;
+	/** What the model of a chat suggests to hand over for a record, for apps that ask it (`Entity.suggests`). */
+	suggest(chat: Chat, at: PointedAt, language: "en" | "de", signal: AbortSignal): Promise<readonly string[]>;
 	open(chat: Chat): void;
 	/** Adds a model provider; there while no model answers here. */
 	readonly addModel?: () => void;
@@ -208,6 +217,28 @@ function AskPanel(props: {
 		return () => read.abort();
 	}, [only, entity]);
 
+	// A person who writes meanwhile is not held up, and one whose model has no idea sees nothing of it.
+	const [offered, setOffered] = useState<readonly string[]>([]);
+	const [chatHere] = useState(() => chats.here.find(({ id }) => id === to) ?? chats.here[0]);
+	const suggests =
+		only?.field === undefined &&
+		passage === undefined &&
+		entity?.suggests !== undefined &&
+		chats.addModel === undefined;
+	const suggestFor = useRef(chats.suggest);
+	useEffect(() => {
+		if (!suggests || only === undefined || chatHere === undefined) return;
+		const read = new AbortController();
+		suggestFor
+			.current(chatHere, only, i18n.language.startsWith("de") ? "de" : "en", read.signal)
+			.then((tasks) => !read.signal.aborted && setOffered(tasks))
+			// The prompt goes without them.
+			.catch(() => {});
+		return () => read.abort();
+	}, [suggests, only, chatHere, i18n.language]);
+	const asked = useAskedBefore(suggests);
+	const [looksBack, setLooksBack] = useState(false);
+
 	const send = async (said: string) => {
 		if (said.trim() === "" || sending || chats.addModel !== undefined) return;
 		setSending(true);
@@ -219,7 +250,12 @@ function AskPanel(props: {
 			if (to === NEW) started.current = chat;
 			await chats.send(
 				chat,
-				{ at, text: said.trim(), ...(passage === undefined ? {} : { passage }) },
+				{
+					at,
+					text: said.trim(),
+					...(passage === undefined ? {} : { passage }),
+					...(offered.length === 0 ? {} : { offered }),
+				},
 				asking.requestId,
 			);
 			localStorage.setItem(last, chat.id);
@@ -242,8 +278,21 @@ function AskPanel(props: {
 				className="w-80 max-w-[calc(100vw-2rem)] space-y-3 p-3"
 				initialFocus={field}
 			>
-				<div>
-					<p className="font-medium text-sm first-letter:uppercase" id={title}>
+				<div className="relative">
+					{asked.length === 0 ? null : (
+						<Button
+							aria-label={t("ask.learned")}
+							aria-pressed={looksBack}
+							className="absolute -top-1 -right-1 size-7 text-muted-foreground"
+							onClick={() => setLooksBack(!looksBack)}
+							size="icon"
+							title={t("ask.learned")}
+							variant="ghost"
+						>
+							<History className="size-3.5" />
+						</Button>
+					)}
+					<p className="pr-7 font-medium text-sm first-letter:uppercase" id={title}>
 						{about}
 					</p>
 					{name === "" ? null : <p className="truncate text-muted-foreground text-sm">{name}</p>}
@@ -252,6 +301,7 @@ function AskPanel(props: {
 					)}
 				</div>
 				{chats.addModel === undefined ? null : <NoModel add={chats.addModel} onAdd={onClose} />}
+				{looksBack && asked.length > 0 ? <AskedBefore asked={asked} /> : null}
 				<Textarea
 					aria-labelledby={title}
 					maxLength={4_000}
@@ -266,17 +316,18 @@ function AskPanel(props: {
 					rows={3}
 					value={text}
 				/>
-				{text === "" && entity?.prompts !== undefined && first?.field === undefined ? (
+				{text === "" && offered.length > 0 ? (
 					<div className="flex flex-wrap gap-1.5">
-						{entity.prompts.map((prompt) => (
+						{offered.map((prompt) => (
 							<Button
+								className="h-auto min-h-8 max-w-full shrink whitespace-normal rounded-2xl py-1.5 text-left"
 								disabled={sending || chats.addModel !== undefined}
-								key={prompt.en}
-								onClick={() => void send(say(prompt))}
+								key={prompt}
+								onClick={() => void send(prompt)}
 								size="sm"
 								variant="outline"
 							>
-								{say(prompt)}
+								{prompt}
 							</Button>
 						))}
 					</div>

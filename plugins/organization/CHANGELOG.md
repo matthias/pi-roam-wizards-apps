@@ -5,3 +5,4 @@
 ### New
 
 - First release: your organization's name, address, tax details, bank account, logo, brand and prices in one place.
+- Ask suggests up to two tasks that fit the open record. Your chat's model works them out, and they follow what you asked before; you can take entries out of that list.

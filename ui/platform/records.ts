@@ -2,6 +2,7 @@
 
 import type { Entity, Plain, PlainRow } from "../../kit/define.ts";
 import type { ChangeSet, Found, Query, RecordPage, Wanted } from "../../kit/shapes.ts";
+import type { Asked } from "../../kit/suggest.ts";
 
 export interface Records {
 	/** The app the pages belong to. */
@@ -16,6 +17,9 @@ export interface Records {
 	): Promise<{ set: string; entity: string; id: string }>;
 	undo(set: string): Promise<void>;
 	recent(signal?: AbortSignal): Promise<ChangeSet[]>;
+	/** What the person looking asked before, which their suggestions follow. */
+	asked(signal?: AbortSignal): Promise<readonly Asked[]>;
+	forget(id: string): Promise<void>;
 	/** What the app itself works out (`App.looks`). */
 	look<T>(look: string, input?: Record<string, Plain>, signal?: AbortSignal): Promise<T>;
 	/** The file a record's field names. */

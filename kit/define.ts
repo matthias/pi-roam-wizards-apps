@@ -1,4 +1,4 @@
-// What an app is made of: its records, their fields, its actions, the prompts its preview offers. Every part of an app
+// What an app is made of: its records, their fields, its actions, what is suggested for them. Every part of an app
 // (its tables, its agents' tools, its page) is made from one such description. Imports nothing of Pi Roam, so any host
 // loads it.
 
@@ -153,8 +153,8 @@ export type Entity = {
 	 * one that took its place in `now`. Whoever still names the first is given the second.
 	 */
 	readonly became?: { readonly entity: string; readonly was: string; readonly now: string };
-	/** Ready prompts for a selected record. */
-	readonly prompts?: readonly Words[];
+	/** The skill by which the model suggests what to hand over to an agent for a record. */
+	readonly suggests?: string;
 	/** Fills what a new record starts with, for fields `values` leaves out. */
 	start?(tx: Tx, values: Readonly<Record<string, Stored>>): Promise<Readonly<Record<string, Stored>>>;
 	/** Counts the derived fields again, once per transaction and record, after it or a part of it changed. */

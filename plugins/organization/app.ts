@@ -74,6 +74,9 @@ export const organizationApp: App = {
 		"Deine Organisation an einem Ort: Name, Adresse und Steuerdaten, Marke, Preise und eigene Tabellen. Angebote und Rechnungen nehmen sie von hier.",
 	),
 	about: "The organization itself: name, address, tax details, bank account and logo, the currency, tax rates, units and hourly rates its offers and invoices use; its brand (colours, fonts, logos, voice, rules), to follow in whatever is made for it; and its own tables of data.",
+	skills: {
+		"work-with-tables": "evaluating a table, and carrying what it says over to offers, contacts or tasks",
+	},
 	entities: {
 		profile: {
 			label: words("organization", "Organisation"),
@@ -82,7 +85,6 @@ export const organizationApp: App = {
 			single: true,
 			columns: ["name", "address_city", "vat_id"],
 			sort: { field: "name" },
-			prompts: [words("Check that nothing is missing", "Prüfen, ob etwas fehlt")],
 			fields: {
 				name: { type: "text", label: words("Name", "Name"), about: "The legal name." },
 				brand_name: { type: "text", label: words("Brand name", "Markenname") },
@@ -238,7 +240,6 @@ export const organizationApp: App = {
 				const value = String((await tx.get("organization.color", id))?.value ?? "");
 				if (value !== "" && !HEX.test(value)) throw new Refused(`"${value}" is no colour. Write it as #e0531b.`);
 			},
-			prompts: [words("Suggest colours that go with it", "Passende Farben vorschlagen")],
 			fields: {
 				name: { type: "text", label: words("Name", "Name") },
 				value: { type: "text", max: 7, label: words("Colour", "Farbe"), required: true, about: "#e0531b" },
@@ -344,7 +345,6 @@ export const organizationApp: App = {
 			columns: ["title", "text"],
 			sort: { field: "order_index" },
 			start: atTheEnd("organization.voice"),
-			prompts: [words("Put it more clearly", "Klarer formulieren")],
 			fields: {
 				title: { type: "text", max: 80, label: words("Title", "Titel"), required: true },
 				text: { type: "text", long: true, label: words("Text", "Text") },
@@ -382,7 +382,7 @@ export const organizationApp: App = {
 			title: "title",
 			columns: ["title", "about"],
 			sort: { field: "title" },
-			prompts: [words("Say what stands out", "Sagen, was auffällt")],
+			suggests: "work-with-tables",
 			settle: tables.check,
 			fields: {
 				title: { type: "text", label: words("Title", "Titel"), required: true },

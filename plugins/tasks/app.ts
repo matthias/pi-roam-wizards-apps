@@ -69,6 +69,9 @@ export const tasksApp: App = {
 	about: "What is to be done, one list for people and agents. A task may belong to a project and one of its phases.",
 	uses: ["contacts", "projects", "organization"],
 	mention: "task",
+	skills: {
+		"work-on-tasks": "doing a task, preparing it for somebody, or cutting it into steps",
+	},
 	entities: {
 		task: {
 			label: words("task", "Aufgabe"),
@@ -81,11 +84,7 @@ export const tasksApp: App = {
 			title: "title",
 			columns: ["title", "identifier", "status", "assignee_kind", "assignee_id", "project_id"],
 			sort: { field: "updated_at", down: true },
-			prompts: [
-				words("Do this task", "Diese Aufgabe erledigen"),
-				words("Split it into smaller tasks", "In kleinere Aufgaben teilen"),
-				words("Say what is missing to start", "Sagen, was zum Start fehlt"),
-			],
+			suggests: "work-on-tasks",
 			start,
 			settle,
 			fields: {

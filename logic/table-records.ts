@@ -193,7 +193,6 @@ export function tableRecords({ table, column, row, field }: Names) {
 			columns: ["label", "cells"],
 			sort: { field: "order_index" },
 			parent: { entity: table, field },
-			prompts: [words("Fill the empty cells", "Leere Zellen ausfüllen")],
 			fields: {
 				[field]: { type: "ref", to: table, label: words("Table", "Tabelle"), required: true },
 				label: { type: "text", by: "app", label: words("Row", "Zeile"), about: "It is the first cell." },

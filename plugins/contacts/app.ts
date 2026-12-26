@@ -167,6 +167,7 @@ export const contactsApp: App = {
 	uses: ["offers", "invoices", "projects"],
 	mention: "contact",
 	skills: {
+		"work-on-contacts": "looking after a client: following up what is open, preparing a talk, what to offer next",
 		"import-contacts": "customers, suppliers and people from Excel, CSV, an address book, e-mails or documents",
 	},
 	entities: {
@@ -177,11 +178,7 @@ export const contactsApp: App = {
 			title: "display_name",
 			columns: ["display_name", "type", "email", "phone", "address_city"],
 			sort: { field: "display_name" },
-			prompts: [
-				words("Fill in what is missing", "Fehlendes ergänzen"),
-				words("Write an offer", "Angebot schreiben"),
-				words("Find duplicates", "Dubletten suchen"),
-			],
+			suggests: "work-on-contacts",
 			became: { entity: "merged", was: "was", now: "into_id" },
 			start,
 			settle,

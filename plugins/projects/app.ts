@@ -78,6 +78,9 @@ export const projectsApp: App = {
 	about: "Every project of Pi below this place, with its client and phases. A new one is made in Pi (pi__coding__project__make) and is listed here by itself, under its workspace's id; its chats, documents and people are in Pi. What is to be done in it are tasks (tasks.task) with the project's id in project_id and a phase's in phase_id.",
 	uses: ["contacts", "tasks", "time", "organization"],
 	mention: "project",
+	skills: {
+		"work-on-projects": "planning a project from its offer, finding what is late or missing, and reporting on it",
+	},
 	entities: {
 		project: {
 			label: words("project", "Projekt"),
@@ -86,11 +89,7 @@ export const projectsApp: App = {
 			title: "title",
 			columns: ["title", "client_id", "start_date", "end_date", "lead_id"],
 			sort: { field: "title" },
-			prompts: [
-				words("What is the state of this project?", "Wie steht es um dieses Projekt?"),
-				words("Plan its phases", "Die Phasen planen"),
-				words("Which tasks are missing?", "Welche Aufgaben fehlen?"),
-			],
+			suggests: "work-on-projects",
 			settle,
 			liesIn: "pi_place",
 			elsewhere: ({ pi_place }) =>
@@ -157,10 +156,7 @@ export const projectsApp: App = {
 			sort: { field: "order_index" },
 			parent: { entity: "projects.project", field: "project_id" },
 			start: async (tx, { project_id }) => ({ order_index: await last(tx, "projects.phase", project_id) }),
-			prompts: [
-				words("Split it into tasks", "In Aufgaben teilen"),
-				words("Move it by a week", "Um eine Woche verschieben"),
-			],
+			suggests: "work-on-projects",
 			fields: {
 				project_id: PROJECT,
 				title: { ...text("Title", "Titel"), required: true },
@@ -210,10 +206,6 @@ export const projectsApp: App = {
 			sort: { field: "order_index" },
 			parent: { entity: "projects.project", field: "project_id" },
 			start: async (tx, { project_id }) => ({ order_index: await last(tx, "projects.note", project_id) }),
-			prompts: [
-				words("Summarise this note", "Diese Notiz zusammenfassen"),
-				words("Make tasks of it", "Aufgaben daraus machen"),
-			],
 			fields: {
 				project_id: PROJECT,
 				title: text("Title", "Titel"),

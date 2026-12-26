@@ -153,6 +153,10 @@ export const offersApp: App = {
 	about: "Offers to contacts: written as a draft, ready once they are checked, accepted when the client says yes.",
 	uses: ["contacts", "organization"],
 	mention: "offer",
+	skills: {
+		"work-on-offers":
+			"meeting a client's budget, ordering or writing out an offer, variants, following up, and what comes after a yes",
+	},
 	entities: {
 		offer: {
 			label: words("offer", "Angebot"),
@@ -163,12 +167,7 @@ export const offersApp: App = {
 			title: "title",
 			columns: ["title", "offer_number", "recipient_name", "status", "offer_date", "gross"],
 			sort: { field: "offer_date", down: true },
-			prompts: [
-				words("Check it for mistakes", "Auf Fehler prüfen"),
-				words("Improve the texts", "Texte verbessern"),
-				words("Make it cheaper", "Günstiger machen"),
-				words("Write the invoice", "Rechnung schreiben"),
-			],
+			suggests: "work-on-offers",
 			start,
 			settle,
 			document,
@@ -265,7 +264,6 @@ export const offersApp: App = {
 			sort: { field: "order_index" },
 			parent: { entity: "offers.offer", field: "offer_id" },
 			start: blockStart("offers.block", "offers.offer", "offer_id"),
-			prompts: [words("Write this in more detail", "Ausführlicher beschreiben"), words("Shorter", "Kürzer")],
 			fields: {
 				offer_id: { type: "ref", to: "offers.offer", label: words("Offer", "Angebot"), required: true },
 				...BLOCK_FIELDS,

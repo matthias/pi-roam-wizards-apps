@@ -196,6 +196,7 @@ export const invoicesApp: App = {
 	uses: ["contacts", "organization"],
 	mention: "invoice",
 	skills: {
+		"work-on-invoices": "writing an invoice from an offer or hours, checking it against them, and getting it paid",
 		"take-over-invoicing":
 			"going on from another invoicing program: numbers, tax, texts and terms from its last invoices",
 	},
@@ -209,11 +210,7 @@ export const invoicesApp: App = {
 			title: "display_name",
 			columns: ["display_name", "title", "recipient_name", "status", "date", "due_date", "gross"],
 			sort: { field: "date", down: true },
-			prompts: [
-				words("Check it for mistakes", "Auf Fehler prüfen"),
-				words("Improve the texts", "Texte verbessern"),
-				words("Is it paid?", "Ist sie bezahlt?"),
-			],
+			suggests: "work-on-invoices",
 			start,
 			settle,
 			document,
@@ -288,7 +285,6 @@ export const invoicesApp: App = {
 			sort: { field: "order_index" },
 			parent: { entity: "invoices.invoice", field: "invoice_id" },
 			start: blockStart("invoices.block", "invoices.invoice", "invoice_id"),
-			prompts: [words("Write this in more detail", "Ausführlicher beschreiben"), words("Shorter", "Kürzer")],
 			fields: {
 				invoice_id: { type: "ref", to: "invoices.invoice", label: words("Invoice", "Rechnung"), required: true },
 				...BLOCK_FIELDS,

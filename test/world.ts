@@ -13,7 +13,9 @@ import {
 	withAbortSignal,
 } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
+import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
+	ids,
 	type OpenedPage,
 	openPage,
 	owner,
@@ -79,6 +81,8 @@ export async function openWorld(
 	only?: AppName,
 	/** Without a model no agent answers; a list is what it answers, one after the other. */
 	model: boolean | readonly string[] = true,
+	/** With a chat in the place that works with the model. */
+	chat = false,
 ): Promise<World> {
 	let boss: PagePerson | undefined;
 	let made: { workspace: WorkspaceId; path: readonly WorkspaceId[]; things: Record<AppName, ThingId> } | undefined;
@@ -97,8 +101,12 @@ export async function openWorld(
 					ctx,
 				);
 				if (model !== false) {
-					const script = model === true ? {} : { script: model };
-					await testModelProvider(server, { workspace: store.pi, by: boss, ...script }, ctx);
+					const script = model === true ? {} : { script: [...model] };
+					const provider = await testModelProvider(server, { workspace: store.pi, by: boss, ...script }, ctx);
+					if (chat) {
+						const input = { model: { provider, model: ids.model("faux-1"), thinking: "off" } };
+						await store.makeWorkspace({ kind: SessionWorkspace.name, workspace, name: "Chat", input, by }, ctx);
+					}
 				}
 				const things: Partial<Record<AppName, ThingId>> = {};
 				for (const [name, { name: kind }] of Object.entries(KINDS)) {
