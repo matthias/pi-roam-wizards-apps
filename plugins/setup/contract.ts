@@ -30,11 +30,15 @@ export const organizationMessages = setupPlugin.messages(
 		en: {
 			organization: "Organization",
 			setUp: "Set up your organization",
+			name: "Name",
+			nameMissing: "Give the organization a name.",
 			noOrganization: "There is no organization here yet, or none you have a role in.",
 		},
 		de: {
 			organization: "Organisation",
 			setUp: "Organisation einrichten",
+			name: "Name",
+			nameMissing: "Gib der Organisation einen Namen.",
 			noOrganization: "Hier gibt es noch keine Organisation oder keine, in der du eine Rolle hast.",
 		},
 	},

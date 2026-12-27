@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### New
+
+- Another organization: **New Organization** in the menu beside **New**, with apps and records of its own.
+
 ## [0.1.1] - 2026-12-26
 
 ### Changed
