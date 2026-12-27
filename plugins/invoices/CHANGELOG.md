@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- An invoice with logged hours that have no price can no longer be issued. Enter their unit price first.
+
+### Fixed
+
+- The list says "Gross" in English.
+
 ## [0.1.1] - 2026-12-26
 
 ### Changed

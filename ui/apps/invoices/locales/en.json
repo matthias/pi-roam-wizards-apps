@@ -22,7 +22,7 @@
 	"dueDate": "Due date",
 	"content": "Title",
 	"tax": "Tax",
-	"brutto": "Brutto",
+	"brutto": "Gross",
 	"client": "Client",
 	"noClient": "No client",
 	"saving": "Saving...",

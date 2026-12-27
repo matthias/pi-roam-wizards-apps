@@ -496,6 +496,10 @@ describe("time", () => {
 			],
 		);
 		await assert.rejects(bill({ client: id }), /no open billable time/);
+		await company.change("organization", ANN, [
+			{ entity: "profile", id: "only", set: { name: "engrd OG", address_street: "Gasse 1" } },
+		]);
+		await assert.rejects(company.act("invoices", ANN, { action: "issue", id: made.id }), /"Stunden" have no price/);
 		const change = (set: Record<string, string | number>) =>
 			company.change("time", ANN, [{ entity: "entry", id: first, set }]);
 		await change({ notes: "Two sketches" });

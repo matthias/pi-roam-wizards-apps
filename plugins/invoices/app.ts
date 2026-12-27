@@ -106,6 +106,18 @@ async function settle(tx: Tx, id: string): Promise<void> {
 		await tx.update("invoices.invoice", id, next);
 }
 
+/** Refuses logged hours without a price: issued, they count as billed. Hours somebody wrote in by hand may be free. */
+async function checkPriced(tx: Tx, blocks: readonly StoredRow[]): Promise<void> {
+	for (const block of blocks) {
+		if (!counts(block) || Number(block.cost_per_item ?? 0) !== 0) continue;
+		if ((await tx.all("invoices.billed_time", { block_id: block.id })).length === 0) continue;
+		throw new Refused(
+			`The invoice can't be issued yet. The hours in "${block.title}" have no price: enter their unit price, or delete ` +
+				"the position and mark the hours as not billable.",
+		);
+	}
+}
+
 /** What an invoice has to say before anybody may get it. */
 async function checkComplete(tx: Tx, invoice: StoredRow, sender: Sender): Promise<void> {
 	const blocks = await tx.all("invoices.block", { invoice_id: invoice.id });
@@ -117,6 +129,7 @@ async function checkComplete(tx: Tx, invoice: StoredRow, sender: Sender): Promis
 		...(blocks.some(counts) ? [] : ["a position"]),
 	];
 	if (missing.length > 0) throw new Refused(`The invoice can't be issued yet. It needs ${missing.join(", ")}.`);
+	await checkPriced(tx, blocks);
 	if (String(invoice.due_date) < String(invoice.date)) throw new Refused("The invoice is due before its own date.");
 }
 
