@@ -82,6 +82,8 @@ ${PANES} > aside { background: var(--wizards-glass-frame); }
 ${PANES} > main { background: var(--wizards-glass); }
 ${PANES} > main:has(.wizards-app) { background: var(--wizards-glass-page); }
 ${HERE} main main { background: transparent; }
+${HERE} .wizards-band, ${HERE} .wizards-beside:not([data-over]) > aside:not([data-leaving]) { background: transparent; }
+${HERE} .wizards-beside > aside[data-leaving] { background: var(--wizards-glass-page); backdrop-filter: blur(24px); }
 ${HERE} [data-composer-field] { background: var(--wizards-glass-field); }`;
 
 /** Empty while all is as the plugin comes. */
