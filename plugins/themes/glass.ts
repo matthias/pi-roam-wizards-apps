@@ -65,15 +65,15 @@ const PICTURES: Partial<Record<SceneName, { readonly light: Paints; readonly dar
 		light: ["#a5ecf3", "#3fb2d6", "#ff8fa3", "#ffb04f", "#3f8f86"],
 		dark: ["#12527a", "#0b2a4c", "#a2508f", "#d98a35", "#061a26"],
 	},
-	// Sky, grass, hills.
+	// Sky, verge, the color of the evening.
 	road: {
-		light: ["#8ccdf6", "#8fcc68", "#9cc4d8", "#ffab55", "#6f7689"],
-		dark: ["#182052", "#1c4a3a", "#6a4a9e", "#d98a35", "#0b0f1c"],
+		light: ["#7fb2ff", "#86d08a", "#ff86a8", "#ffb347", "#5a5590"],
+		dark: ["#1d1656", "#12565c", "#b43a92", "#e08a3a", "#090718"],
 	},
 	// Space, and the two colors of the game.
 	arcade: {
-		light: ["#cdd6ff", "#6d8bf5", "#f77fb8", "#ff9f45", "#5b56a0"],
-		dark: ["#1a1648", "#2f74b8", "#a8478c", "#d98a35", "#0a0820"],
+		light: ["#c4cdff", "#6d8bf5", "#f77fb8", "#ff9f45", "#4a4590"],
+		dark: ["#1a1450", "#2f7cc4", "#b8459a", "#e08f38", "#070616"],
 	},
 };
 

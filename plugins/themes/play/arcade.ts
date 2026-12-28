@@ -1,8 +1,8 @@
 // The space arcade to play: a ship under the mouse fires at whatever is clicked, and a fleet comes in from above.
 
-import { digitRows, FLEET, pixels, SAUCER, SHIP } from "../scenes/arcade.ts";
-import type { Pen } from "../scenes/kit.ts";
+import { FLEET, FOE, SAUCER, SHIP } from "../scenes/arcade.ts";
 import { blend } from "../scenes/kit.ts";
+import { pixels, write } from "../scenes/pixel.ts";
 import { alpha } from "../tokens.ts";
 import { type Box, chance, type Play, sift } from "./stage.ts";
 
@@ -14,8 +14,8 @@ const PI = [
 	[
 		"..################",
 		".#################",
-		"####oo#####oo#####",
-		"##.#oo#####oo###..",
+		"####ee#####ee#####",
+		"##.#we#####we###..",
 		"#..#############..",
 		"....###....###....",
 		"....###....###....",
@@ -28,8 +28,8 @@ const PI = [
 	[
 		"..################",
 		".#################",
-		"####oo#####oo#####",
-		"##.#oo#####oo###..",
+		"####ee#####ee#####",
+		"##.#we#####we###..",
 		"#..#############..",
 		"....###....###....",
 		"....###....###....",
@@ -40,21 +40,6 @@ const PI = [
 		".###.........###..",
 	],
 ] as const;
-/** Small letters, three bits a row. */
-const GLYPHS: Readonly<Record<string, string>> = {
-	A: "25755",
-	E: "74647",
-	G: "34553",
-	H: "55755",
-	I: "72227",
-	M: "57755",
-	O: "25552",
-	R: "65655",
-	V: "55552",
-	"+": "02720",
-	" ": "00000",
-};
-
 type Foe = {
 	readonly kind: number;
 	readonly place: number;
@@ -86,7 +71,7 @@ export function arcade(): Play {
 	const words: Word[] = [];
 
 	const shipY = () => down - 15;
-	const sizeOf = (foe: Foe) => (foe.kind === 3 ? ([18, 12] as const) : ([10, 8] as const));
+	const sizeOf = (foe: Foe) => (foe.kind === 3 ? ([18, 12] as const) : FOE);
 	const spray = (x: number, y: number, count: number, color: number, power = 26) => {
 		for (let n = 0; n < count; n++) {
 			const way = chance(0, 6.283);
@@ -281,7 +266,13 @@ export function arcade(): Play {
 			const [space, blue, pink] = inks;
 			const strong = (color: string) => (isDark ? blend(color, shine, 0.2) : blend(color, deep, 0.35));
 			const colors = [strong(pink), strong(warm), strong(blue), strong(blend(pink, blue, 0.4))];
-			const light = isDark ? deep : shine;
+			const paints = (color: string) => ({
+				"#": color,
+				o: blend(color, shine, 0.5),
+				"+": blend(color, deep, 0.45),
+				e: deep,
+				w: shine,
+			});
 			const at = (x: number, y: number, picture: readonly string[], paints: Readonly<Record<string, string>>) => {
 				pen.save();
 				pen.translate(Math.round(x), Math.round(y));
@@ -301,9 +292,9 @@ export function arcade(): Play {
 			for (const foe of foes) {
 				const picture = foe.kind === 3 ? PI[pose]! : FLEET[foe.kind]![pose]!;
 				const color = foe.hurt > 0 ? (isDark ? shine : warm) : colors[foe.kind]!;
-				at(foe.x, foe.y, picture, { "#": color, o: light });
+				at(foe.x, foe.y, picture, paints(color));
 			}
-			if (saucer) at(saucer.x, down * 0.07, SAUCER, { "#": colors[0]!, o: colors[1]! });
+			if (saucer) at(saucer.x, down * 0.07, SAUCER, paints(colors[0]!));
 			for (const { x, y } of bombs) {
 				const bend = Math.floor(y / 3) % 2;
 				pen.fillStyle = colors[0]!;
@@ -360,15 +351,4 @@ export function arcade(): Play {
 			pen.restore();
 		},
 	};
-}
-
-function write(pen: Pen, text: string, x: number, y: number, color: string): void {
-	pen.fillStyle = color;
-	[...text].forEach((letter, place) => {
-		const rows = GLYPHS[letter] ? [...GLYPHS[letter]].map(Number) : digitRows(Number(letter));
-		rows.forEach((row, down) => {
-			for (let bit = 0; bit < 3; bit++)
-				if (row & (4 >> bit)) pen.fillRect(Math.round(x) + place * 4 + bit, Math.round(y) + down, 1, 1);
-		});
-	});
 }

@@ -8,7 +8,7 @@
 - High contrast: black and white with outlines, in light and dark.
 - A third style, Pixel: square corners, thick lines, headings in a pixel font and the rest in a fixed-width one.
 - A font for all of Pi, from seven, and the font size from 80 to 125 %. At 100 % the letters of every font look as large as those of Pi's own.
-- Moving backgrounds behind all of Pi: Sky, Snowy mountains, Open sea, Under water, Curvy road, Space arcade, Drift, Lines, Contours, Stars, Waves, Pixels and Characters. You choose how much of them shows through. They stand still if your computer is set to less motion.
+- Moving backgrounds behind all of Pi: Sky, Snowy mountains, Open sea, Under water, Curvy road, Space arcade, Drift, Lines, Contours, Stars, Waves, Pixels and Characters. You choose how much of them shows through. Curvy road and Space arcade look like old arcade games, in large pixels. They all stand still if your computer is set to less motion.
 - Make your own background: kind, colors, speed, density and strength, and Shuffle for another picture.
 - The menu on the sidebar (right click, or a long press on a phone) now has the color mode, colors, style, background, font and font size. What takes room opens beside it, and it stays open while you try things.
 - Over a background the sidebar in the Rounded style is a panel of its own, with the same corners and gaps as the page.
