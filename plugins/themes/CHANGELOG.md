@@ -10,6 +10,8 @@
 - A font for all of Pi, from seven, and the font size from 80 to 125 %.
 - Moving backgrounds behind all of Pi: Sky, Snowy mountains, Open sea, Under water, Curvy road, Space arcade, Drift, Lines, Contours, Stars, Waves, Pixels and Characters. You choose how much of them shows through. They stand still if your computer is set to less motion.
 - Make your own background: kind, colors, speed, density and strength, and Shuffle for another picture.
+- The menu on the sidebar (right click, or a long press on a phone) now has the color mode, colors, style, background, font and font size. It stays open while you try things.
+- Over a background the sidebar in the Rounded style is a panel of its own, with the same corners and gaps as the page.
 
 ## [0.1.1] - 2026-12-26
 

@@ -8,6 +8,7 @@ import { useLayoutEffect, useMemo } from "react";
 import { loadFonts } from "../../ui/platform/fonts.ts";
 import { offerFonts } from "./font-files.ts";
 import { OWN_SHEET } from "./head.ts";
+import { BarMenu } from "./menu.tsx";
 import { messages } from "./messages.ts";
 import {
 	ATTRIBUTE,
@@ -22,6 +23,7 @@ import {
 	REMEMBERED_SHEET,
 	REMEMBERED_STYLE,
 	readableBackgrounds,
+	SECTION,
 	ShowThrough,
 	STYLE_ATTRIBUTE,
 	Style,
@@ -30,13 +32,13 @@ import { PageScene } from "./scene.tsx";
 import { useAskedDark } from "./scheme.ts";
 import { ThemesSection } from "./settings.tsx";
 import { type Chosen, lookOf, PI_SIZE, sceneryOf, sheetOf } from "./sheet.ts";
-import { BarMenu, SidebarExtras } from "./sidebar.tsx";
+import { SidebarExtras } from "./sidebar.tsx";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
 	pageHold(self, LookHold);
 	preferenceSection(self, {
-		name: "wizards-themes",
+		name: SECTION,
 		title: messages.message("themes"),
 		icon: DrawIcon,
 		component: ThemesSection,

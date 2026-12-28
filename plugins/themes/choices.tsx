@@ -3,7 +3,7 @@
 import type { JsonValue, Preference } from "@earendil-works/pi-roam/v1";
 import { CheckIcon, ErrorLine, useAction } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useState } from "react";
 import styles from "./settings.module.css";
 
 type Look<Value> = {
@@ -13,8 +13,9 @@ type Look<Value> = {
 	readonly label: (value: Value) => ReactNode;
 	/** With one the options are cards. */
 	readonly picture?: (value: Value) => ReactNode;
-	/** Cards two in a row, whose pictures say their names themselves. */
-	readonly isWide?: boolean;
+	/** `wide`: cards two in a row, whose pictures say their names themselves; `dots` and `small`: as many in a row as
+	 * fit a menu, the name of the one under the pointer or else the chosen one beside the title. */
+	readonly layout?: "wide" | "dots" | "small";
 	/** Below the options. */
 	readonly children?: ReactNode;
 };
@@ -42,7 +43,7 @@ export function Options<Value extends string | number>({
 	options,
 	label,
 	picture,
-	isWide,
+	layout,
 	children,
 	name,
 	chosen,
@@ -55,7 +56,9 @@ export function Options<Value extends string | number>({
 	readonly error?: string | undefined;
 }) {
 	const id = useId();
-	const cards = isWide ? `${styles.cards} ${styles.wide}` : styles.cards;
+	const cards = layout ? `${styles.cards} ${styles[layout]}` : styles.cards;
+	const isNamedAbove = layout === "dots" || layout === "small";
+	const [pointed, setPointed] = useState<Value>();
 	return (
 		<div
 			aria-labelledby={id}
@@ -67,11 +70,21 @@ export function Options<Value extends string | number>({
 				{icon}
 				{title}
 			</div>
+			{isNamedAbove ? (
+				<span aria-hidden="true" className={styles.shown}>
+					{label(options.find((value) => value === pointed) ?? chosen)}
+				</span>
+			) : null}
 			<div className={picture ? cards : styles.bar}>
 				{options.map((value) => (
-					<label className={picture ? styles.card : styles.part} key={value}>
+					<label
+						className={picture ? styles.card : styles.part}
+						key={value}
+						onPointerEnter={isNamedAbove ? () => setPointed(value) : undefined}
+						onPointerLeave={isNamedAbove ? () => setPointed(undefined) : undefined}
+					>
 						<input
-							aria-label={isWide ? String(label(value)) : undefined}
+							aria-label={layout ? String(label(value)) : undefined}
 							checked={value === chosen}
 							className={styles.input}
 							name={id}
@@ -80,10 +93,12 @@ export function Options<Value extends string | number>({
 							value={value}
 						/>
 						{picture?.(value)}
-						<span className={isWide ? styles.mark : styles.name}>
-							{isWide ? null : label(value)}
-							{picture && value === chosen ? <CheckIcon /> : null}
-						</span>
+						{isNamedAbove ? null : (
+							<span className={layout ? styles.mark : styles.name}>
+								{layout ? null : label(value)}
+								{picture && value === chosen ? <CheckIcon /> : null}
+							</span>
+						)}
 					</label>
 				))}
 			</div>

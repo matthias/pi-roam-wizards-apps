@@ -5,6 +5,7 @@ import { after, it } from "node:test";
 import { readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
 import { DESKTOP } from "@earendil-works/pi-roam/v1/testing";
 import { Look } from "../plugins/themes/preference.ts";
+import { SCENE_NAMES } from "../plugins/themes/scenes.ts";
 import { THEMES, type Theme } from "../plugins/themes/themes.ts";
 import { contrast, deepOf, PI_TOKENS, tokensOf } from "../plugins/themes/tokens.ts";
 import { openWorld, type World } from "./world.ts";
@@ -171,10 +172,28 @@ it("sets the page into the frame, keeps the collapsed sidebar's icons, and has a
 		})()`,
 		);
 
+	/** The same for one of the choices in it. */
+	const choose = (preference: string, value: string, done: string) =>
+		once(
+			`${value} chosen`,
+			`(() => {
+			if (${done}) return true;
+			const name = "${preference.includes(".") ? preference : `wizards.themes.${preference}`}";
+			const input = document.querySelector('[data-wizards-bar-menu] [data-preference-choice="' + name + '"] input[value="${value}"]');
+			if (input) input.click();
+			else ${side}.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 500 }));
+			return false;
+		})()`,
+		);
+	const leave = () =>
+		js(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+
 	await page.open(world!.path("offers"));
 	await once("the app", `document.querySelector(".wizards-app") !== null && ${side} !== null`);
 	assert.equal(await js(top), 0, "Pi's own frame, as picked before");
-	await pick("rounded", `${top} === 8`);
+	await choose("style", "rounded", `${top} === 8`);
+	assert.equal(await js(`${menu} !== null`), true, "the menu stays open");
+	await leave();
 	await once("the menu closed", `${menu} === null`);
 	assert.ok((await js<number>(width)) > 200);
 
@@ -207,7 +226,53 @@ it("sets the page into the frame, keeps the collapsed sidebar's icons, and has a
 
 	await page.open(world!.path("offers"));
 	await once("the same at the next visit", `${side} !== null && ${top} === 8 && ${width} < 80`);
-	await pick("dark", `document.documentElement.dataset.colorScheme === "dark"`);
+	await choose("pi.chrome.theme", "dark", `document.documentElement.dataset.colorScheme === "dark"`);
+	assert.equal(
+		await js(`${menu}.querySelectorAll("canvas").length`),
+		SCENE_NAMES.length,
+		"every background as a picture",
+	);
+	const box = () => js<number>(`${menu}.offsetWidth`);
+	const before = await box();
+	await choose(
+		"background",
+		"sea",
+		`document.querySelector("canvas[data-wizards-scene]")?.dataset.wizardsScene === "sea"`,
+	);
+	const bigger = `Number.parseFloat(getComputedStyle(document.documentElement).fontSize)`;
+	const size = await js<number>(bigger);
+	await once("larger", `(document.querySelector('[data-font-step="1"]').click(), ${bigger} > ${size})`);
+	assert.equal(await box(), before, "it stays as large");
+	await once(
+		"the size as before",
+		`(${bigger} > ${size} && document.querySelector('[data-font-step="-1"]').click(), ${bigger} === ${size})`,
+	);
+	// The sidebar is a sheet of its own over a background, as far from the window's edge as the page.
+	const sheets = await js<string>(
+		`[${side}, ${side}.parentElement.querySelector(":scope > main")].map((e) => [e.getBoundingClientRect().top, innerHeight - e.getBoundingClientRect().bottom, getComputedStyle(e).borderRadius].join()).join("|")`,
+	);
+	assert.equal(sheets.split("|")[0], sheets.split("|")[1]);
+	assert.equal(await js(`${side}.getBoundingClientRect().left`), 8);
+	await choose("background", "off", `document.querySelector("canvas[data-wizards-scene]") === null`);
+	assert.equal(await js(`${side}.getBoundingClientRect().left`), 0, "without one it stays as it was");
+
+	/** Leads to the settings, so it is pressed once. */
+	const go = (what: string) =>
+		once(
+			what,
+			`(document.querySelector('[data-wizards-pick="${what}"]')?.click(), location.search.includes("modal=pi.chrome.me"))`,
+		);
+	await go("make");
+	await once("the form", `document.querySelector("[data-background-maker]") !== null`);
+	await once("the menu gone and the address as before", `${menu} === null && !location.search.includes("/make")`);
+	await js("history.back()");
+	await once("the settings closed", `!location.search.includes("modal=")`);
+	await pick("names", `${menu} !== null`);
+	await go("all");
+	await once(
+		"the settings",
+		`document.querySelector('[role="dialog"] [data-background-make]') !== null && ${menu} === null`,
+	);
 });
 
 it("wears a person's own colors, font, size and background, and all of it again at the next visit", async () => {

@@ -12,7 +12,7 @@ import {
 	VisibilityIcon,
 } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { useId, useMemo, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 import {
 	type BackgroundSettings,
 	backgroundOf,
@@ -29,19 +29,73 @@ import { messages } from "./messages.ts";
 import { Background, Look, OFF, Own, OwnBackgrounds, readableBackgrounds, ShowThrough, Style } from "./preference.ts";
 import { Preview } from "./preview.tsx";
 import { SceneCanvas } from "./scene.tsx";
-import { SCENE_NAMES, type SceneName } from "./scenes.ts";
+import { SCENE_NAMES } from "./scenes.ts";
 import styles from "./settings.module.css";
 import { wholeLook } from "./sheet.ts";
 
 /** How wide the page is taken to be in a card and in the form. */
+const SMALL = 380;
 const CARD = 620;
 const LARGE = 1100;
 
-export function BackgroundSection({ isDark }: { readonly isDark: boolean }) {
+/** Every background to choose from, as still pictures; `children` below them. */
+export function BackgroundChoice({
+	isDark,
+	layout,
+	children,
+}: {
+	readonly isDark: boolean;
+	readonly layout?: "small";
+	readonly children: ReactNode;
+}) {
 	const { t } = useMessages(messages);
 	const [look] = usePreference(Look);
 	const [colors] = usePreference(Own);
 	const [style] = usePreference(Style);
+	const [saved] = usePreference(OwnBackgrounds);
+	const own = useMemo(() => readableBackgrounds(saved), [saved]);
+	const tokens = useMemo(() => wholeLook(look, colors, isDark), [look, colors, isDark]);
+	return (
+		<Choices
+			label={(value) =>
+				own.find(({ id }) => id === value)?.name ?? t(SCENE_NAMES.find((name) => name === value) ?? "off")
+			}
+			layout={layout}
+			options={[OFF, ...SCENE_NAMES, ...own.map(({ id }) => id)]}
+			picture={(value) => {
+				const shown = backgroundOf(value, own);
+				return shown === undefined ? (
+					<Preview className={styles.picture} isDark={isDark} look={look} own={colors} style={style} />
+				) : (
+					<Picture
+						across={layout === "small" ? SMALL : CARD}
+						className={styles.picture}
+						settings={shown}
+						tokens={tokens}
+					/>
+				);
+			}}
+			preference={Background}
+			title={t("background")}
+		>
+			{children}
+		</Choices>
+	);
+}
+
+/** `isAsked`: the menu on the sidebar sent the person here to make one. */
+export function BackgroundSection({
+	isDark,
+	isAsked,
+	onAnswered,
+}: {
+	readonly isDark: boolean;
+	readonly isAsked: boolean;
+	readonly onAnswered: () => void;
+}) {
+	const { t } = useMessages(messages);
+	const [look] = usePreference(Look);
+	const [colors] = usePreference(Own);
 	const [chosen, choose] = usePreference(Background);
 	const [saved, setOwn] = usePreference(OwnBackgrounds);
 	const own = useMemo(() => readableBackgrounds(saved), [saved]);
@@ -55,6 +109,13 @@ export function BackgroundSection({ isDark }: { readonly isDark: boolean }) {
 		const { scene, speed, density, strength } = start;
 		setDraft({ id: uuidv7(), name: "", scene, colors: start.colors, speed, density, strength, seed: newSeed() });
 	};
+	const answer = useEffectEvent(() => {
+		if (own.length < MOST_BACKGROUNDS) make();
+		onAnswered();
+	});
+	useEffect(() => {
+		if (isAsked) answer();
+	}, [isAsked]);
 	const save = async (made: OwnBackground, ctx: Context) => {
 		const isNew = own.every(({ id }) => id !== made.id);
 		await setOwn(isNew ? [...own, made] : own.map((one) => (one.id === made.id ? made : one)), ctx);
@@ -71,22 +132,7 @@ export function BackgroundSection({ isDark }: { readonly isDark: boolean }) {
 	};
 	return (
 		<>
-			<Choices
-				label={(value) =>
-					value === OFF ? t("off") : (own.find(({ id }) => id === value)?.name ?? t(value as SceneName))
-				}
-				options={[OFF, ...SCENE_NAMES, ...own.map(({ id }) => id)]}
-				picture={(value) => {
-					const shown = backgroundOf(value, own);
-					return shown === undefined ? (
-						<Preview className={styles.picture} isDark={isDark} look={look} own={colors} style={style} />
-					) : (
-						<Picture className={styles.picture} settings={shown} tokens={tokens} />
-					);
-				}}
-				preference={Background}
-				title={t("background")}
-			>
+			<BackgroundChoice isDark={isDark}>
 				{draft === undefined ? (
 					<div className={styles.actions}>
 						<Button
@@ -123,7 +169,7 @@ export function BackgroundSection({ isDark }: { readonly isDark: boolean }) {
 						tokens={tokens}
 					/>
 				)}
-			</Choices>
+			</BackgroundChoice>
 			<Choices
 				icon={<VisibilityIcon />}
 				label={(value) => t(value)}
@@ -142,22 +188,18 @@ function Picture({
 	settings,
 	tokens,
 	isMoving = false,
+	across,
 	className,
 }: {
 	readonly settings: BackgroundSettings;
 	readonly tokens: Tokens;
 	readonly isMoving?: boolean;
+	readonly across: number;
 	readonly className: string | undefined;
 }) {
 	const palette: Palette = useMemo(() => paletteOf(settings, tokens), [settings, tokens]);
 	return (
-		<SceneCanvas
-			across={isMoving ? LARGE : CARD}
-			className={className}
-			isMoving={isMoving}
-			palette={palette}
-			settings={settings}
-		/>
+		<SceneCanvas across={across} className={className} isMoving={isMoving} palette={palette} settings={settings} />
 	);
 }
 
@@ -183,12 +225,16 @@ function Maker({
 	const { t } = useMessages(messages);
 	const action = useAction();
 	const id = useId();
+	const place = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		place.current?.scrollIntoView({ block: "nearest" });
+	}, []);
 	const isOwn = draft.colors.length === 3;
 	const change = (more: Partial<OwnBackground>) => onChange({ ...draft, ...more });
 	const named = draft.name.trim() || t(draft.scene);
 	return (
-		<div className={styles.maker} data-background-maker="">
-			<Picture className={styles.stage} isMoving settings={draft} tokens={tokens} />
+		<div className={styles.maker} data-background-maker="" ref={place}>
+			<Picture across={LARGE} className={styles.stage} isMoving settings={draft} tokens={tokens} />
 			<Options
 				chosen={draft.scene}
 				label={(value) => t(value)}
@@ -235,6 +281,7 @@ function Maker({
 						min={0}
 						onChange={({ target }) => change({ [name]: Number(target.value) })}
 						step={5}
+						style={{ "--at": `${draft[name]}%` } as CSSProperties}
 						type="range"
 						value={draft[name]}
 					/>

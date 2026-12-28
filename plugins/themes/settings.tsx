@@ -3,27 +3,39 @@
 
 import { ErrorLine, ShapesIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { Theme as Scheme } from "@earendil-works/pi-roam/v1/web/chrome";
-import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
+import { type PreferenceSectionProps, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { ALargeSmall, Contrast } from "lucide-react";
 import { BackgroundSection } from "./background-settings.tsx";
 import { Choices } from "./choices.tsx";
 import { ColorField } from "./color-field.tsx";
-import { FONT_NAMES, FONTS, type FontName, PIXEL, SIZES } from "./fonts.ts";
+import { facesOf, useFontName } from "./font-choice.tsx";
+import { FONT_NAMES, FONTS, type FontName, SIZES } from "./fonts.ts";
 import { messages } from "./messages.ts";
-import { CHOICES, FontChoice, FontSize, Look, Own, SCHEMES, STYLES, Style, type StyleChoice } from "./preference.ts";
+import {
+	CHOICES,
+	FontChoice,
+	FontSize,
+	Look,
+	MAKE,
+	Own,
+	SCHEMES,
+	STYLES,
+	Style,
+	type StyleChoice,
+} from "./preference.ts";
 import { Preview } from "./preview.tsx";
 import { useAskedDark } from "./scheme.ts";
 import styles from "./settings.module.css";
 import { lookOf } from "./sheet.ts";
 import { useSlowPreference } from "./slow-set.ts";
 
-export function ThemesSection() {
+export function ThemesSection({ piece, onPiece }: PreferenceSectionProps) {
 	const { t } = useMessages(messages);
 	const [look] = usePreference(Look);
 	const [style] = usePreference(Style);
 	const [own, setOwn, problem] = useSlowPreference(Own);
 	const isDark = useAskedDark();
-	const nameOf = (font: FontName) => (font === "style" ? t("fontStyle") : (FONTS[font].title ?? t("fontSystem")));
+	const nameOf = useFontName();
 	return (
 		<div className={styles.section}>
 			<Choices
@@ -80,8 +92,8 @@ export function ThemesSection() {
 			/>
 			<div className={styles.apart}>
 				<Choices
-					isWide
 					label={nameOf}
+					layout="wide"
 					options={FONT_NAMES}
 					picture={(value) => <Sample font={value} name={nameOf(value)} style={style} />}
 					preference={FontChoice}
@@ -96,18 +108,11 @@ export function ThemesSection() {
 				title={t("fontSize")}
 			/>
 			<div className={styles.apart}>
-				<BackgroundSection isDark={isDark} />
+				<BackgroundSection isAsked={piece[0] === MAKE} isDark={isDark} onAnswered={() => onPiece([], "replace")} />
 			</div>
 		</div>
 	);
 }
-
-/** The fonts each style brings. */
-const OF_STYLE: Readonly<Record<StyleChoice, { readonly text: string; readonly heading: string }>> = {
-	pi: { text: '"Niphra Sans", sans-serif', heading: '"Niphra Sans", sans-serif' },
-	rounded: FONTS.geist,
-	pixel: PIXEL,
-};
 
 /** The font's name written in it, and what kind it is. */
 function Sample({
@@ -120,7 +125,7 @@ function Sample({
 	readonly style: StyleChoice;
 }) {
 	const { t } = useMessages(messages);
-	const { text, heading } = font === "style" ? OF_STYLE[style] : FONTS[font];
+	const { text, heading } = facesOf(font, style);
 	const category = font === "style" ? undefined : FONTS[font].category;
 	return (
 		<span className={styles.sample}>

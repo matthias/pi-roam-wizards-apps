@@ -4,7 +4,7 @@ import { type BackgroundSettings, backgroundOf, type OwnBackground } from "./bac
 import { appFonts, FONTS, type FontName, pageFonts, type Size } from "./fonts.ts";
 import { type Glass, glassOf, type Palette, paletteOf, type Through } from "./glass.ts";
 import { type OwnColors, ownSheets } from "./own.ts";
-import { ATTRIBUTE, type Choice, GROUND, type StyleChoice } from "./preference.ts";
+import { ATTRIBUTE, type Choice, GROUND, STYLE_ATTRIBUTE, type StyleChoice } from "./preference.ts";
 import { THEMES, type Theme } from "./themes.ts";
 import { isDark, PI_TOKENS, sheetsOf, type Tokens } from "./tokens.ts";
 
@@ -79,12 +79,28 @@ const glassTokens = ({ tokens, canvas, page, frame, field }: Glass, palette: Pal
  * composer; over a background there is no such color, so they fade out themselves. */
 const LIST = `${HERE} main div:has(> div > [data-transcript-to-end])`;
 
+/** There the sidebar is a sheet of its own beside the page. In the other styles the page lies on one veil, which is the
+ * shadow around it: so it is laid over the sidebar and what is around both once, and not under the page. */
+const ROUNDED = `${HERE}[${STYLE_ATTRIBUTE}="rounded"] ${DESKTOP}`;
+
 /** The page's panes let the background through; what lies on them (menus, dialogs, cards) stays as it is. */
 const GLASS_CSS = `${HERE} body, ${HERE} [data-frame], ${PANES}, ${HERE} .wizards-app { background: transparent; }
 ${HERE} [data-frame]:not(:has(${DESKTOP})) { background: var(--wizards-glass); }
-${PANES} > aside { background: var(--wizards-glass-frame); }
+${HERE} [data-frame] { overflow: clip; }
+${PANES} > aside { position: relative; z-index: 1; background: transparent; }
+${PANES} > main { box-shadow: 0 0 0 100vmax var(--wizards-glass-frame); }
 ${PANES} > main { background: var(--wizards-glass); }
 ${PANES} > main:has(.wizards-app) { background: var(--wizards-glass-page); }
+${ROUNDED} > aside {
+	margin: var(--wizards-gap) 0 var(--wizards-gap) var(--wizards-gap);
+	padding-block-start: 0;
+	border-radius: 0.875rem;
+	background: var(--wizards-glass-frame);
+}
+${ROUNDED} > :is(aside, main) { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.06); }
+${ROUNDED} > main { margin-inline-start: var(--wizards-gap); }
+${ROUNDED} > [data-coding-splitter] { margin-inline-start: calc(var(--wizards-gap) / 2); margin-block: calc(var(--wizards-gap) + 0.875rem); }
+${ROUNDED} > [data-coding-splitter] + main { margin-inline-start: calc(var(--wizards-gap) / 2 - 1px); }
 ${HERE} main main, ${HERE} main :is([data-coding-strip], [data-top-band]) { background: transparent; }
 ${HERE} .wizards-band, ${HERE} .wizards-beside:not([data-over]) > aside:not([data-leaving]) { background: transparent; }
 ${HERE} .wizards-beside > aside[data-leaving] { background: var(--wizards-glass-page); backdrop-filter: blur(24px); }

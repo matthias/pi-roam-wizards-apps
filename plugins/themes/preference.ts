@@ -106,6 +106,10 @@ export const ShowThrough = themesPlugin.preference<Through>("show-through", {
 	default: "medium",
 });
 
+/** The section of the settings, and the place in it where a background is made: `?modal=pi.chrome.me/wizards-themes/make`. */
+export const SECTION = "wizards-themes";
+export const MAKE = "make";
+
 export const REMEMBERED_STYLE = themesPlugin.id("remembered-style");
 
 export const STYLE_ATTRIBUTE = "data-wizards-style";
