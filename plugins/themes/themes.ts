@@ -12,10 +12,21 @@ export type Colors = {
 /** Either a light and a dark page in a tint, or one `ground`: a page in the color itself, whose dark is worked out from
  * it (`deepOf` in `tokens.ts`). */
 export type Theme =
-	| { readonly light: Colors; readonly dark: Colors; readonly ground?: undefined }
+	| {
+			readonly light: Colors;
+			readonly dark: Colors;
+			/** Outlines where other themes fill. */
+			readonly isOutlined?: boolean;
+			readonly ground?: undefined;
+	  }
 	| { readonly ground: Colors };
 
 export const THEMES = {
+	contrast: {
+		light: { accent: "#000000", background: "#ffffff", text: "#000000" },
+		dark: { accent: "#ffffff", background: "#000000", text: "#ffffff" },
+		isOutlined: true,
+	},
 	cobalt: {
 		ground: { accent: "#fd6d3b", background: "#102f7f", text: "#f1f5fe" },
 	},

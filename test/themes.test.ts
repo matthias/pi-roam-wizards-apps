@@ -209,3 +209,84 @@ it("sets the page into the frame, keeps the collapsed sidebar's icons, and has a
 	await once("the same at the next visit", `${side} !== null && ${top} === 8 && ${width} < 80`);
 	await pick("dark", `document.documentElement.dataset.colorScheme === "dark"`);
 });
+
+it("wears a person's own colors, font, size and background, and all of it again at the next visit", async () => {
+	world ??= await openWorld(DESKTOP);
+	const { page } = world;
+	const js = <T>(code: string) => page.browser.evaluate<T>(code);
+	const once = async (what: string, code: string) => {
+		for (const end = Date.now() + 20_000; !(await js(code)); await new Promise((done) => setTimeout(done, 100)))
+			if (Date.now() > end) throw new Error(`never: ${what}\n${await js("document.body.innerText")}`);
+	};
+	const pick = (preference: string, value: string, done: string) =>
+		once(
+			`${value} picked`,
+			`(() => {
+			const input = document.querySelector('[data-preference-choice="wizards.themes.${preference}"] input[value="${value}"]');
+			if (input?.checked && ${done}) return true;
+			if (input && !input.checked) input.click();
+			return false;
+		})()`,
+		);
+	const write = (field: string, text: string) =>
+		js(`(() => {
+		const input = document.querySelector(${JSON.stringify(field)});
+		Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, ${JSON.stringify(text)});
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+	})()`);
+	const press = (mark: string) => once(mark, `(document.querySelector("[${mark}]")?.click(), true)`);
+	const root = "document.documentElement";
+	const token = (name: string) => `getComputedStyle(${root}).getPropertyValue("--semantic-color-${name}")`;
+	const scene = `document.querySelector("canvas[data-wizards-scene]")`;
+	const written = '[data-color-field="Background color"] input:not([type="color"])';
+	const mine = `document.querySelectorAll('[data-preference-choice="wizards.themes.background"] input').length`;
+	const settings = `${world.path("offers")}?modal=pi.chrome.me/wizards-themes`;
+
+	await page.open(settings);
+	await once("the cards", `${mine} > 0`);
+	assert.equal(await js(`${scene} === null`), true, "no background until one is chosen");
+	await once(
+		"light",
+		`(document.querySelector('[data-preference-choice="pi.chrome.theme"] input[value="light"]').click(), ${root}.dataset.colorScheme === "light")`,
+	);
+	const shipped = await js<number>(mine);
+	await pick("look", "own", `document.querySelector('${written}') !== null`);
+	await write(written, "hsl(150, 50%, 12%)");
+	await once("the page in it", `${token("background-canvas")} === "#0f2e1f"`);
+	await once("a dark page", `${root}.dataset.colorScheme === "dark"`);
+	await write(written, "green-ish");
+	await once(
+		"what a color looks like",
+		`document.querySelector('${written}').getAttribute("aria-invalid") === "true"`,
+	);
+	assert.equal(await js(token("background-canvas")), "#0f2e1f", "what is no color changes nothing");
+
+	const size = `Number.parseFloat(getComputedStyle(${root}).fontSize)`;
+	const before = await js<number>(size);
+	await pick("font-size", "125", `Math.abs(${size} - ${before * 1.25}) < 0.1`);
+	await pick("font", "fira-mono", `getComputedStyle(document.body).fontFamily.includes("Fira Mono")`);
+	await once("its file", `document.fonts.check('16px "Fira Mono"')`);
+
+	await pick("background", "waves", `${scene}?.dataset.wizardsScene === "waves"`);
+	assert.equal(await js(`getComputedStyle(${scene}).pointerEvents`), "none");
+	await press("data-background-make");
+	await once("the form", `document.querySelector("[data-background-maker]") !== null`);
+	await js(`document.querySelector('[data-background-maker] input[value="pixels"]').click()`);
+	await press("data-background-save");
+	await once("the own one, chosen", `${mine} === ${shipped + 1} && ${scene}?.dataset.wizardsScene === "pixels"`);
+
+	await page.open(settings);
+	await once("the background again", `${scene}?.dataset.wizardsScene === "pixels"`);
+	assert.equal(await js(token("background-canvas")), "#0f2e1f");
+	assert.ok(Math.abs((await js<number>(size)) - before * 1.25) < 0.1);
+	await once("the own one", `${mine} === ${shipped + 1}`);
+	await press("data-background-edit");
+	await once("the form", `document.querySelector("[data-background-remove]") !== null`);
+	await press("data-background-remove");
+	await once(
+		"gone",
+		`([...document.querySelectorAll("button")].filter((one) => one.textContent.trim() === "Delete").at(-1)?.click(), ${mine} === ${shipped} && ${scene} === null)`,
+	);
+	await pick("look", "contrast", `${root}.dataset.wizardsTheme === "contrast"`);
+	await pick("style", "pixel", `${root}.dataset.wizardsStyle === "pixel"`);
+});

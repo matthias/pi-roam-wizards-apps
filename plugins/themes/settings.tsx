@@ -1,101 +1,135 @@
-// The section of a person's settings for the themes: every theme as a small picture of the page in it, then Pi Roam's
-// own light and dark, and the style.
+// The section of a person's settings for the themes: every theme as a small picture of the page in it, the colors of
+// their own, Pi Roam's own light and dark, the style, the font and the background.
 
-import type { Preference } from "@earendil-works/pi-roam/v1";
-import { CheckIcon, ErrorLine, ShapesIcon, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { ErrorLine, ShapesIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { Theme as Scheme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { Contrast } from "lucide-react";
-import { type ReactNode, useId, useSyncExternalStore } from "react";
+import { ALargeSmall, Contrast } from "lucide-react";
+import { BackgroundSection } from "./background-settings.tsx";
+import { Choices } from "./choices.tsx";
+import { ColorField } from "./color-field.tsx";
+import { FONT_NAMES, FONTS, type FontName, PIXEL, SIZES } from "./fonts.ts";
 import { messages } from "./messages.ts";
-import { CHOICES, type Choice, Look, SCHEMES, STYLES, Style, type StyleChoice } from "./preference.ts";
+import { CHOICES, FontChoice, FontSize, Look, Own, SCHEMES, STYLES, Style, type StyleChoice } from "./preference.ts";
 import { Preview } from "./preview.tsx";
+import { useAskedDark } from "./scheme.ts";
 import styles from "./settings.module.css";
-
-const NIGHT = "(prefers-color-scheme: dark)";
-const onNight = (changed: () => void) => {
-	const night = window.matchMedia(NIGHT);
-	night.addEventListener("change", changed);
-	return () => night.removeEventListener("change", changed);
-};
+import { lookOf } from "./sheet.ts";
+import { useSlowPreference } from "./slow-set.ts";
 
 export function ThemesSection() {
 	const { t } = useMessages(messages);
-	const [scheme] = usePreference(Scheme);
+	const [look] = usePreference(Look);
 	const [style] = usePreference(Style);
-	const isNight = useSyncExternalStore(onNight, () => window.matchMedia(NIGHT).matches);
-	// What the person asked for, not what the page is in: a theme in a color of its own puts the page in the scheme it needs.
-	const isDark = scheme === "system" ? isNight : scheme === "dark";
+	const [own, setOwn, problem] = useSlowPreference(Own);
+	const isDark = useAskedDark();
+	const nameOf = (font: FontName) => (font === "style" ? t("fontStyle") : (FONTS[font].title ?? t("fontSystem")));
 	return (
 		<div className={styles.section}>
 			<Choices
+				label={(value) => t(value)}
 				options={CHOICES}
-				picture={(look) => <Preview className={styles.picture} isDark={isDark} look={look} style={style} />}
+				picture={(value) => (
+					<Preview className={styles.picture} isDark={isDark} look={value} own={own} style={style} />
+				)}
 				preference={Look}
 				title={t("colors")}
-			/>
+			>
+				{look === "own" ? (
+					<div className={styles.fields}>
+						<ColorField label={t("mainColor")} onChange={(main) => setOwn({ ...own, main })} value={own.main} />
+						<ColorField
+							fallback={{
+								color: lookOf("own", { ...own, ground: "" }).sheets[isDark ? 1 : 0][
+									"semantic-color-background-canvas"
+								]!,
+								text: t("groundNone"),
+							}}
+							label={t("groundColor")}
+							onChange={(ground) => setOwn({ ...own, ground })}
+							value={own.ground}
+						/>
+						<ColorField
+							fallback={{
+								color: lookOf("own", { ...own, text: "" }).sheets[isDark ? 1 : 0][
+									"semantic-color-text-primary"
+								]!,
+								text: t("textNone"),
+							}}
+							label={t("textColor")}
+							onChange={(text) => setOwn({ ...own, text })}
+							value={own.text}
+						/>
+						<ErrorLine text={problem} />
+					</div>
+				) : null}
+			</Choices>
 			<Choices
 				icon={<Contrast aria-hidden="true" size={20} strokeWidth={1.75} />}
+				label={(value) => t(value)}
 				options={SCHEMES}
 				preference={Scheme}
 				title={t("scheme")}
 			/>
-			<Choices icon={<ShapesIcon />} options={STYLES} preference={Style} title={t("style")} />
+			<Choices
+				icon={<ShapesIcon />}
+				label={(value) => t(value)}
+				options={STYLES}
+				preference={Style}
+				title={t("style")}
+			/>
+			<div className={styles.apart}>
+				<Choices
+					isWide
+					label={nameOf}
+					options={FONT_NAMES}
+					picture={(value) => <Sample font={value} name={nameOf(value)} style={style} />}
+					preference={FontChoice}
+					title={t("font")}
+				/>
+			</div>
+			<Choices
+				icon={<ALargeSmall aria-hidden="true" size={20} strokeWidth={1.75} />}
+				label={(value) => `${value} %`}
+				options={SIZES}
+				preference={FontSize}
+				title={t("fontSize")}
+			/>
+			<div className={styles.apart}>
+				<BackgroundSection isDark={isDark} />
+			</div>
 		</div>
 	);
 }
 
-type Option = Choice | StyleChoice | (typeof SCHEMES)[number];
+/** The fonts each style brings. */
+const OF_STYLE: Readonly<Record<StyleChoice, { readonly text: string; readonly heading: string }>> = {
+	pi: { text: '"Niphra Sans", sans-serif', heading: '"Niphra Sans", sans-serif' },
+	rounded: FONTS.geist,
+	pixel: PIXEL,
+};
 
-/** One preference as radio buttons: cards with a `picture` each, else the parts of one bar beside the title. */
-function Choices<Value extends Option>({
-	title,
-	icon,
-	preference,
-	options,
-	picture,
+/** The font's name written in it, and what kind it is. */
+function Sample({
+	font,
+	name,
+	style,
 }: {
-	readonly title: string;
-	readonly icon?: ReactNode;
-	readonly preference: Preference<Value>;
-	readonly options: readonly Value[];
-	readonly picture?: (value: Value) => ReactNode;
+	readonly font: FontName;
+	readonly name: string;
+	readonly style: StyleChoice;
 }) {
 	const { t } = useMessages(messages);
-	const [chosen, set] = usePreference(preference);
-	const action = useAction();
-	const id = useId();
+	const { text, heading } = font === "style" ? OF_STYLE[style] : FONTS[font];
+	const category = font === "style" ? undefined : FONTS[font].category;
 	return (
-		<div
-			aria-labelledby={id}
-			className={picture ? styles.gallery : styles.row}
-			data-preference-choice={preference.name}
-			role="radiogroup"
-		>
-			<div className={styles.title} id={id}>
-				{icon}
-				{title}
-			</div>
-			<div className={picture ? styles.cards : styles.bar}>
-				{options.map((value) => (
-					<label className={picture ? styles.card : styles.part} key={value}>
-						<input
-							checked={value === chosen}
-							className={styles.input}
-							name={id}
-							onChange={() => void action.overlap((ctx) => set(value, ctx))}
-							type="radio"
-							value={value}
-						/>
-						{picture?.(value)}
-						<span className={styles.name}>
-							{t(value as Option)}
-							{picture && value === chosen ? <CheckIcon /> : null}
-						</span>
-					</label>
-				))}
-			</div>
-			<ErrorLine text={action.error} />
-		</div>
+		<span className={styles.sample}>
+			<span className={styles.sampleName} style={{ fontFamily: heading }}>
+				{name}
+			</span>
+			<span className={styles.sampleText} style={{ fontFamily: text }}>
+				Aa Bb 123 {category === undefined || category === "system" ? "" : t(category)}
+			</span>
+		</span>
 	);
 }

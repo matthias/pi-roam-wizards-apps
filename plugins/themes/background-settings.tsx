@@ -1,0 +1,291 @@
+// The moving background in the settings: the ones that come with the plugin, a person's own, and the form to make one.
+
+import { Button, Input } from "@earendil-works/elanor-react";
+import { type Context, uuidv7 } from "@earendil-works/pi-roam/v1";
+import {
+	AddIcon,
+	ConfirmPopover,
+	EditIcon,
+	RefreshIcon,
+	useAction,
+	useMessages,
+	VisibilityIcon,
+} from "@earendil-works/pi-roam/v1/web";
+import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
+import { useId, useMemo, useState } from "react";
+import {
+	type BackgroundSettings,
+	backgroundOf,
+	LONGEST_NAME,
+	MOST_BACKGROUNDS,
+	newSeed,
+	type OwnBackground,
+	SHIPPED,
+} from "./backgrounds.ts";
+import { Choices, Options } from "./choices.tsx";
+import { ColorField } from "./color-field.tsx";
+import { type Palette, paletteOf, THROUGH } from "./glass.ts";
+import { messages } from "./messages.ts";
+import { Background, Look, OFF, Own, OwnBackgrounds, ShowThrough, Style } from "./preference.ts";
+import { Preview } from "./preview.tsx";
+import { SceneCanvas } from "./scene.tsx";
+import { SCENE_NAMES, type SceneName } from "./scenes.ts";
+import styles from "./settings.module.css";
+import { wholeLook } from "./sheet.ts";
+
+/** How wide the page is taken to be in a card and in the form. */
+const CARD = 620;
+const LARGE = 1100;
+
+export function BackgroundSection({ isDark }: { readonly isDark: boolean }) {
+	const { t } = useMessages(messages);
+	const [look] = usePreference(Look);
+	const [colors] = usePreference(Own);
+	const [style] = usePreference(Style);
+	const [chosen, choose] = usePreference(Background);
+	const [own, setOwn] = usePreference(OwnBackgrounds);
+	/** What is being made or changed. */
+	const [draft, setDraft] = useState<OwnBackground>();
+	const tokens = useMemo(() => wholeLook(look, colors, isDark), [look, colors, isDark]);
+	const settings = backgroundOf(chosen, own);
+	const mine = own.find(({ id }) => id === chosen);
+	const make = () => {
+		const start = settings ?? SHIPPED.drift;
+		const { scene, speed, density, strength } = start;
+		setDraft({ id: uuidv7(), name: "", scene, colors: start.colors, speed, density, strength, seed: newSeed() });
+	};
+	const save = async (made: OwnBackground, ctx: Context) => {
+		const isNew = own.every(({ id }) => id !== made.id);
+		await setOwn(isNew ? [...own, made] : own.map((one) => (one.id === made.id ? made : one)), ctx);
+		await choose(made.id, ctx);
+		setDraft(undefined);
+	};
+	const remove = async (gone: OwnBackground, ctx: Context) => {
+		if (chosen === gone.id) await choose(OFF, ctx);
+		await setOwn(
+			own.filter(({ id }) => id !== gone.id),
+			ctx,
+		);
+		setDraft(undefined);
+	};
+	return (
+		<>
+			<Choices
+				label={(value) =>
+					value === OFF ? t("off") : (own.find(({ id }) => id === value)?.name ?? t(value as SceneName))
+				}
+				options={[OFF, ...SCENE_NAMES, ...own.map(({ id }) => id)]}
+				picture={(value) => {
+					const shown = backgroundOf(value, own);
+					return shown === undefined ? (
+						<Preview className={styles.picture} isDark={isDark} look={look} own={colors} style={style} />
+					) : (
+						<Picture className={styles.picture} settings={shown} tokens={tokens} />
+					);
+				}}
+				preference={Background}
+				title={t("background")}
+			>
+				{draft === undefined ? (
+					<div className={styles.actions}>
+						<Button
+							data-background-make=""
+							disabled={own.length >= MOST_BACKGROUNDS}
+							hierarchy="secondary"
+							iconStart={<AddIcon />}
+							onClick={make}
+						>
+							{t("make")}
+						</Button>
+						{mine ? (
+							<Button
+								data-background-edit=""
+								hierarchy="secondary"
+								iconStart={<EditIcon />}
+								onClick={() => setDraft(mine)}
+							>
+								{t("edit")}
+							</Button>
+						) : null}
+						{own.length >= MOST_BACKGROUNDS ? (
+							<span className={styles.note}>{t("full", MOST_BACKGROUNDS)}</span>
+						) : null}
+					</div>
+				) : (
+					<Maker
+						draft={draft}
+						isNew={own.every(({ id }) => id !== draft.id)}
+						onChange={setDraft}
+						onClose={() => setDraft(undefined)}
+						onRemove={remove}
+						onSave={save}
+						tokens={tokens}
+					/>
+				)}
+			</Choices>
+			<Choices
+				icon={<VisibilityIcon />}
+				label={(value) => t(value)}
+				options={THROUGH}
+				preference={ShowThrough}
+				title={t("through")}
+			/>
+		</>
+	);
+}
+
+type Tokens = Parameters<typeof paletteOf>[1];
+
+/** A still picture; `isMoving` for the one being made. */
+function Picture({
+	settings,
+	tokens,
+	isMoving = false,
+	className,
+}: {
+	readonly settings: BackgroundSettings;
+	readonly tokens: Tokens;
+	readonly isMoving?: boolean;
+	readonly className: string | undefined;
+}) {
+	const palette: Palette = useMemo(() => paletteOf(settings, tokens), [settings, tokens]);
+	return (
+		<SceneCanvas
+			across={isMoving ? LARGE : CARD}
+			className={className}
+			isMoving={isMoving}
+			palette={palette}
+			settings={settings}
+		/>
+	);
+}
+
+const SLIDERS = ["speed", "density", "strength"] as const;
+
+function Maker({
+	draft,
+	isNew,
+	tokens,
+	onChange,
+	onClose,
+	onSave,
+	onRemove,
+}: {
+	readonly draft: OwnBackground;
+	readonly isNew: boolean;
+	readonly tokens: Tokens;
+	readonly onChange: (draft: OwnBackground) => void;
+	readonly onClose: () => void;
+	readonly onSave: (draft: OwnBackground, ctx: Context) => Promise<void>;
+	readonly onRemove: (draft: OwnBackground, ctx: Context) => Promise<void>;
+}) {
+	const { t } = useMessages(messages);
+	const action = useAction();
+	const id = useId();
+	const isOwn = draft.colors.length === 3;
+	const change = (more: Partial<OwnBackground>) => onChange({ ...draft, ...more });
+	const named = draft.name.trim() || t(draft.scene);
+	return (
+		<div className={styles.maker} data-background-maker="">
+			<Picture className={styles.stage} isMoving settings={draft} tokens={tokens} />
+			<Options
+				chosen={draft.scene}
+				label={(value) => t(value)}
+				name="scene"
+				onPick={(scene) => change({ scene })}
+				options={SCENE_NAMES}
+				title={t("kind")}
+			/>
+			<Options
+				chosen={isOwn ? "three" : "ofTheme"}
+				label={(value) => t(value)}
+				name="scene-colors"
+				onPick={(value) =>
+					change({ colors: value === "three" ? [...paletteOf({ ...draft, colors: [] }, tokens).inks] : [] })
+				}
+				options={["ofTheme", "three"] as const}
+				title={t("sceneColors")}
+			/>
+			{isOwn ? (
+				<div className={styles.fields}>
+					{draft.colors.map((color, at) => (
+						<ColorField
+							// biome-ignore lint/suspicious/noArrayIndexKey: always the same three places
+							key={at}
+							label={t("colorNumber", at + 1)}
+							onChange={(next) =>
+								change({ colors: draft.colors.map((one, place) => (place === at ? next : one)) })
+							}
+							value={color}
+						/>
+					))}
+				</div>
+			) : null}
+			{SLIDERS.map((name) => (
+				<div className={styles.row} key={name}>
+					<label className={styles.title} htmlFor={`${id}-${name}`}>
+						{t(name)}
+					</label>
+					<input
+						className={styles.slider}
+						data-slider={name}
+						id={`${id}-${name}`}
+						max={100}
+						min={0}
+						onChange={({ target }) => change({ [name]: Number(target.value) })}
+						step={5}
+						type="range"
+						value={draft[name]}
+					/>
+				</div>
+			))}
+			<div className={styles.row}>
+				<label className={styles.title} htmlFor={`${id}-name`}>
+					{t("name")}
+				</label>
+				<Input
+					id={`${id}-name`}
+					maxLength={LONGEST_NAME}
+					onValueChange={(name: string) => change({ name })}
+					placeholder={t(draft.scene)}
+					value={draft.name}
+				/>
+			</div>
+			<div className={styles.actions}>
+				<Button
+					data-background-save=""
+					hierarchy="primary"
+					onClick={() => void action.run((ctx) => onSave({ ...draft, name: named }, ctx))}
+					pending={action.pending}
+				>
+					{t("save")}
+				</Button>
+				<Button
+					data-background-shuffle=""
+					hierarchy="secondary"
+					iconStart={<RefreshIcon />}
+					onClick={() => change({ seed: newSeed() })}
+				>
+					{t("shuffle")}
+				</Button>
+				<Button hierarchy="tertiary" onClick={onClose}>
+					{t("cancel")}
+				</Button>
+				{isNew ? null : (
+					<ConfirmPopover
+						act={t("remove")}
+						onConfirm={(ctx) => onRemove(draft, ctx)}
+						text={t("removeWhat")}
+						title={t("removeAsk", named)}
+						trigger={
+							<Button className={styles.last} data-background-remove="" hierarchy="tertiary" semantic="negative">
+								{t("remove")}
+							</Button>
+						}
+					/>
+				)}
+			</div>
+			{action.error ? <div className={styles.problem}>{action.error}</div> : null}
+		</div>
+	);
+}

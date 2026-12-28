@@ -90,6 +90,11 @@
 }
 
 .picture {
+	aspect-ratio: 180 / 112;
+}
+
+.picture,
+.sample {
 	display: block;
 	inline-size: 100%;
 	border-radius: var(--semantic-dimension-radius-large);
@@ -112,13 +117,172 @@
 	block-size: 1rem;
 }
 
+.wide {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sample {
+	display: grid;
+	gap: 0.125rem;
+	padding: var(--semantic-dimension-space-padding-medium);
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-primary);
+	font-weight: 400;
+	text-align: start;
+}
+
+.sampleName {
+	overflow: hidden;
+	font-size: 1.125rem;
+	line-height: 1.5rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sampleText {
+	color: var(--semantic-color-text-secondary);
+	font-size: 0.8125rem;
+	line-height: 1.25rem;
+}
+
+.mark svg {
+	position: absolute;
+	inset-block-start: var(--semantic-dimension-space-padding-medium);
+	inset-inline-end: var(--semantic-dimension-space-padding-medium);
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+}
+
+/* A gallery below rows: a line between them. */
+.apart > .gallery {
+	padding-block-start: var(--semantic-dimension-space-padding-large);
+	border-block-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding-block-start: var(--semantic-dimension-space-padding-small);
+}
+
+.last {
+	margin-inline-start: auto;
+}
+
+.note {
+	color: var(--semantic-color-text-secondary);
+}
+
+.fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+	gap: 0 var(--semantic-dimension-space-gap-medium);
+	padding-block-start: var(--semantic-dimension-space-padding-small);
+}
+
+.field {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	align-content: start;
+	min-inline-size: 0;
+}
+
+.fieldTitle {
+	color: var(--semantic-color-text-secondary);
+}
+
+.color {
+	position: relative;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.swatch {
+	inline-size: 2.75rem;
+	block-size: 100%;
+	min-block-size: 2.25rem;
+	padding: 0;
+	overflow: hidden;
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-primary);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: none;
+	cursor: pointer;
+}
+
+.swatch::-webkit-color-swatch-wrapper {
+	padding: 0;
+}
+
+.swatch::-webkit-color-swatch {
+	border: 0;
+	border-radius: 0;
+}
+
+.swatch::-moz-color-swatch {
+	border: 0;
+	border-radius: 0;
+}
+
+.clear {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	margin-block: auto;
+}
+
+/* Its room is kept, so nothing moves when it has something to say. */
+.problem {
+	min-block-size: 2.5rem;
+	color: var(--semantic-color-text-negative);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.maker {
+	display: grid;
+	padding: var(--semantic-dimension-space-padding-medium);
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: calc(var(--semantic-dimension-radius-large) + var(--semantic-dimension-space-padding-medium));
+}
+
+.stage {
+	display: block;
+	inline-size: 100%;
+	aspect-ratio: 5 / 2;
+	margin-block-end: var(--semantic-dimension-space-padding-small);
+	border-radius: var(--semantic-dimension-radius-large);
+}
+
+.maker .row:has(.slider),
+.maker .stage + .row {
+	border-block-start: 0;
+}
+
+.maker .row {
+	padding-block: var(--semantic-dimension-space-padding-small);
+}
+
+.maker .bar {
+	grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+	grid-auto-flow: row;
+}
+
+.slider {
+	inline-size: 100%;
+	min-block-size: 1.5rem;
+	margin: 0;
+	accent-color: var(--semantic-color-background-fill-selected);
+}
+
 .card:has(:checked),
 .part:has(:checked) {
 	color: var(--semantic-color-text-primary);
 	font-weight: var(--semantic-font-weight-ui-selected);
 }
 
-.card:has(:checked) .picture {
+.card:has(:checked) :is(.picture, .sample) {
 	outline: var(--semantic-dimension-border-width-medium) solid var(--semantic-color-background-fill-selected);
 	outline-offset: 2px;
 }
@@ -133,7 +297,7 @@
 		0 1px 3px rgb(0 0 0 / 0.14);
 }
 
-.card:has(:focus-visible) .picture,
+.card:has(:focus-visible) :is(.picture, .sample),
 .part:has(:focus-visible) {
 	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
 	outline-offset: 2px;
@@ -146,7 +310,7 @@
 		color: var(--semantic-color-text-primary);
 	}
 
-	.card:not(:has(:checked), :has(:focus-visible)):hover .picture {
+	.card:not(:has(:checked), :has(:focus-visible)):hover :is(.picture, .sample) {
 		outline-color: var(--semantic-color-border-primary);
 	}
 }
@@ -170,6 +334,10 @@
 @container (width < 34rem) {
 	.cards {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.wide {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.row {

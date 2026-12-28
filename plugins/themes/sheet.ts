@@ -1,0 +1,119 @@
+// The style sheet of what is a person's own: their colors, font and size, and the page as glass over a moving background.
+
+import { type BackgroundSettings, backgroundOf, type OwnBackground } from "./backgrounds.ts";
+import { appFonts, FONTS, type FontName, pageFonts, type Size } from "./fonts.ts";
+import { type Glass, glassOf, type Palette, paletteOf, type Through } from "./glass.ts";
+import { type OwnColors, ownSheets } from "./own.ts";
+import { ATTRIBUTE, type Choice, GROUND, type StyleChoice } from "./preference.ts";
+import { THEMES, type Theme } from "./themes.ts";
+import { isDark, PI_TOKENS, sheetsOf, type Tokens } from "./tokens.ts";
+
+export type Chosen = {
+	readonly look: Choice;
+	readonly own: OwnColors;
+	readonly style: StyleChoice;
+	readonly font: FontName;
+	readonly size: Size;
+	readonly background: string;
+	readonly ownBackgrounds: readonly OwnBackground[];
+	readonly through: Through;
+};
+
+/** The tokens a look sets for its light and its dark; `ground`: the scheme its colored page needs. */
+export function lookOf(
+	look: Choice,
+	own: OwnColors,
+): { readonly sheets: readonly [Tokens, Tokens]; readonly ground?: "light" | "dark" } {
+	if (look === "pi") return { sheets: PI_TOKENS };
+	if (look === "own") {
+		const sheets = ownSheets(own);
+		return own.ground === "" ? { sheets } : { sheets, ground: schemeOf(sheets[0]) };
+	}
+	const theme: Theme = THEMES[look];
+	const sheets = sheetsOf(theme);
+	return theme.ground === undefined ? { sheets } : { sheets, ground: schemeOf(sheets[0]) };
+}
+
+const schemeOf = (tokens: Tokens) => (isDark(tokens["semantic-color-background-canvas"]!) ? "dark" : "light");
+
+/** With Pi Roam's own texts where the look leaves them. */
+const whole = (tokens: Tokens): Tokens => ({ ...PI_TOKENS[schemeOf(tokens) === "dark" ? 1 : 0], ...tokens });
+
+/** The light or the dark of a look, with everything a background needs of it. */
+export const wholeLook = (look: Choice, own: OwnColors, isDark: boolean): Tokens =>
+	whole(lookOf(look, own).sheets[isDark ? 1 : 0]);
+
+export type Scenery = {
+	readonly settings: BackgroundSettings;
+	readonly palettes: readonly [light: Palette, dark: Palette];
+};
+
+/** The moving background, in the light and in the dark of the look. */
+export function sceneryOf({ look, own, background, ownBackgrounds }: Chosen): Scenery | undefined {
+	const settings = backgroundOf(background, ownBackgrounds);
+	if (settings === undefined) return undefined;
+	const [light, dark] = lookOf(look, own).sheets;
+	return { settings, palettes: [paletteOf(settings, whole(light)), paletteOf(settings, whole(dark))] };
+}
+
+const declared = (tokens: Tokens) =>
+	Object.entries(tokens)
+		.map(([name, value]) => `--${name}:${value};`)
+		.join("");
+
+/** One block for the light and one for the dark of a look, as the page tells them apart (`head.ts`). */
+function bySchemes(here: string, isGrounded: boolean, light: string, dark: string): string {
+	if (isGrounded) return `${here}{${light}}${here}[${GROUND}="deep"]{${dark}}`;
+	return `${here}{${light}}@media (prefers-color-scheme: dark){${here}:not([data-color-scheme="light"]){${dark}}}${here}[data-color-scheme="dark"]{${dark}}`;
+}
+
+/** Wins over the sheet of the themes and styles. */
+const HERE = ":root:root:root";
+const DESKTOP = '[data-coding-app="desktop"]';
+const PANES = `${HERE} ${DESKTOP}`;
+
+const glassTokens = ({ tokens, canvas, page, frame, field }: Glass, palette: Palette) =>
+	`${declared(tokens)}--wizards-glass:${canvas};--wizards-glass-page:${page};--wizards-glass-frame:${frame};--wizards-glass-field:${field};background:${palette.ground};`;
+
+/** The page's panes let the background through; what lies on them (menus, dialogs, cards) stays as it is. */
+const GLASS_CSS = `${HERE} body, ${HERE} [data-frame], ${PANES}, ${HERE} .wizards-app { background: transparent; }
+${HERE} [data-frame]:not(:has(${DESKTOP})) { background: var(--wizards-glass); }
+${PANES} > aside { background: var(--wizards-glass-frame); }
+${PANES} > main { background: var(--wizards-glass); }
+${PANES} > main:has(.wizards-app) { background: var(--wizards-glass-page); }
+${HERE} main main { background: transparent; }
+${HERE} [data-composer-field] { background: var(--wizards-glass-field); }`;
+
+/** Empty while all is as the plugin comes. */
+export function sheetOf(chosen: Chosen): string {
+	const { look, own, style, font, size, through } = chosen;
+	const { sheets, ground } = lookOf(look, own);
+	const parts: string[] = [];
+	if (look === "own")
+		parts.push(
+			bySchemes(`:root[${ATTRIBUTE}="own"]`, ground !== undefined, declared(sheets[0]), declared(sheets[1])),
+		);
+	if (font !== "style") {
+		// The pixel style keeps its headings: they are what makes it.
+		const { heading, ...text } = FONTS[font];
+		const faces = style === "pixel" ? text : { ...text, heading };
+		parts.push(`${HERE}{${pageFonts(faces)}}${HERE} .wizards-ui{${appFonts(faces)}}`);
+	}
+	if (size !== 100) {
+		const times = size / 100;
+		// Pi Roam's own text size (Cmd +) is written on `<html>` itself; `web.tsx` hands it on, so both count.
+		parts.push(`${HERE}{font-size:calc(var(${PI_SIZE}, 100%) * ${times}) !important;}`);
+		parts.push(`${HERE} .wizards-ui{--wizards-rem:${14 * times}px;}`);
+		parts.push(`@media (width >= 1280px){${HERE} .wizards-ui{--wizards-rem:${16 * times}px;}}`);
+	}
+	const scenery = sceneryOf(chosen);
+	if (scenery !== undefined) {
+		const [light, dark] = ([0, 1] as const).map((at) =>
+			glassTokens(glassOf(whole(sheets[at]), scenery.palettes[at], through), scenery.palettes[at]),
+		);
+		parts.push(bySchemes(HERE, ground !== undefined, light!, dark!), GLASS_CSS);
+	}
+	return parts.join("\n");
+}
+
+export const PI_SIZE = "--wizards-pi-text-size";

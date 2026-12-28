@@ -1,12 +1,14 @@
-// The script in the page's head: every theme's colors, and the theme this browser saw last from the first frame on.
+// The script in the page's head: every theme's colors, and what this browser saw last from the first frame on.
 
 import { FRAME_CSS } from "./frame.ts";
 import {
 	ATTRIBUTE,
 	GROUND,
 	Look,
+	OWN_GROUND,
 	PI_SCHEME,
 	REMEMBERED,
+	REMEMBERED_SHEET,
 	REMEMBERED_STYLE,
 	STYLE_ATTRIBUTE,
 	STYLES,
@@ -15,6 +17,9 @@ import {
 import { SHAPE_CSS } from "./shape.ts";
 import { THEMES, type Theme } from "./themes.ts";
 import { isDark, sheetsOf } from "./tokens.ts";
+
+/** Under this name the page finds the sheet of what is a person's own, to write it. */
+export const OWN_SHEET = "wizards.themes.own-sheet";
 
 const themes = Object.entries(THEMES).map(([name, theme]: [string, Theme]) => {
 	const sheets = sheetsOf(theme);
@@ -53,7 +58,9 @@ export const HEAD_SCRIPT = `(() => {
 	css += ${JSON.stringify(`${SHAPE_CSS}\n${FRAME_CSS}`)};
 	const sheet = new CSSStyleSheet();
 	sheet.replaceSync(css);
-	document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+	const own = new CSSStyleSheet();
+	document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet, own];
+	window[Symbol.for("${OWN_SHEET}")] = own;
 	const kept = (key) => {
 		try {
 			return localStorage.getItem(key);
@@ -66,7 +73,8 @@ export const HEAD_SCRIPT = `(() => {
 	const follow = () => {
 		const asked = kept(${JSON.stringify(PI_SCHEME)});
 		const chosen = asked === "light" || asked === "dark" ? asked : undefined;
-		const ground = grounds[root.getAttribute("${ATTRIBUTE}")];
+		const worn = root.getAttribute("${ATTRIBUTE}");
+		const ground = worn === "own" ? (root.getAttribute("${OWN_GROUND}") ?? undefined) : grounds[worn];
 		if (ground === undefined && !root.hasAttribute("${GROUND}")) return;
 		const isDeep = (chosen ?? (night.matches ? "dark" : "light")) === "dark";
 		if (ground === undefined) root.removeAttribute("${GROUND}");
@@ -77,10 +85,17 @@ export const HEAD_SCRIPT = `(() => {
 		else root.dataset.colorScheme = shown;
 	};
 	const look = kept(${JSON.stringify(REMEMBERED)}) ?? ${JSON.stringify(Look.default)};
-	if (Object.hasOwn(themes, look)) root.setAttribute(${JSON.stringify(ATTRIBUTE)}, look);
+	if (look === "own" || Object.hasOwn(themes, look)) root.setAttribute(${JSON.stringify(ATTRIBUTE)}, look);
 	const style = kept(${JSON.stringify(REMEMBERED_STYLE)}) ?? ${JSON.stringify(Style.default)};
 	if (style !== "pi" && ${JSON.stringify(STYLES)}.includes(style)) root.setAttribute("${STYLE_ATTRIBUTE}", style);
+	try {
+		const { css, ground } = JSON.parse(kept(${JSON.stringify(REMEMBERED_SHEET)}) ?? "{}");
+		if (typeof css === "string") own.replaceSync(css);
+		if (ground === "light" || ground === "dark") root.setAttribute("${OWN_GROUND}", ground);
+	} catch {
+		// Nothing that can be read: the page writes it anew.
+	}
 	follow();
 	night.addEventListener("change", follow);
-	new MutationObserver(follow).observe(root, { attributeFilter: ["data-color-scheme", "${ATTRIBUTE}"] });
+	new MutationObserver(follow).observe(root, { attributeFilter: ["data-color-scheme", "${ATTRIBUTE}", "${OWN_GROUND}"] });
 })();`;

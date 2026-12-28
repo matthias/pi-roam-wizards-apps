@@ -9,8 +9,9 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { SIDEBAR, SIDEBAR_CAME } from "./frame.ts";
 import { messages } from "./messages.ts";
+import { type OwnColors, ownTheme } from "./own.ts";
 import { themesPlugin } from "./plugin.ts";
-import { CHOICES, type Choice, Look, SCHEMES, Style } from "./preference.ts";
+import { CHOICES, type Choice, Look, Own, SCHEMES, Style } from "./preference.ts";
 import { THEMES, type Theme } from "./themes.ts";
 
 const NARROW = "(max-width: 1100px)";
@@ -131,8 +132,8 @@ const segment = (isOn: boolean): CSSProperties => ({
 });
 
 /** A theme as a dot of its ground and its accent. */
-function dot(choice: Choice, isOn: boolean): CSSProperties {
-	const theme: Theme | undefined = choice === "pi" ? undefined : THEMES[choice];
+function dot(choice: Choice, own: OwnColors, isOn: boolean): CSSProperties {
+	const theme: Theme | undefined = choice === "pi" ? undefined : choice === "own" ? ownTheme(own) : THEMES[choice];
 	const { background, accent } =
 		theme === undefined
 			? { background: color("background-canvas"), accent: color("text-primary") }
@@ -157,6 +158,7 @@ export function BarMenu() {
 	const { onOpenChange } = popup;
 	const [scheme, setScheme] = usePreference(Scheme);
 	const [look, setLook] = usePreference(Look);
+	const [own] = usePreference(Own);
 	const [style, setStyle] = usePreference(Style);
 	/** The theme under the pointer or with the focus: its name shows over the dots. */
 	const [pointed, setPointed] = useState<Choice>();
@@ -265,7 +267,7 @@ export function BarMenu() {
 											onPointerEnter={() => setPointed(one)}
 											onPointerLeave={() => setPointed(undefined)}
 											role="menuitemradio"
-											style={dot(one, one === look)}
+											style={dot(one, own, one === look)}
 										/>
 									))}
 								</div>

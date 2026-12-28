@@ -31,16 +31,16 @@ export const PACKAGES = [...PLUGINS, ALL];
 
 /** The wizard figures are under a license of their own, `LICENSE-FIGURES`. */
 const FIGURES = join(ROOT, "ui/wizard/wizard.tsx");
-const FIGURES_CREDIT = `
-## License
-
-[MIT](LICENSE). Wizard figures © Thru The Heart Creative GmbH - Matthias Platzer, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [LICENSE-FIGURES](LICENSE-FIGURES).
-`;
+const FIGURES_CREDIT = ` Wizard figures © Thru The Heart Creative GmbH - Matthias Platzer, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [LICENSE-FIGURES](LICENSE-FIGURES).`;
+/** So are the fonts to choose from: each license lies beside its font. */
+const FONTS = join(ROOT, "plugins/themes/fonts/");
+const FONTS_CREDIT =
+	" Barlow, Departure Mono, Fira Mono, Geist Mono and Noto Sans Display: [SIL Open Font License 1.1](https://openfontlicense.org), see [their folder](plugins/themes/fonts).";
 
 /** What Pi gives a plugin itself (Pi Roam's docs/plugins.md, "Imports"). */
 const HOST = /^(?:react|react-dom|marked|@earendil-works\/.+)$/;
 const FACETS = ["plugin.ts", "contract.ts", "server.ts", "worker.ts", "web.tsx"];
-const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*["']([@\w./-]+)["']/g;
+const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*["']([@\w./-]+)(?:\?url)?["']/g;
 const CSS_IMPORT = /@import\s+(?:url\()?["']([^"']+)["']/g;
 
 /** The files `plugins` are built from, and the packages these import. */
@@ -101,13 +101,15 @@ export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 	const { files, packages } = reached(plugins);
 	for (const file of files) cpSync(file, join(folder, relative(ROOT, file)));
 	for (const plugin of plugins)
-		for (const beside of ["plugin.json", "README.md", "CHANGELOG.md", "skills"]) {
+		for (const beside of ["plugin.json", "README.md", "CHANGELOG.md", "skills", "fonts"]) {
 			const from = join(ROOT, "plugins", plugin, beside);
 			if (existsSync(from)) cpSync(from, join(folder, "plugins", plugin, beside), { recursive: true });
 		}
 	if (plugins.includes(HOME) && name !== START) nameHome(join(folder, "plugins", HOME), name);
 	const dependencies = dependenciesOf(packages, name);
 	const figures = files.has(FIGURES);
+	const fonts = [...files].some((file) => file.startsWith(FONTS));
+	const licenses = [root.license, ...(figures ? ["CC-BY-4.0"] : []), ...(fonts ? ["OFL-1.1"] : [])];
 	const external = root.chord.external.filter((one: string) => dependencies[one] !== undefined);
 	const { description } = name === ALL ? root : json(join(ROOT, "plugins", name, "plugin.json"));
 	const manifest = {
@@ -115,7 +117,7 @@ export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 		version: root.version,
 		description,
 		keywords: root.keywords,
-		license: figures ? `(${root.license} AND CC-BY-4.0)` : root.license,
+		license: licenses.length === 1 ? root.license : `(${licenses.join(" AND ")})`,
 		homepage: name === ALL ? root.homepage : `${HERE}/tree/main/plugins/${name}#readme`,
 		repository: name === ALL ? root.repository : { ...root.repository, directory: `plugins/${name}` },
 		bugs: root.bugs,
@@ -130,7 +132,9 @@ export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 	writeFileSync(join(folder, "package.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
 	cpSync(join(ROOT, "LICENSE"), join(folder, "LICENSE"));
 	const readme = name === ALL ? join(ROOT, "scripts/apps.md") : join(ROOT, "plugins", name, "README.md");
-	writeFileSync(join(folder, "README.md"), `${readFileSync(readme, "utf8")}${figures ? FIGURES_CREDIT : ""}`);
+	const credits = `${figures ? FIGURES_CREDIT : ""}${fonts ? FONTS_CREDIT : ""}`;
+	const license = credits === "" ? "" : `\n## License\n\n[MIT](LICENSE).${credits}\n`;
+	writeFileSync(join(folder, "README.md"), `${readFileSync(readme, "utf8")}${license}`);
 	if (figures) cpSync(join(ROOT, "LICENSE-FIGURES"), join(folder, "LICENSE-FIGURES"));
 	return folder;
 }

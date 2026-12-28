@@ -2,9 +2,9 @@
 
 import { type CSSProperties, useMemo } from "react";
 import { RAIL } from "./frame.ts";
+import type { OwnColors } from "./own.ts";
 import type { Choice, StyleChoice } from "./preference.ts";
-import { THEMES } from "./themes.ts";
-import { PI_TOKENS, sheetsOf } from "./tokens.ts";
+import { lookOf } from "./sheet.ts";
 
 const color = (token: string) => `var(--semantic-color-${token})`;
 const CANVAS = color("background-canvas");
@@ -14,21 +14,24 @@ const LINE = color("border-secondary");
 /** `look` in the light or the dark of it, its page set into the frame or not (`style`). */
 export function Preview({
 	look,
+	own,
 	style,
 	isDark,
 	className,
 }: {
 	readonly look: Choice;
+	readonly own: OwnColors;
 	readonly style: StyleChoice;
 	readonly isDark: boolean;
 	readonly className: string | undefined;
 }) {
 	const tokens = useMemo(() => {
-		const sheet = (look === "pi" ? PI_TOKENS : sheetsOf(THEMES[look]))[isDark ? 1 : 0];
+		const sheet = lookOf(look, own).sheets[isDark ? 1 : 0];
 		return Object.fromEntries(Object.entries(sheet).map(([name, value]) => [`--${name}`, value])) as CSSProperties;
-	}, [look, isDark]);
+	}, [look, own, isDark]);
 	const isRounded = style === "rounded";
-	const corner = isRounded ? 5 : 2;
+	const corner = isRounded ? 5 : style === "pixel" ? 0 : 2;
+	const line = look === "contrast" ? color("border-primary") : LINE;
 	return (
 		<svg aria-hidden="true" className={className} focusable="false" style={tokens} viewBox="0 0 180 112">
 			<rect fill={isRounded ? RAIL[look === "pi" ? "pi" : "theme"] : CANVAS} height="112" width="180" />
@@ -50,7 +53,7 @@ export function Preview({
 				fill={isRounded ? CANVAS : INK}
 				fillOpacity={isRounded ? 1 : 0.14}
 				height="12"
-				rx={isRounded ? 4 : 2}
+				rx={isRounded ? 4 : corner}
 				width="39"
 				x="5"
 				y="25"
@@ -61,7 +64,16 @@ export function Preview({
 				<rect height="3" opacity="0.3" rx="1.5" width="28" x="10" y="43" />
 				<rect height="3" opacity="0.3" rx="1.5" width="18" x="10" y="55" />
 			</g>
-			<rect fill={color("background-fill-secondary")} height="14" rx={corner} width="50" x="116" y="13" />
+			<rect
+				fill={color("background-fill-secondary")}
+				height="14"
+				rx={corner}
+				stroke={look === "contrast" ? line : "none"}
+				strokeWidth="0.75"
+				width="50"
+				x="116"
+				y="13"
+			/>
 			<g fill={INK}>
 				<rect height="3" opacity="0.6" rx="1.5" width="36" x="123" y="18.5" />
 				<rect height="4" opacity="0.8" rx="2" width="50" x="60" y="37" />
@@ -73,14 +85,14 @@ export function Preview({
 				fill={color("background-surface")}
 				height="18"
 				rx={corner}
-				stroke={LINE}
+				stroke={line}
 				strokeWidth="0.75"
 				width="106"
 				x="60"
 				y="83"
 			/>
 			<path d="M67 92h5m-2.5-2.5v5" opacity="0.6" stroke={INK} strokeLinecap="round" />
-			<rect fill={color("background-fill-primary")} height="10" rx={isRounded ? 5 : 2} width="10" x="152" y="87" />
+			<rect fill={color("background-fill-primary")} height="10" rx={corner} width="10" x="152" y="87" />
 		</svg>
 	);
 }

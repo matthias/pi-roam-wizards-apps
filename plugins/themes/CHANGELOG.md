@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### New
+
+- Your own colors: a main color and, if you like, a background and a text color. Pick them or type them as hex, `rgb()`, `hsl()` or `oklch()`. A color that makes text hard to read is made a little lighter or darker.
+- High contrast: black and white with outlines, in light and dark.
+- A third style, Pixel: square corners, thick lines, headings in a pixel font and the rest in a fixed-width one.
+- A font for all of Pi, from seven, and the font size from 80 to 125 %.
+- Moving backgrounds behind all of Pi: Sky, Drift, Lines, Contours, Stars, Waves, Pixels and Characters. You choose how much of them shows through. They stand still if your computer is set to less motion.
+- Make your own background: kind, colors, speed, density and strength, and Shuffle for another picture.
+
 ## [0.1.1] - 2026-12-26
 
 ### Changed
