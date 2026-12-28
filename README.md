@@ -20,7 +20,7 @@ pi-roam plugin install npm:@getwizards/pi-roam-wizards-apps-setup
 
 Then choose **Set up your organization** in the sidebar. It asks for your organization's name and which apps you want.
 
-Every app is a plugin of its own in `plugins`, and a package of its own on npm. Installing a single one needs npm:
+Every app is a plugin of its own in `plugins`, and a package of its own on npm. Installing a single one needs npm, except [Themes](plugins/themes):
 
 | App | Package |
 | --- | --- |

@@ -13,6 +13,7 @@
 - Make your own background: kind, colors, speed, density and strength, and Shuffle for another picture.
 - The menu on the sidebar (right click, or a long press on a phone) now has the color mode, colors, style, background, font and font size. What takes room opens beside it, and it stays open while you try things.
 - Over a background the sidebar in the Rounded style is a panel of its own, with the same corners and gaps as the page.
+- Can be installed by itself without npm, as in the Mac app. The README says how.
 - Something to find. The README has a hint.
 
 ### Fixed
