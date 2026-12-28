@@ -60,7 +60,8 @@ function paintOf({ palette }: Moment): Paint {
 		deep,
 		shine,
 		haze: isDark ? blend(blend(sky, pink, 0.55), warm, 0.15) : blend(blend(pink, warm, 0.5), shine, 0.35),
-		leaf: isDark ? blend(verge, deep, 0.6) : blend(verge, deep, 0.62),
+		// Not too dark by day: names stand over it.
+		leaf: isDark ? blend(verge, deep, 0.6) : blend(verge, deep, 0.34),
 		leafLit: isDark ? blend(verge, pink, 0.35) : blend(verge, warm, 0.22),
 	};
 }
@@ -173,7 +174,7 @@ function city(pen: Pen, seed: number, tall: number, { deep, sky: air, pink, warm
 
 const PALM = [84, 112] as const;
 function palm(pen: Pen, { leaf, leafLit, deep, warm, pink, isDark }: Paint, kind: number): void {
-	const bark = isDark ? blend(deep, pink, 0.22) : blend(deep, warm, 0.45);
+	const bark = isDark ? blend(deep, pink, 0.22) : blend(deep, warm, 0.7);
 	const bent = kind === 0 ? 11 : -7;
 	const topX = 42 + bent;
 	for (let y = 111; y > 32; y--) {

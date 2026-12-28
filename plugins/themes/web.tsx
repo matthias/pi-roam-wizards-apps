@@ -10,7 +10,7 @@ import { offerFonts } from "./font-files.ts";
 import { dressPage } from "./head.ts";
 import { BarMenu } from "./menu.tsx";
 import { messages } from "./messages.ts";
-import { gameOf, mayPlay, play, whenAsked } from "./play/play.ts";
+import { hasGame, mayPlay, play, whenAsked } from "./play/play.ts";
 import {
 	ATTRIBUTE,
 	Background,
@@ -30,10 +30,9 @@ import {
 	Style,
 } from "./preference.ts";
 import { PageScene } from "./scene.tsx";
-import type { SceneName } from "./scenes.ts";
 import { useAskedDark } from "./scheme.ts";
 import { ThemesSection } from "./settings.tsx";
-import { type Chosen, lookOf, PI_SIZE, sceneryOf, sheetOf } from "./sheet.ts";
+import { type Chosen, lookOf, PI_SIZE, type Scenery, sceneryOf, sheetOf } from "./sheet.ts";
 import { SidebarExtras } from "./sidebar.tsx";
 
 export default defineFacet((_host, self) => {
@@ -69,7 +68,7 @@ function LookHold() {
 			loadFonts();
 	}, [style, font]);
 	const scenery = useMemo(() => chosen && sceneryOf(chosen), [chosen]);
-	const isPlayed = usePlay(chosen, scenery?.settings.scene, isDark);
+	const isPlayed = usePlay(scenery, isDark);
 	return (
 		<>
 			{scenery ? (
@@ -81,17 +80,21 @@ function LookHold() {
 	);
 }
 
-/** The play mode, from the moment someone asks for it to the end. In the colors of the background it is played on. */
-function usePlay(chosen: Chosen | undefined, scene: SceneName | undefined, isDark: boolean): boolean {
+/** The play mode of the background, from the moment someone asks for it to the end. In the background's colors. */
+function usePlay(scenery: Scenery | undefined, isDark: boolean): boolean {
 	const [isPlayed, setPlayed] = useState(false);
-	useEffect(() => whenAsked(() => setPlayed((was) => !was && mayPlay())), []);
-	const game = gameOf(scene);
-	const palettes = useMemo(
-		() => (isPlayed && chosen ? sceneryOf({ ...chosen, background: game })?.palettes : undefined),
-		[isPlayed, chosen, game],
+	const scene = scenery?.settings.scene;
+	const palette = scenery?.palettes[isDark ? 1 : 0];
+	const game = hasGame(scene) ? scene : undefined;
+	useEffect(() => {
+		// Another background, another game: this one is over.
+		setPlayed(false);
+		return game === undefined ? undefined : whenAsked(() => setPlayed((was) => !was && mayPlay()));
+	}, [game]);
+	useEffect(
+		() => (isPlayed && game && palette ? play(game, palette, () => setPlayed(false)) : undefined),
+		[isPlayed, game, palette],
 	);
-	const palette = palettes?.[isDark ? 1 : 0];
-	useEffect(() => (palette ? play(game, palette, () => setPlayed(false)) : undefined), [palette, game]);
 	return isPlayed;
 }
 

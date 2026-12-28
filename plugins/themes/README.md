@@ -8,4 +8,4 @@ pi-roam plugin install npm:@getwizards/pi-roam-themes
 
 It needs none of the other apps.
 
-Bored? Type `pi`, quickly and outside of any text field. Escape ends it.
+Bored? Type `pi` over some of the backgrounds, quickly and outside of any text field. Escape ends it.

@@ -17,28 +17,33 @@ const STILL = "(prefers-reduced-motion: reduce)";
 const MOUSE = "(hover: hover) and (pointer: fine)";
 const WRITES = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], .xterm';
 const OPEN = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], dialog[open]';
+/** Where a letter chooses something. */
+const CHOOSES = ["combobox", "listbox", "option", "menu", "menubar", "menuitem", "grid", "treegrid", "tree"]
+	.map((role) => `[role^="${role}"]`)
+	.join();
 const PRESSED = 'button, a, input, textarea, select, [role="button"], [role="option"], tr, li, article, label';
 
 const PLAYS: Partial<Record<SceneName, () => Play>> = { arcade, mountains: snow, letters };
 
-/** The game of a background; without one of its own, or without a background, the arcade. */
-export const gameOf = (scene: SceneName | undefined): SceneName =>
-	scene !== undefined && scene in PLAYS ? scene : "arcade";
+/** Each background has a game of its own, or none. */
+export const hasGame = (scene: SceneName | undefined): scene is SceneName => scene !== undefined && scene in PLAYS;
 
 const isWriting = (event: Event) => {
 	const [on] = event.composedPath();
 	return on instanceof Element && (on.closest(WRITES) !== null || (on as HTMLElement).isContentEditable);
 };
+const isChoosing = ([on]: readonly EventTarget[]) => on instanceof Element && on.closest(CHOOSES) !== null;
 const isOverlayOpen = () => [...document.querySelectorAll(OPEN)].some((one) => one.checkVisibility());
 
-/** Calls `asked` each time someone types "pi" quickly, outside of anything one writes in. */
+/** Calls `asked` each time someone types "pi" quickly, outside of anything one writes or chooses in. */
 export function whenAsked(asked: () => void): () => void {
 	let first = Number.NEGATIVE_INFINITY;
 	const listen = (event: KeyboardEvent) => {
 		const isPlain = !(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.isComposing);
 		const letter = isPlain && !event.repeat && !isWriting(event) ? event.key.toLowerCase() : "";
-		if (letter === "i" && event.timeStamp - first <= QUICK) asked();
-		first = letter === "p" ? event.timeStamp : Number.NEGATIVE_INFINITY;
+		const isFree = () => !(isChoosing(event.composedPath()) || isOverlayOpen());
+		if (letter === "i" && event.timeStamp - first <= QUICK && isFree()) asked();
+		first = letter === "p" && isFree() ? event.timeStamp : Number.NEGATIVE_INFINITY;
 	};
 	window.addEventListener("keydown", listen, true);
 	return () => window.removeEventListener("keydown", listen, true);

@@ -10,6 +10,7 @@ after(() => world?.close());
 
 const LAYER = `document.querySelector("[data-wizards-play]")`;
 const FIELD = `document.querySelector(".wizards-app input")`;
+const SETTINGS = "?modal=pi.chrome.me/wizards-themes";
 const LEFT = "[document.adoptedStyleSheets.length, document.body.children.length, CSS.highlights.size].join()";
 
 it("starts with pi, leaves the page alone, and is gone after Escape", async () => {
@@ -40,7 +41,28 @@ it("starts with pi, leaves the page alone, and is gone after Escape", async () =
 
 	await world.page.open(world.path("offers"));
 	await once("the app", `${FIELD} !== null && document.querySelector("aside[data-coding-sidebar]") !== null`);
+	await js("document.activeElement.blur()");
+	await word();
+	await rest(300);
+	assert.equal(await isOn(), false, "nothing to play without a background");
+	/** Picks a background in the settings. */
+	const pick = async (background: string) => {
+		const choice = `document.querySelector('[data-preference-choice="wizards.themes.background"] input[value="${background}"]')`;
+		await world!.page.open(`${world!.path("offers")}${SETTINGS}`);
+		// A pick before the preferences are read is taken back.
+		await once("the choice", `(${choice}?.checked || ${choice}?.click(), ${choice}?.checked === true)`);
+		await once("the background", `document.querySelector('[data-wizards-scene="${background}"]') !== null`);
+		await world!.page.open(world!.path("offers"));
+		await once("the app over it", `${FIELD} !== null && document.querySelector("[data-wizards-scene]") !== null`);
+		await js("document.activeElement.blur()");
+	};
+	await pick("lines");
+	await word();
+	await rest(300);
+	assert.equal(await isOn(), false, "nor over a background without a game");
+	await pick("arcade");
 	await start();
+	assert.equal(await js(`${LAYER}.dataset.wizardsPlay`), "arcade", "the game of the background");
 	await key("Escape");
 	await ended("the end");
 
@@ -57,6 +79,33 @@ it("starts with pi, leaves the page alone, and is gone after Escape", async () =
 	await key("i", 1);
 	await rest(200);
 	assert.equal(await isOn(), false, "too slow, or with Alt");
+	for (const [what, tag, role] of [
+		["a closed pick list", "button", "combobox"],
+		["a list", "div", "listbox"],
+		["an option", "div", "option"],
+		["a menu", "div", "menu"],
+		["an item of one", "div", "menuitemradio"],
+		["a tree", "div", "tree"],
+		["a native list", "select", ""],
+	] as const) {
+		await js(`(() => {
+			const one = document.createElement("${tag}");
+			one.id = "chooses";
+			if ("${role}") one.setAttribute("role", "${role}");
+			one.tabIndex = 0;
+			document.body.append(one);
+			one.focus();
+		})()`);
+		await word();
+		await rest(120);
+		await js(`document.getElementById("chooses").remove()`);
+		assert.equal(await isOn(), false, `not from ${what}`);
+	}
+	await js(`document.body.insertAdjacentHTML("beforeend", '<div id="chooses" role="dialog">Open</div>')`);
+	await word();
+	await rest(120);
+	await js(`document.getElementById("chooses").remove()`);
+	assert.equal(await isOn(), false, "not while something is open");
 
 	const before = await js<string>(LEFT);
 	await start();
