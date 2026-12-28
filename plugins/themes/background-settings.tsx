@@ -6,6 +6,7 @@ import {
 	AddIcon,
 	ConfirmPopover,
 	EditIcon,
+	ErrorLine,
 	RefreshIcon,
 	useAction,
 	useMessages,
@@ -23,15 +24,28 @@ import {
 	SHIPPED,
 } from "./backgrounds.ts";
 import { Choices, Options } from "./choices.tsx";
+import { CityFields } from "./city/city-fields.tsx";
+import { NO_CHOICE } from "./city/spot.ts";
 import { ColorField } from "./color-field.tsx";
 import { type Palette, paletteOf, THROUGH } from "./glass.ts";
 import { messages } from "./messages.ts";
-import { Background, Look, OFF, Own, OwnBackgrounds, readableBackgrounds, ShowThrough, Style } from "./preference.ts";
+import {
+	Background,
+	CityChoice,
+	Look,
+	OFF,
+	Own,
+	OwnBackgrounds,
+	readableBackgrounds,
+	ShowThrough,
+	Style,
+} from "./preference.ts";
 import { Preview } from "./preview.tsx";
 import { SceneCanvas } from "./scene.tsx";
 import { SCENE_NAMES } from "./scenes.ts";
 import styles from "./settings.module.css";
 import { wholeLook } from "./sheet.ts";
+import { useSlowPreference } from "./slow-set.ts";
 
 /** How wide the page is taken to be in a card and in the form. */
 const SMALL = 380;
@@ -63,6 +77,7 @@ export function BackgroundChoice({
 	const [colors] = usePreference(Own);
 	const [style] = usePreference(Style);
 	const [saved] = usePreference(OwnBackgrounds);
+	const [city] = usePreference(CityChoice);
 	const own = useMemo(() => readableBackgrounds(saved), [saved]);
 	const tokens = useMemo(() => wholeLook(look, colors, isDark), [look, colors, isDark]);
 	return (
@@ -71,7 +86,7 @@ export function BackgroundChoice({
 			layout={layout}
 			options={[OFF, ...SCENE_NAMES, ...own.map(({ id }) => id)]}
 			picture={(value) => {
-				const shown = backgroundOf(value, own);
+				const shown = backgroundOf(value, own, city);
 				return shown === undefined ? (
 					<Preview className={styles.picture} isDark={isDark} look={look} own={colors} style={style} />
 				) : (
@@ -106,16 +121,27 @@ export function BackgroundSection({
 	const [colors] = usePreference(Own);
 	const [chosen, choose] = usePreference(Background);
 	const [saved, setOwn] = usePreference(OwnBackgrounds);
+	const [city, setCity, problem] = useSlowPreference(CityChoice);
 	const own = useMemo(() => readableBackgrounds(saved), [saved]);
 	/** What is being made or changed. */
 	const [draft, setDraft] = useState<OwnBackground>();
 	const tokens = useMemo(() => wholeLook(look, colors, isDark), [look, colors, isDark]);
-	const settings = backgroundOf(chosen, own);
+	const settings = backgroundOf(chosen, own, city);
 	const mine = own.find(({ id }) => id === chosen);
 	const make = () => {
 		const start = settings ?? SHIPPED.drift;
 		const { scene, speed, density, strength } = start;
-		setDraft({ id: uuidv7(), name: "", scene, colors: start.colors, speed, density, strength, seed: newSeed() });
+		setDraft({
+			id: uuidv7(),
+			name: "",
+			scene,
+			colors: start.colors,
+			speed,
+			density,
+			strength,
+			seed: newSeed(),
+			...(start.city && { city: start.city }),
+		});
 	};
 	const answer = useEffectEvent(() => {
 		if (own.length < MOST_BACKGROUNDS) make();
@@ -178,6 +204,12 @@ export function BackgroundSection({
 					/>
 				)}
 			</BackgroundChoice>
+			{draft === undefined && chosen === "city" ? (
+				<>
+					<CityFields onChange={setCity} settings={city} />
+					<ErrorLine text={problem} />
+				</>
+			) : null}
 			<Choices
 				icon={<VisibilityIcon />}
 				label={(value) => t(value)}
@@ -251,6 +283,9 @@ function Maker({
 				options={SCENE_NAMES}
 				title={t("kind")}
 			/>
+			{draft.scene === "city" ? (
+				<CityFields onChange={(city) => change({ city })} settings={draft.city ?? NO_CHOICE} />
+			) : null}
 			<Options
 				chosen={isOwn ? "three" : "ofTheme"}
 				label={(value) => t(value)}

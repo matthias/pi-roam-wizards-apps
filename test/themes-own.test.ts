@@ -4,6 +4,9 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
 import { type BackgroundSettings, backgroundOf, type OwnBackground, SHIPPED } from "../plugins/themes/backgrounds.ts";
+import { moonAt, sunAt } from "../plugins/themes/city/heavens.ts";
+import { CITIES, citiesWith, cityNear, cityOf, cityOfZone, hoursAhead, keyOf } from "../plugins/themes/city/places.ts";
+import { spotFor, timeFor } from "../plugins/themes/city/spot.ts";
 import { parseColor } from "../plugins/themes/color.ts";
 import { FONT_NAMES, SIZES } from "../plugins/themes/fonts.ts";
 import { edgesOf, glassOf, paletteOf, THROUGH } from "../plugins/themes/glass.ts";
@@ -21,6 +24,7 @@ import {
 	ShowThrough,
 	Style,
 } from "../plugins/themes/preference.ts";
+import { LANDMARKS } from "../plugins/themes/scenes/landmarks.ts";
 import { SCENE_NAMES, SCENES } from "../plugins/themes/scenes.ts";
 import { type Chosen, sheetOf, wholeLook } from "../plugins/themes/sheet.ts";
 import { contrast, type Tokens } from "../plugins/themes/tokens.ts";
@@ -163,6 +167,73 @@ it("paints every background with nothing but its palette, which is what the page
 	}
 });
 
+it("knows the city of a time zone and what a place was called", () => {
+	assert.equal(new Set(CITIES.map(keyOf)).size, CITIES.length);
+	for (const { zone, latitude, longitude } of CITIES) {
+		assert.equal(Number.isFinite(hoursAhead(zone, Date.UTC(2026, 0, 1))), true, zone);
+		assert.ok(Math.abs(latitude) < 90 && Math.abs(longitude) <= 180, zone);
+	}
+	assert.equal(cityOfZone("Europe/Vienna").name, "Vienna");
+	assert.equal(cityOfZone("Asia/Calcutta").name, "Mumbai", "by the name a zone had before");
+	assert.equal(cityOfZone("Africa/Lome").country.length, 2, "a zone without a city has one nearby");
+	const countryOf = (code: string) => (code === "BR" ? "Brazil" : code);
+	assert.equal(citiesWith("wien", countryOf)[0]?.name, "Vienna");
+	assert.equal(citiesWith("sao", countryOf)[0]?.name, "São Paulo");
+	assert.ok(citiesWith("brazil", countryOf).length > 5);
+	assert.equal(cityNear(48.3, 16.3).name, "Vienna");
+	for (const known of Object.keys(LANDMARKS)) assert.ok(cityOf(known), known);
+});
+
+it("has the sun and the moon where they stand", () => {
+	const minutes = 60_000;
+	const crossing = (from: number, latitude: number, longitude: number, isUp: boolean) => {
+		for (let at = from; ; at += minutes)
+			if (sunAt(at, latitude, longitude).height < -0.83 !== isUp) return new Date(at).toISOString().slice(11, 16);
+	};
+	const near = (one: string, other: string) => {
+		const [a, b] = [one, other].map((time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3)));
+		assert.ok(Math.abs(a! - b!) <= 3, `${one}, not ${other}`);
+	};
+	// Vienna, at midsummer and at the end of December.
+	near(crossing(Date.UTC(2026, 5, 21), 48.21, 16.37, true), "02:54");
+	near(crossing(Date.UTC(2026, 5, 21, 12), 48.21, 16.37, false), "18:58");
+	near(crossing(Date.UTC(2026, 11, 28), 48.21, 16.37, true), "06:45");
+	// Sydney, where the sun stands in the north.
+	const noon = sunAt(Date.UTC(2026, 11, 21, 2), -33.87, 151.21);
+	assert.ok(noon.height > 78 && (noon.way < 30 || noon.way > 330));
+	for (const [full, age] of [
+		[Date.UTC(2026, 11, 24, 1, 28), 0.5],
+		[Date.UTC(2026, 7, 12, 17, 37), 1],
+	] as const) {
+		const away = Math.abs(moonAt(full, 48, 16).age - age);
+		assert.ok(Math.min(away, 1 - away) < 0.01, `${full}`);
+	}
+	const spot = spotFor({ place: "Tokyo, JP", hour: 7.5 });
+	const shown = timeFor({ place: "Tokyo, JP", hour: 7.5 }, spot, Date.UTC(2026, 5, 1, 20));
+	assert.equal(new Date(shown).toISOString(), "2026-06-01T22:30:00.000Z", "a fixed hour is that of the place");
+});
+
+it("paints a city at every hour with nothing but its palette", () => {
+	for (const isDark of [false, true]) {
+		const palette = paletteOf(SHIPPED.city, wholeLook("pi", Own.default, isDark));
+		const light = (color: string) => contrast(color.slice(0, 7), "#000000");
+		const edges = edgesOf(palette).map(light);
+		for (const place of ["Vienna, AT", "Paris, FR", "New York, US", "Tokyo, JP", "Cairo, EG", "Madrid, ES"])
+			for (let hour = 0; hour < 24; hour += 3) {
+				const settings = { place, hour };
+				const spot = spotFor(settings);
+				const now = timeFor(settings, spot, Date.UTC(2026, 11, 28));
+				const { colors, pen } = recorder();
+				SCENES.city.draw(pen, { width: 1200, height: 800, time: 24, density: 0.5, seed: 7, palette, spot, now });
+				for (const color of colors) {
+					assert.match(color, /^#[0-9a-f]{6}([0-9a-f]{2})?$/, `${place}, ${hour}`);
+					assert.ok(light(color) >= Math.min(...edges) - 0.01, `${place}, ${hour}: ${color} is too dark`);
+					assert.ok(light(color) <= Math.max(...edges) + 0.01, `${place}, ${hour}: ${color} is too bright`);
+				}
+			}
+	}
+});
+
 it("changes nothing until a person chooses something", () => {
 	assert.equal(sheetOf(DEFAULT), "");
 	assert.equal(backgroundOf(Background.default, []), undefined);
@@ -183,6 +254,8 @@ it("keeps a background as plain settings, and none that is broken", () => {
 		readableBackgrounds(readPreferenceValue(OwnBackgrounds, { version: 1, value: value as never }));
 	for (const scene of SCENE_NAMES) assert.deepEqual(read([{ ...mine, scene }]), [{ ...mine, scene }], scene);
 	assert.deepEqual(read([mine]), [mine]);
+	const tokyo: OwnBackground = { ...mine, scene: "city", city: { place: "Tokyo, JP", hour: 21.5 } };
+	assert.deepEqual(read([tokyo]), [tokyo], "a city keeps its place and time");
 	assert.equal(backgroundOf("one", [mine]), mine);
 	assert.equal(backgroundOf("gone", [mine]), undefined, "off, once it is deleted");
 	for (const broken of [{ scene: "toString" }, { colors: ["red"] }, { speed: 1e9 }, { name: "x".repeat(400) }])

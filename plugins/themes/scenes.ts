@@ -4,6 +4,7 @@
 
 import type { Palette } from "./glass.ts";
 import { arcade } from "./scenes/arcade.ts";
+import { city } from "./scenes/city.ts";
 import {
 	disc,
 	fill,
@@ -344,6 +345,7 @@ export const SCENES = {
 	reef: { rate: 12, detail: 0.8, still: 24, draw: reef },
 	road: { rate: 16, detail: 0.75, still: 24, draw: road },
 	arcade: { rate: 12, detail: 1, still: 24, draw: arcade },
+	city: { rate: 12, detail: 0.85, still: 24, draw: city },
 	drift: { rate: 12, detail: 0.1, still: 20, draw: drift },
 	lines: { rate: 10, detail: 1, still: 20, draw: lines },
 	contours: { rate: 10, detail: 1, still: 20, draw: contours },

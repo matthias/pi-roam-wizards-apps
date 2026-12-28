@@ -255,6 +255,25 @@
 	border-radius: var(--semantic-dimension-radius-large);
 }
 
+/* The cities found, below their field. */
+.found {
+	--row: var(--semantic-dimension-size-large);
+
+	display: grid;
+}
+
+.found:empty {
+	display: none;
+}
+
+.found [aria-selected="true"] {
+	background: var(--semantic-color-background-fill-secondary);
+}
+
+.row:has(> .actions) > .actions {
+	padding: 0;
+}
+
 .maker .row:has(.slider),
 .maker .stage + .row {
 	border-block-start: 0;
@@ -573,4 +592,9 @@
 	.menu .part {
 		inline-size: 2.75rem;
 	}
+}
+
+.found .value {
+	margin-inline-start: auto;
+	color: var(--semantic-color-text-secondary);
 }

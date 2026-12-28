@@ -26,6 +26,7 @@ import {
 } from "react";
 import { BackgroundChoice, useBackgroundName } from "./background-settings.tsx";
 import { Choices } from "./choices.tsx";
+import { usePlaceName } from "./city/city-fields.tsx";
 import { ColorField } from "./color-field.tsx";
 import { FontList, SizeStepper, useFontName } from "./font-choice.tsx";
 import { SIDEBAR } from "./frame.ts";
@@ -35,6 +36,7 @@ import {
 	Background,
 	CHOICES,
 	type Choice,
+	CityChoice,
 	FontChoice,
 	FontSize,
 	Look,
@@ -221,6 +223,8 @@ function ThemeMenu({ onLeave }: { readonly onLeave: () => void }) {
 	const [own, setOwn, problem] = useSlowPreference(Own);
 	const nameOfFont = useFontName();
 	const nameOfBackground = useBackgroundName();
+	const [city] = usePreference(CityChoice);
+	const nameOfPlace = usePlaceName();
 	/** The menu keeps the size it opened in, so nothing moves away under the pointer. */
 	const [opened] = useState(size);
 	const zoom = opened / size;
@@ -256,6 +260,12 @@ function ThemeMenu({ onLeave }: { readonly onLeave: () => void }) {
 			title: t("background"),
 			content: (
 				<BackgroundChoice isDark={isDark} layout="small">
+					{background === "city" ? (
+						<button className={styles.entry} data-wizards-pick="place" onClick={() => go()} type="button">
+							{t("place")}
+							<span className={styles.value}>{nameOfPlace(city)}</span>
+						</button>
+					) : null}
 					<button className={styles.entry} data-wizards-pick="make" onClick={() => go(MAKE)} type="button">
 						{t("make")}
 						<AddIcon />

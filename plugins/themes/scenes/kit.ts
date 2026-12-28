@@ -2,6 +2,7 @@
 
 import { laid, type Palette } from "../glass.ts";
 import { alpha } from "../tokens.ts";
+import type { Spot } from "./city.ts";
 
 export type Pen = CanvasRenderingContext2D;
 
@@ -16,6 +17,9 @@ export type Moment = {
 	readonly palette: Palette;
 	/** Someone plays in front of it: it leaves out what the play mode has too. */
 	readonly isPlayed?: boolean;
+	/** For a scene that follows the clock: the time it is, and where. */
+	readonly now?: number;
+	readonly spot?: Spot;
 };
 
 export type Scene = {

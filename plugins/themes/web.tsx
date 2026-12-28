@@ -14,6 +14,7 @@ import { hasGame, mayPlay, play, whenAsked } from "./play/play.ts";
 import {
 	ATTRIBUTE,
 	Background,
+	CityChoice,
 	FontChoice,
 	FontSize,
 	Look,
@@ -107,10 +108,11 @@ function useChosen(): Chosen | undefined {
 	const size = useKnown(FontSize);
 	const background = useKnown(Background);
 	const ownBackgrounds = useKnown(OwnBackgrounds);
+	const city = useKnown(CityChoice);
 	const through = useKnown(ShowThrough);
 	return useMemo(
 		() =>
-			look && own && style && font && size && background && ownBackgrounds && through
+			look && own && style && font && size && background && ownBackgrounds && city && through
 				? {
 						look,
 						own,
@@ -119,10 +121,11 @@ function useChosen(): Chosen | undefined {
 						size,
 						background,
 						ownBackgrounds: readableBackgrounds(ownBackgrounds),
+						city,
 						through,
 					}
 				: undefined,
-		[look, own, style, font, size, background, ownBackgrounds, through],
+		[look, own, style, font, size, background, ownBackgrounds, city, through],
 	);
 }
 

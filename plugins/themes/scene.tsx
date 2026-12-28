@@ -3,11 +3,14 @@
 import { createPortal } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useRef } from "react";
 import type { BackgroundSettings } from "./backgrounds.ts";
+import { NO_CHOICE, spotFor, timeFor } from "./city/spot.ts";
 import type { Palette } from "./glass.ts";
 import { SCENES, timeOf } from "./scenes.ts";
 
 /** Pixels a scene is drawn in at most: a larger window shows them larger. */
 const MOST_PIXELS = 1_800_000;
+/** How often a still picture of a place follows the clock, in milliseconds. */
+const CLOCK = 60_000;
 const STILL = "(prefers-reduced-motion: reduce)";
 
 export type Shown = { readonly settings: BackgroundSettings; readonly palette: Palette };
@@ -55,6 +58,8 @@ export function SceneCanvas({
 		if (!at || !pen) return;
 		const scene = SCENES[settings.scene];
 		const isStill = window.matchMedia(STILL);
+		const place = settings.city ?? NO_CHOICE;
+		const spot = settings.scene === "city" ? spotFor(place) : undefined;
 		const draw = () => {
 			const { clientWidth, clientHeight } = at;
 			if (clientWidth === 0 || clientHeight === 0) return;
@@ -77,13 +82,16 @@ export function SceneCanvas({
 				seed: settings.seed,
 				palette,
 				isPlayed,
+				...(spot && { spot, now: timeFor(place, spot, Date.now()) }),
 			});
 		};
 		let timer: number | undefined;
 		let frame: number | undefined;
 		let last: number | undefined;
+		let clock: number | undefined;
 		const stop = () => {
 			window.clearTimeout(timer);
+			window.clearInterval(clock);
 			if (frame !== undefined) cancelAnimationFrame(frame);
 			timer = frame = last = undefined;
 		};
@@ -99,7 +107,9 @@ export function SceneCanvas({
 		const follow = () => {
 			stop();
 			draw();
-			if (isMoving && settings.speed > 0 && !isStill.matches && !document.hidden) next();
+			if (!isMoving || document.hidden) return;
+			if (settings.speed > 0 && !isStill.matches) next();
+			else if (spot) clock = window.setInterval(draw, CLOCK);
 		};
 		follow();
 		const size = new ResizeObserver(draw);

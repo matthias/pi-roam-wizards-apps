@@ -1,6 +1,7 @@
 // The style sheet of what is a person's own: their colors, font and size, and the page as glass over a moving background.
 
 import { type BackgroundSettings, backgroundOf, type OwnBackground } from "./backgrounds.ts";
+import type { CitySettings } from "./city/spot.ts";
 import { appFonts, asTall, FONTS, type FontName, pageFonts, type Size } from "./fonts.ts";
 import { type Glass, glassOf, type Palette, paletteOf, type Through } from "./glass.ts";
 import { type OwnColors, ownSheets } from "./own.ts";
@@ -16,6 +17,7 @@ export type Chosen = {
 	readonly size: Size;
 	readonly background: string;
 	readonly ownBackgrounds: readonly OwnBackground[];
+	readonly city?: CitySettings;
 	readonly through: Through;
 };
 
@@ -49,8 +51,8 @@ export type Scenery = {
 };
 
 /** The moving background, in the light and in the dark of the look. */
-export function sceneryOf({ look, own, background, ownBackgrounds }: Chosen): Scenery | undefined {
-	const settings = backgroundOf(background, ownBackgrounds);
+export function sceneryOf({ look, own, background, ownBackgrounds, city }: Chosen): Scenery | undefined {
+	const settings = backgroundOf(background, ownBackgrounds, city);
 	if (settings === undefined) return undefined;
 	const [light, dark] = lookOf(look, own).sheets;
 	return { settings, palettes: [paletteOf(settings, whole(light)), paletteOf(settings, whole(dark))] };

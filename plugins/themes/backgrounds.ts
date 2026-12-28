@@ -1,6 +1,7 @@
 // The moving backgrounds: what can be set in one, and the ones that come with the plugin. A person's own is the same
 // settings under a name.
 
+import type { CitySettings } from "./city/spot.ts";
 import type { SceneName } from "./scenes.ts";
 
 export type BackgroundSettings = {
@@ -13,6 +14,8 @@ export type BackgroundSettings = {
 	readonly strength: number;
 	/** Another number, another variation. */
 	readonly seed: number;
+	/** Of a city: its place and time. */
+	readonly city?: CitySettings;
 };
 
 export type OwnBackground = BackgroundSettings & { readonly id: string; readonly name: string };
@@ -38,6 +41,7 @@ export const SHIPPED: Readonly<Record<SceneName, BackgroundSettings>> = {
 	reef: of("reef", 3, { strength: 100 }),
 	road: of("road", 4, { strength: 100 }),
 	arcade: of("arcade", 5, { strength: 100 }),
+	city: of("city", 6, { strength: 100 }),
 	drift: of("drift", 3, { strength: 80 }),
 	lines: of("lines", 11),
 	contours: of("contours", 6, { strength: 90 }),
@@ -48,8 +52,21 @@ export const SHIPPED: Readonly<Record<SceneName, BackgroundSettings>> = {
 };
 
 /** The settings behind a choice; none when it is off, or was a background that is gone. */
-export function backgroundOf(choice: string, own: readonly OwnBackground[]): BackgroundSettings | undefined {
+export function backgroundOf(
+	choice: string,
+	own: readonly OwnBackground[],
+	city?: CitySettings,
+): BackgroundSettings | undefined {
+	if (choice === "city" && city !== undefined) return cityAt(city);
 	return Object.hasOwn(SHIPPED, choice) ? SHIPPED[choice as SceneName] : own.find(({ id }) => id === choice);
+}
+
+const CITIES = new WeakMap<CitySettings, BackgroundSettings>();
+/** The same settings for the same choice, so nothing starts anew. */
+function cityAt(city: CitySettings): BackgroundSettings {
+	const known = CITIES.get(city) ?? { ...SHIPPED.city, city };
+	CITIES.set(city, known);
+	return known;
 }
 
 /** Any seed there can be: a whole number a preference keeps as it is. */

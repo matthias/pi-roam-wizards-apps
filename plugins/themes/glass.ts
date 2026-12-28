@@ -77,6 +77,13 @@ const PICTURES: Partial<Record<SceneName, { readonly light: Paints; readonly dar
 	},
 };
 
+/** It goes from day to night in light and in dark, so both have the colors of both, and the page is made for the whole of
+ * it: it need not change with the hour. Day, dusk, night. */
+const CITY: { readonly light: Paints; readonly dark: Paints } = {
+	light: ["#6db3ee", "#f0896c", "#26386f", "#ffc56b", "#131b33"],
+	dark: ["#4a83b8", "#b8604f", "#15244f", "#e8a24a", "#060a18"],
+};
+
 /** Scenes of thin parts, which need more of a color to be seen. */
 const FINE: readonly string[] = ["lines", "contours", "stars", "letters"];
 
@@ -85,6 +92,7 @@ const LAMP = 0.66;
 
 /** The least and the most light a color of a scene has. */
 function limitsOf(scene: SceneName, dark: boolean): readonly [least: number, most: number] {
+	if (scene === "city") return [0.1, dark ? 0.76 : 0.97];
 	if (PICTURES[scene]) return dark ? [0.16, 0.6] : [0.58, 0.95];
 	if (FINE.includes(scene)) return dark ? [0.62, 0.72] : [0.6, 0.72];
 	return dark ? [0.3, 0.52] : [0.74, 0.9];
@@ -95,7 +103,7 @@ export function paletteOf({ scene, colors, strength }: BackgroundSettings, token
 	const ground = tokens["semantic-color-background-canvas"]!;
 	const dark = isDark(ground);
 	const accent = tokens["wizards-accent"] ?? tokens["semantic-color-background-fill-selected"]!;
-	const picture = PICTURES[scene]?.[dark ? "dark" : "light"];
+	const picture = (scene === "city" ? CITY : PICTURES[scene])?.[dark ? "dark" : "light"];
 	const asked = colors.length === 3 ? colors : (picture ?? [accent, turned(accent, 45), turned(accent, -60)]);
 	const [least, most] = limitsOf(scene, dark);
 	const fitted = (color: string, highest = most) => {
@@ -107,8 +115,12 @@ export function paletteOf({ scene, colors, strength }: BackgroundSettings, token
 		isDark: dark,
 		ground,
 		inks: [one!, two!, three!],
-		shine: dark ? mixed(ground, "#8fa9c9", (picture ? 0.7 : 0.55) * (strength / 100)) : WHITE,
-		warm: picture ? fitted(picture[3], dark ? LAMP : most) : one!,
+		shine: !dark
+			? WHITE
+			: scene === "city"
+				? mixed(ground, "#b4c4da", strength / 100)
+				: mixed(ground, "#8fa9c9", (picture ? 0.7 : 0.55) * (strength / 100)),
+		warm: picture ? fitted(picture[3], dark ? Math.max(LAMP, most) : most) : one!,
 		deep: picture ? fitted(picture[4]) : ground,
 	};
 }

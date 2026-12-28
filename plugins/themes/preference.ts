@@ -7,13 +7,16 @@ import {
 	checkValue,
 	int,
 	type JsonValue,
+	num,
 	obj,
 	oneOf,
+	opt,
 	type Schema,
 	str,
 	unknown,
 } from "@earendil-works/pi-roam/v1";
 import { LONGEST_NAME, MOST_BACKGROUNDS, MOST_SEED, type OwnBackground } from "./backgrounds.ts";
+import { type CitySettings, NO_CHOICE, NOW } from "./city/spot.ts";
 import { FONT_NAMES, type FontName, type Size } from "./fonts.ts";
 import type { Through } from "./glass.ts";
 import type { OwnColors } from "./own.ts";
@@ -76,6 +79,15 @@ export const Background = themesPlugin.preference<string>("background", {
 
 const share = int({ min: 0, max: 100 });
 
+const CitySchema = obj({ place: str({ max: 64 }), hour: num({ min: NOW, max: 24 }) });
+
+/** The place and the time of the background City. Where a person is, is not in it (`spot.ts`). */
+export const CityChoice = themesPlugin.preference<CitySettings>("city", {
+	version: 1,
+	schema: CitySchema,
+	default: NO_CHOICE,
+});
+
 const OwnBackgroundSchema = obj({
 	id: str({ min: 1, max: 64 }),
 	name: str({ min: 1, max: LONGEST_NAME }),
@@ -85,6 +97,7 @@ const OwnBackgroundSchema = obj({
 	density: share,
 	strength: share,
 	seed: int({ min: 0, max: MOST_SEED }),
+	city: opt(CitySchema),
 });
 
 /** Any list: Pi Roam reads a preference whole or not at all, and one entry it can't read must not take the others with
