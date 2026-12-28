@@ -142,18 +142,26 @@ export function layered(noise: Noise, x: number, y: number, steps: number): numb
 	return sum;
 }
 
-type Kept = { look: string; size: string; picture: HTMLCanvasElement };
+type Kept = {
+	/** The last one that is finished, if there is one, and the colors it has. */
+	picture?: HTMLCanvasElement;
+	colors?: string;
+	/** What was asked for last: it is finished, or being worked on. */
+	asked?: string;
+};
 const KEPT = new WeakMap<object, Map<string, Kept>>();
 type Job = {
 	readonly canvas: HTMLCanvasElement;
 	readonly name: string;
 	readonly work: Work;
 	readonly done: () => void;
+	readonly dropped: () => void;
 };
 const jobs: Job[] = [];
 let isWorking = false;
-/** Milliseconds it works at a time. */
-const SLICE = 7;
+/** Milliseconds it works at a time, and leaves to the page in between. */
+const SLICE = 12;
+const REST = 4;
 
 function goOn(): void {
 	const end = performance.now() + SLICE;
@@ -162,17 +170,23 @@ function goOn(): void {
 		if (job.canvas.isConnected && !job.work.next().done) continue;
 		jobs.shift();
 		if (job.canvas.isConnected) job.done();
+		else job.dropped();
 	}
 	isWorking = jobs.length > 0;
-	if (isWorking) window.setTimeout(goOn, SLICE);
+	if (isWorking) window.setTimeout(goOn, REST);
 }
 
-/** How fine a picture is that has to be there at once. */
-const COARSE = 0.2;
+const unfinished = new WeakSet<object>();
+/** Draws, and says whether all parts were there. */
+export function drawnWhole(canvas: object, draw: () => void): boolean {
+	unfinished.delete(canvas);
+	draw();
+	return !unfinished.has(canvas);
+}
 
 /**
- * As `stamp`, for what takes long to paint: it is there at once, but coarse, and fine as soon as that is done, in short
- * pieces between which the page goes on. In another size the one before is shown until then.
+ * As `stamp`, for what takes long to paint: it is worked on in short pieces, between which the page goes on, and left out
+ * until it is finished (`drawnWhole`). In another size, or with another seed, the one before is shown until then.
  */
 export function layer(
 	pen: Pen,
@@ -181,56 +195,75 @@ export function layer(
 	[across, down]: readonly [number, number],
 	paint: (pen: Pen, fine: number) => Work,
 	{ x, y, width = across, height = down, opacity = 1 }: Place = { x: 0, y: 0 },
+	/** Where it is drawn, if not where it belongs: see `softly`. */
+	onto: Pen = pen,
 ): void {
-	if (opacity <= 0) return;
-	const finish = (work: Work) => {
-		while (!work.next().done);
-	};
-	pen.globalAlpha = Math.min(1, opacity);
+	onto.globalAlpha = Math.max(0, Math.min(1, opacity));
 	if (typeof document === "undefined") {
-		finish(paint(pen, 1));
-		pen.globalAlpha = 1;
+		if (opacity > 0) for (const _ of paint(onto, 1));
+		onto.globalAlpha = 1;
 		return;
 	}
 	const { a, b } = pen.getTransform();
 	const scale = Math.round(Math.hypot(a, b) * 1000) / 1000;
 	const { ground, inks, shine, warm, deep } = moment.palette;
-	const look = [moment.density, moment.seed, ground, ...inks, shine, warm, deep].join();
-	const size = [scale, across, down].join();
+	const colors = [ground, ...inks, shine, warm, deep].join();
+	const asked = [scale, across, down, moment.density, moment.seed, colors].join();
 	const all = KEPT.get(pen.canvas) ?? new Map<string, Kept>();
 	KEPT.set(pen.canvas, all);
-	const start = (fine: number) => {
+	const kept = all.get(name) ?? {};
+	all.set(name, kept);
+	if (kept.asked !== asked) {
+		kept.asked = asked;
 		const picture = document.createElement("canvas");
 		picture.width = Math.max(1, Math.ceil(across * scale));
 		picture.height = Math.max(1, Math.ceil(down * scale));
 		const own = picture.getContext("2d")!;
 		own.setTransform(picture.width / across, 0, 0, picture.height / down, 0, 0);
-		return { picture, work: paint(own, fine) };
-	};
-	let kept = all.get(name);
-	if (kept?.look !== look || kept.size !== size) {
+		const work = paint(own, 1);
+		const done = () => Object.assign(kept, { picture, colors });
+		const at = jobs.findIndex((job) => job.canvas === pen.canvas && job.name === name);
+		if (at >= 0) jobs.splice(at, 1);
 		const { again } = moment;
-		if (kept === undefined || kept.look !== look || again === undefined) {
-			const { picture, work } = start(again === undefined ? 1 : COARSE);
-			finish(work);
-			kept = { look, size, picture };
-			all.set(name, kept);
-		}
-		kept.size = size;
-		if (again !== undefined) {
-			const at = jobs.findIndex((job) => job.canvas === pen.canvas && job.name === name);
-			if (at >= 0) jobs.splice(at, 1);
-			const { picture, work } = start(1);
-			const mine = kept;
-			const done = () => {
-				mine.picture = picture;
-				again();
-			};
-			jobs.push({ canvas: pen.canvas, name, work, done });
-			if (!isWorking) window.setTimeout(goOn, SLICE);
+		if (again === undefined) {
+			for (const _ of work);
+			done();
+		} else {
+			jobs.push({
+				canvas: pen.canvas,
+				name,
+				work,
+				done: () => {
+					done();
+					again();
+				},
+				dropped: () => {
+					kept.asked = undefined;
+				},
+			});
+			if (!isWorking) window.setTimeout(goOn, REST);
 			isWorking = true;
 		}
 	}
-	pen.drawImage(kept.picture, x, y, width, height);
-	pen.globalAlpha = 1;
+	if (kept.picture === undefined || kept.colors !== colors) unfinished.add(pen.canvas);
+	else if (opacity > 0) onto.drawImage(kept.picture, x, y, width, height);
+	onto.globalAlpha = 1;
+}
+
+const SMALL = new WeakMap<object, Pen>();
+/** Draws many large soft things that lie over each other: in a small picture, which is then enlarged once. */
+export function softly(pen: Pen, { width, height }: Moment, draw: (onto: Pen) => void): void {
+	if (typeof document === "undefined") {
+		draw(pen);
+		return;
+	}
+	const share = Math.min(1, 320 / width);
+	const small = SMALL.get(pen.canvas) ?? document.createElement("canvas").getContext("2d")!;
+	SMALL.set(pen.canvas, small);
+	// A new size empties it too.
+	small.canvas.width = Math.ceil(width * share);
+	small.canvas.height = Math.ceil(height * share);
+	small.scale(small.canvas.width / width, small.canvas.height / height);
+	draw(small);
+	pen.drawImage(small.canvas, 0, 0, width, height);
 }

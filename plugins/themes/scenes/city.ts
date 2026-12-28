@@ -69,6 +69,13 @@ function placeOf(
 	return { x: Math.sin((aside / 2) * (Math.PI / 180)) * wide * 0.6, y: SHORE - 52 - height * 7.4 };
 }
 
+/** The sky of the hour, down to the street or the water. */
+export function plainCity(moment: Moment): readonly string[] {
+	const { spot = VIENNA, now = SOME_EVENING, palette } = moment;
+	const [over, middle, low] = skyAt(sunAt(now, spot.latitude, spot.longitude).height, moment);
+	return [over, blend(over, middle, 0.7), middle, low, blend(low, palette.deep, 0.5)];
+}
+
 export function city(pen: Pen, moment: Moment): void {
 	const unit = moment.height / TALL;
 	const wide = moment.width / unit;

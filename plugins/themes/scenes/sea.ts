@@ -262,6 +262,27 @@ function beam(pen: Pen, { width, height, time, palette }: Moment, lamp: { x: num
 	glow(pen, lamp.x, lamp.y, height * (0.035 + 0.06 * flash), palette.warm, 0.9);
 }
 
+export const plainSea = ({ palette: { ground, inks, shine, warm, deep, isDark } }: Moment): readonly string[] => {
+	const [air, water, light] = inks;
+	return isDark
+		? [
+				blend(ground, air, 0.45),
+				air,
+				blend(air, light, 0.5),
+				blend(water, light, 0.2),
+				water,
+				blend(water, deep, 0.6),
+			]
+		: [
+				air,
+				blend(air, shine, 0.4),
+				blend(shine, warm, 0.13),
+				blend(water, shine, 0.4),
+				water,
+				blend(water, deep, 0.2),
+			];
+};
+
 export function sea(pen: Pen, moment: Moment): void {
 	const { width, height, time, density, seed, palette } = moment;
 	const { shine, inks, isDark, ground, warm, deep } = palette;

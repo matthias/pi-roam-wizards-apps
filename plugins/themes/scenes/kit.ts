@@ -15,7 +15,7 @@ export type Moment = {
 	readonly density: number;
 	readonly seed: number;
 	readonly palette: Palette;
-	/** Asks for this moment once more, when a part of it has become finer (`layer`). Without it all is fine at once. */
+	/** Asks for this moment once more, when a part of it is finished (`layer`). Without it all is finished at once. */
 	readonly again?: () => void;
 	/** Someone plays in front of it: it leaves out what the play mode has too. */
 	readonly isPlayed?: boolean;
@@ -34,6 +34,8 @@ export type Scene = {
 	/** The time a still picture of it shows. */
 	readonly still: number;
 	readonly draw: (pen: Pen, moment: Moment) => void;
+	/** The colors from top to bottom that are there until all of it is finished. */
+	readonly plain?: (moment: Moment) => readonly string[];
 };
 
 export const TURN = Math.PI * 2;

@@ -347,21 +347,21 @@ function northernLights(pen: Pen, moment: Moment): void {
 	}
 }
 
+export const plainMountains = ({ palette: { ground, inks, isDark } }: Moment): readonly string[] => {
+	const [air, range, haze] = inks;
+	return isDark
+		? [blend(ground, air, 0.3), air, blend(air, range, 0.6)]
+		: [blend(air, range, 0.45), blend(air, range, 0.12), blend(air, haze, 0.6), haze];
+};
+
 export function mountains(pen: Pen, moment: Moment): void {
 	const { width, height, time, density, seed, palette } = moment;
-	const { shine, inks, isDark, ground, warm } = palette;
+	const { shine, inks, isDark, warm } = palette;
 	const [air, range, haze] = inks;
 	const all = [width, height] as const;
 	const moon = { x: width * (0.3 + random(seed, 2, 3) * 0.12), y: height * 0.15 };
 	layer(pen, moment, "sky", all, function* (own, fine) {
-		own.fillStyle = isDark
-			? downward(own, 0, height * 0.8, [blend(ground, air, 0.3), air, blend(air, range, 0.6)])
-			: downward(own, 0, height * 0.75, [
-					blend(air, range, 0.45),
-					blend(air, range, 0.12),
-					blend(air, haze, 0.6),
-					haze,
-				]);
+		own.fillStyle = downward(own, 0, height * (isDark ? 0.8 : 0.75), plainMountains(moment));
 		own.fillRect(0, 0, width, height);
 		if (isDark)
 			for (let n = 0; n < 170; n++) {

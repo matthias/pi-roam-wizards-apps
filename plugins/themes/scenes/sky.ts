@@ -239,26 +239,21 @@ function swimmer(pen: Pen, { width, height, time, seed, palette }: Moment): void
 /** Bubbles there are in different skins; the last one is too near to be sharp. */
 const SKINS = 3;
 
+export const plainSky = ({ palette: { ground, inks, shine, isDark } }: Moment): readonly string[] => {
+	const [air, , pale] = inks;
+	return isDark
+		? [blend(ground, air, 0.35), blend(ground, air, 0.75), air, blend(air, pale, 0.45)]
+		: [air, blend(air, pale, 0.18), blend(air, pale, 0.6), blend(pale, shine, 0.3)];
+};
+
 export function sky(pen: Pen, moment: Moment): void {
 	const { width, height, time, density, seed, palette } = moment;
-	const { ground, shine, warm, isDark } = palette;
+	const { shine, warm, isDark } = palette;
 	const [air, , pale] = palette.inks;
 	const all = [width, height] as const;
 	const sun = { x: width * LIGHT.x, y: height * LIGHT.y };
 	layer(pen, moment, "sky", all, function* (own, fine) {
-		own.fillStyle = isDark
-			? downward(own, 0, height * 0.75, [
-					blend(ground, air, 0.35),
-					blend(ground, air, 0.75),
-					air,
-					blend(air, pale, 0.45),
-				])
-			: downward(own, 0, height * 0.72, [
-					air,
-					blend(air, pale, 0.18),
-					blend(air, pale, 0.6),
-					blend(pale, shine, 0.3),
-				]);
+		own.fillStyle = downward(own, 0, height * (isDark ? 0.75 : 0.72), plainSky(moment));
 		own.fillRect(0, 0, width, height);
 		if (isDark)
 			for (let n = 0; n < 190; n++) {

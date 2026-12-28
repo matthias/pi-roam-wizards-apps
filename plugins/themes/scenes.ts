@@ -3,7 +3,7 @@
 // more or less opaque: the page over it relies on that to stay readable (`glass.ts`).
 
 import { arcade } from "./scenes/arcade.ts";
-import { city } from "./scenes/city.ts";
+import { city, plainCity } from "./scenes/city.ts";
 import {
 	disc,
 	fill,
@@ -17,11 +17,11 @@ import {
 	TURN,
 	wrapped,
 } from "./scenes/kit.ts";
-import { mountains } from "./scenes/mountains.ts";
-import { reef } from "./scenes/reef.ts";
+import { mountains, plainMountains } from "./scenes/mountains.ts";
+import { plainReef, reef } from "./scenes/reef.ts";
 import { road } from "./scenes/road.ts";
-import { sea } from "./scenes/sea.ts";
-import { sky } from "./scenes/sky.ts";
+import { plainSea, sea } from "./scenes/sea.ts";
+import { plainSky, sky } from "./scenes/sky.ts";
 import { alpha } from "./tokens.ts";
 
 /** Colors that drift through each other. */
@@ -220,13 +220,13 @@ function letters(pen: Pen, moment: Moment): void {
 }
 
 export const SCENES = {
-	sky: { rate: 14, detail: 0.7, still: 24, draw: sky },
-	mountains: { rate: 12, detail: 0.8, still: 24, draw: mountains },
-	sea: { rate: 12, detail: 0.8, still: 24, draw: sea },
-	reef: { rate: 12, detail: 0.8, still: 24, draw: reef },
+	sky: { rate: 14, detail: 0.7, still: 24, draw: sky, plain: plainSky },
+	mountains: { rate: 12, detail: 0.8, still: 24, draw: mountains, plain: plainMountains },
+	sea: { rate: 12, detail: 0.8, still: 24, draw: sea, plain: plainSea },
+	reef: { rate: 12, detail: 0.8, still: 24, draw: reef, plain: plainReef },
 	road: { rate: 16, played: 30, detail: 0.75, still: 24, draw: road },
 	arcade: { rate: 12, detail: 1, still: 24, draw: arcade },
-	city: { rate: 12, detail: 0.85, still: 24, draw: city },
+	city: { rate: 12, detail: 0.85, still: 24, draw: city, plain: plainCity },
 	drift: { rate: 12, detail: 0.1, still: 20, draw: drift },
 	lines: { rate: 10, detail: 1, still: 20, draw: lines },
 	contours: { rate: 10, detail: 1, still: 20, draw: contours },

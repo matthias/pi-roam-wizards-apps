@@ -5,13 +5,17 @@ import { useEffect, useRef } from "react";
 import type { BackgroundSettings } from "./backgrounds.ts";
 import { NO_CHOICE, spotFor, timeFor } from "./city/spot.ts";
 import type { Palette } from "./glass.ts";
-import type { Scene } from "./scenes/kit.ts";
+import { eased, type Moment, type Scene } from "./scenes/kit.ts";
+import { drawnWhole } from "./scenes/raster.ts";
 import { SCENES, timeOf } from "./scenes.ts";
 
 /** Pixels a scene is drawn in at most: a larger window shows them larger. */
 const MOST_PIXELS = 1_800_000;
 /** How often a still picture of a place follows the clock, in milliseconds. */
 const CLOCK = 60_000;
+/** Milliseconds a finished scene takes to come out of its plain colors, and how often a second it is drawn meanwhile. */
+const FADE = 700;
+const FADE_RATE = 30;
 const STILL = "(prefers-reduced-motion: reduce)";
 
 export type Shown = { readonly settings: BackgroundSettings; readonly palette: Palette };
@@ -53,6 +57,8 @@ export function SceneCanvas({
 	const canvas = useRef<HTMLCanvasElement>(null);
 	/** Seconds it has moved: goes on through a change of its settings. */
 	const moved = useRef(0);
+	/** Since when it is finished. Another scene or other colors start with plain colors again. */
+	const begun = useRef<{ readonly key: string; isAsked: boolean; since?: number }>({ key: "", isAsked: false });
 	useEffect(() => {
 		const at = canvas.current;
 		const pen = at?.getContext("2d", { alpha: false });
@@ -63,13 +69,19 @@ export function SceneCanvas({
 		const place = settings.city ?? NO_CHOICE;
 		const spot = settings.scene === "city" ? spotFor(place) : undefined;
 		let asked: number | undefined;
-		/** A part has become finer: a picture that stands still has to be drawn once more. */
+		/** A part is finished: a picture that stands still has to be drawn once more. */
 		const askAgain = () => {
 			asked ??= requestAnimationFrame(() => {
 				asked = undefined;
 				if (timer === undefined && frame === undefined) draw();
 			});
 		};
+		const { ground, inks, shine, warm, deep } = palette;
+		const key = [settings.scene, ground, ...inks, shine, warm, deep].join();
+		if (begun.current.key !== key) begun.current = { key, isAsked: false };
+		const start = begun.current;
+		/** 0: only its plain colors, 1: all of it. */
+		let seen = start.since === undefined ? 0 : 1;
 		let timer: number | undefined;
 		let frame: number | undefined;
 		const draw = () => {
@@ -86,7 +98,7 @@ export function SceneCanvas({
 			}
 			pen.setTransform(pixelsAcross / width, 0, 0, pixelsDown / height, 0, 0);
 			const time = timeOf(settings.scene, isStill.matches ? 0 : moved.current, settings.speed);
-			scene.draw(pen, {
+			const moment: Moment = {
 				width,
 				height,
 				time,
@@ -96,7 +108,23 @@ export function SceneCanvas({
 				isPlayed,
 				again: askAgain,
 				...(spot && { spot, now: timeFor(place, spot, Date.now()) }),
-			});
+			};
+			// The plain colors are there at once; what takes longer comes after them.
+			const isWhole = start.isAsked && drawnWhole(at, () => scene.draw(pen, moment));
+			const now = performance.now();
+			if (isWhole) start.since ??= now;
+			seen = start.since === undefined ? 0 : isStill.matches ? 1 : Math.min(1, (now - start.since) / FADE);
+			if (seen < 1) {
+				const colors = scene.plain?.(moment) ?? [ground, ground];
+				const plain = pen.createLinearGradient(0, 0, 0, height);
+				for (const [n, color] of colors.entries()) plain.addColorStop(n / (colors.length - 1), color);
+				pen.globalAlpha = 1 - eased(seen);
+				pen.fillStyle = plain;
+				pen.fillRect(0, 0, width, height);
+				pen.globalAlpha = 1;
+			}
+			if (!start.isAsked || (seen > 0 && seen < 1)) askAgain();
+			start.isAsked = true;
 		};
 		let last: number | undefined;
 		let clock: number | undefined;
@@ -111,7 +139,7 @@ export function SceneCanvas({
 				moved.current += last === undefined ? 0 : (now - last) / 1000;
 				last = now;
 				draw();
-				timer = window.setTimeout(next, 1000 / rate - 8);
+				timer = window.setTimeout(next, 1000 / (seen > 0 && seen < 1 ? FADE_RATE : rate) - 8);
 			});
 		};
 		/** Moves only where someone sees it and wants it to. */
