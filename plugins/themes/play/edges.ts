@@ -1,6 +1,6 @@
 // The upper edges of what is on the page: cards, buttons, fields. Read rarely, and never while the page is busy.
 
-import type { Box } from "./stage.ts";
+import { type Box, beneath } from "./stage.ts";
 
 const PARTS = 'button, input, textarea, [contenteditable="true"], [role="textbox"], table, article, h1, h2, img';
 const MOST = 80;
@@ -29,11 +29,11 @@ export function readEdges(isKnown: WeakMap<Element, boolean>): Edge[] {
 		for (let n = 0; n < UP && element !== null && element !== document.body; n++, element = element.parentElement) {
 			if (found.has(element)) break;
 			if (!isBoxed(element)) continue;
-			const box = element.getBoundingClientRect();
+			const box: DOMRect = element.getBoundingClientRect();
 			if (box.width < 24 || box.height < 12 || box.width > innerWidth * 0.95) continue;
 			if (box.y < 14 || box.y > innerHeight - 20 || box.x < 0 || box.right > innerWidth + 1) continue;
 			// Only what is on top there, not what a menu covers.
-			const top = document.elementFromPoint(box.x + box.width / 2, box.y + 3);
+			const top: Element | null = beneath(() => document.elementFromPoint(box.x + box.width / 2, box.y + 3));
 			if (top === null || !(element.contains(top) || top.contains(element))) continue;
 			found.set(element, { element, box });
 		}

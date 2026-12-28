@@ -1,4 +1,4 @@
-// What a game of the play mode has to work with. It is drawn on a layer above the page that takes no clicks, and only reads
+// What a game of the play mode has to work with. It is drawn on a layer in front of the page and only reads
 // from the page where things are.
 
 import type { Palette } from "../glass.ts";
@@ -24,6 +24,18 @@ export type Play = {
 	draw(pen: Pen, stage: Stage): void;
 	end?(): void;
 };
+
+/** Reads from the page what lies under the game, which itself is in front of all of it. */
+export function beneath<Read>(read: () => Read): Read {
+	const cover = document.querySelector<HTMLElement>("[data-wizards-play]");
+	if (cover === null) return read();
+	cover.style.pointerEvents = "none";
+	try {
+		return read();
+	} finally {
+		cover.style.pointerEvents = "auto";
+	}
+}
 
 export const chance = (from: number, to: number) => from + Math.random() * (to - from);
 

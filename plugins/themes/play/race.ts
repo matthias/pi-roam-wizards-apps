@@ -18,7 +18,7 @@ import {
 	vehicle,
 	viewOf,
 } from "../scenes/road.ts";
-import { alpha } from "../tokens.ts";
+import { alpha, readable } from "../tokens.ts";
 import { chance, type Play, sift } from "./stage.ts";
 
 /** Meters a second. */
@@ -27,7 +27,7 @@ const FASTEST = 64;
 const OFF_ROAD = 15;
 /** How far aside it can go, and how much of that the eye goes along. */
 const WIDEST = 7.4;
-const ALONG = 0.32;
+const ALONG = 0.42;
 /** Meters a car is wide here: smaller than in the background, as it is over a page one reads. */
 const WIDE = 1.75;
 const VIEW = 260;
@@ -65,7 +65,7 @@ export function race(): Play {
 	const view = () => viewOf(course, across, down);
 	const say = (text: string, x: number, y: number) => words.push({ text, x, y, age: 0 });
 	const enter = () => {
-		const furthest = Math.max(course.here + 90, ...others.map(({ z }) => z));
+		const furthest = Math.max(course.here + 40, ...others.map(({ z }) => z));
 		const lane = Math.floor(Math.random() * 3) - 1;
 		const isRare = ++count % 11 === 0;
 		others.push({
@@ -190,7 +190,7 @@ export function race(): Play {
 			pen.imageSmoothingEnabled = false;
 			const { isDark, warm, deep, shine, inks, ground } = palette;
 			const moment: Moment = { width, height, time, density: 0, seed: 0, palette };
-			const ink = isDark ? shine : deep;
+			const ink = readable(isDark ? shine : deep, ground, 7);
 			const place = view();
 
 			/** Behind the top of a hill there is no car to see. */

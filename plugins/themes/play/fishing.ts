@@ -3,7 +3,7 @@
 import type { Palette } from "../glass.ts";
 import { blend, disc, eased, type Pen, TURN } from "../scenes/kit.ts";
 import { fish, type Paint } from "../scenes/reef.ts";
-import { alpha } from "../tokens.ts";
+import { alpha, readable } from "../tokens.ts";
 import { chance, type Play, sift } from "./stage.ts";
 
 /** Joints of the line. */
@@ -383,7 +383,9 @@ function paintOf(kind: Kind, { isDark, inks, shine, warm, deep }: Palette): Pain
 		return { body: warm, fin: blend(warm, pink, 0.6), mark: isDark ? deep : blend(shine, warm, 0.1) };
 	if (kind === "pink") return { body: pink, fin: blend(pink, warm, 0.5), mark: deep };
 	if (kind === "big")
-		return { body: blend(water, deep, isDark ? 0.25 : 0.5), fin: blend(water, deep, 0.7), mark: shine };
+		return isDark
+			? { body: blend(light, shine, 0.35), fin: blend(light, deep, 0.3), mark: shine }
+			: { body: blend(water, deep, 0.5), fin: blend(water, deep, 0.7), mark: shine };
 	return {
 		body: isDark ? blend(light, shine, 0.6) : blend(water, deep, 0.3),
 		fin: isDark ? light : blend(water, deep, 0.55),
@@ -523,7 +525,7 @@ function counts(pen: Pen, palette: Palette, width: number, height: number): void
 		if (kind === "boot") boot(pen, palette);
 		else body(pen, kind, palette, 0);
 		pen.restore();
-		pen.fillStyle = palette.isDark ? palette.shine : palette.deep;
+		pen.fillStyle = readable(palette.isDark ? palette.shine : palette.deep, palette.ground, 7);
 		pen.fillText(String(caught[kind]), left + n * each + 34, height - 31);
 	});
 }

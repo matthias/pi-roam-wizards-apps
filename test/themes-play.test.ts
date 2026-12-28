@@ -1,4 +1,4 @@
-// The play mode: "pi" starts it and Escape ends it, and the page below never notices.
+// The play mode: "pi" starts it and Escape ends it. The page behind hears nothing meanwhile, and is given back whole.
 
 import assert from "node:assert/strict";
 import { after, it } from "node:test";
@@ -72,7 +72,7 @@ it("starts with pi, leaves the page alone, and is gone after Escape", async () =
 		}
 		await once(
 			`something drawn over ${background}`,
-			`${LAYER}.getContext("2d").getImageData(0, 0, ${LAYER}.width, ${LAYER}.height).data.some((one) => one > 0)`,
+			`${LAYER}.querySelector("canvas").getContext("2d").getImageData(0, 0, 9999, 9999).data.some((one) => one > 0)`,
 		);
 		await key("Escape");
 		await ended(`the end over ${background}`);
@@ -124,40 +124,92 @@ it("starts with pi, leaves the page alone, and is gone after Escape", async () =
 	await js(`document.getElementById("chooses").remove()`);
 	assert.equal(await isOn(), false, "not while something is open");
 
-	const before = await js<string>(LEFT);
-	await start();
-	assert.equal(await js(`getComputedStyle(${LAYER}).pointerEvents`), "none");
-	const at = await js<{ x: number; y: number }>(`(() => {
-		window.pressed = window.escaped = 0;
-		const target = document.querySelector("aside[data-coding-sidebar] [data-coding-rail-collapse]");
-		target.addEventListener("click", () => pressed++);
-		document.addEventListener("keydown", ({ key }) => { if (key === "Escape") escaped++; });
-		const { x, y, width, height } = target.getBoundingClientRect();
-		return { x: x + width / 2, y: y + height / 2 };
+	// Nothing in the page notices what is pressed while it runs.
+	const mouse = (type: string, at: { x: number; y: number }, more = {}) =>
+		browser.call("Input.dispatchMouseEvent", { type, ...at, ...more });
+	const click = async (at: { x: number; y: number }, button = "left") => {
+		await mouse("mouseMoved", at);
+		for (const type of ["mousePressed", "mouseReleased"]) await mouse(type, at, { button, clickCount: 1 });
+	};
+	const middleOf = (target: string) =>
+		js<{ x: number; y: number }>(`(() => {
+			const { x, y, width, height } = ${target}.getBoundingClientRect();
+			return { x: x + width / 2, y: y + height / 2 };
+		})()`);
+	const collapse = `document.querySelector("aside[data-coding-sidebar] [data-coding-rail-collapse]")`;
+	const link = `document.querySelector("aside[data-coding-sidebar] a[href]")`;
+	const places = [await middleOf(collapse), await middleOf(link), await middleOf(FIELD)];
+	await js(`(() => {
+		window.noticed = [];
+		const types = ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "contextmenu", "wheel", "keydown", "keyup",
+			"input", "focusin", "focusout", "dragstart", "drop"];
+		for (const type of types) document.addEventListener(type, ({ key }) => noticed.push(key ? type + " " + key : type), true);
 	})()`);
-	await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
-	for (const type of ["mousePressed", "mouseReleased"])
-		await browser.call("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
-	assert.equal(await js("pressed"), 1, "a click reaches the page");
+	const state = `JSON.stringify([location.href, document.activeElement.outerHTML.slice(0, 80),
+		document.querySelector("aside[data-coding-sidebar]").getBoundingClientRect().width, ${FIELD}.value,
+		document.querySelectorAll('[role="dialog"], [role="menu"], [role="listbox"]').length])`;
+	await js(`${collapse}.focus()`);
+	// The page has a tip for what is focused.
+	await rest(1000);
+	const before = await js<string>(LEFT);
+	await word();
+	await once("the play mode over a focused button", `${LAYER} !== null`);
+	const was = await js<string>(state);
+	await js("noticed.length = 0");
+	for (const place of places) {
+		await click(place);
+		await click(place, "right");
+	}
+	await mouse("mouseWheel", places[0]!, { deltaX: 0, deltaY: 200 });
+	await mouse("mouseMoved", places[1]!);
+	await mouse("mousePressed", places[1]!, { button: "left", clickCount: 1 });
+	await mouse("mouseMoved", places[2]!, { button: "left" });
+	await mouse("mouseReleased", places[2]!, { button: "left", clickCount: 1 });
+	for (const name of ["Enter", " ", "Tab", "ArrowDown", "n", "/"]) await key(name);
+	for (const modifier of [2, 4]) await key("k", modifier);
+	await rest(300);
+	assert.deepEqual(await js("noticed"), [], "nothing in the page hears of it");
+	assert.equal(await js(state), was, "and nothing in it has changed");
 	await once(
 		"something drawn",
-		`${LAYER}.getContext("2d").getImageData(0, 0, ${LAYER}.width, ${LAYER}.height).data.some((one) => one > 0)`,
+		`${LAYER}.querySelector("canvas").getContext("2d").getImageData(0, 0, 9999, 9999).data.some((one) => one > 0)`,
 	);
-
-	const menu = `document.querySelector("[data-wizards-bar-menu]")`;
-	await js(`document.querySelector("aside[data-coding-sidebar]").dispatchEvent(
-		new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 500 }))`);
-	await once("the menu", `${menu} !== null`);
-	await key("Escape");
-	await once("the menu closed", `${menu} === null`);
-	assert.equal(await isOn(), true, "what is open closes first");
-	const escaped = await js<number>("escaped");
 	await key("Escape");
 	await ended("the end by Escape");
-	assert.equal(await js("escaped"), escaped, "that Escape is the play mode's own");
+	assert.deepEqual(await js("noticed"), [], "that Escape is the play mode's own");
+	assert.equal(await js(state), was, "the focus is where it was");
 	assert.equal(await js(LEFT), before, "nothing is left");
+
+	// Then the page is as it was: it hears everything again.
 	await key("Escape");
-	assert.equal(await js("escaped"), escaped + 1, "the next one is the page's again");
+	assert.ok((await js<string[]>("noticed")).includes("keydown Escape"));
+	await click(places[2]!);
+	assert.equal(await js(`document.activeElement === ${FIELD}`), true, "a click reaches the page again");
+	await key("x");
+	assert.equal(await js(`${FIELD}.value.endsWith("x")`), true, "and so do keys");
+
+	// It gives the page back whenever that may need the person.
+	for (const [what, html] of [
+		["a dialog", '<div id="asks" role="dialog">Open</div>'],
+		["a request", '<div id="asks" data-reveal-border="">May I?</div>'],
+	] as const) {
+		await start();
+		await js(`document.body.insertAdjacentHTML("beforeend", '${html}')`);
+		await ended(`the end by ${what}`);
+		await js(`document.getElementById("asks").remove()`);
+	}
+	await start();
+	await js(`history.pushState(null, "", location.href + "#elsewhere")`);
+	await ended("the end by another page");
+	await start();
+	await js(`CanvasRenderingContext2D.prototype.kept = CanvasRenderingContext2D.prototype.clearRect;
+		CanvasRenderingContext2D.prototype.clearRect = () => { throw new Error("broken"); }`);
+	await ended("the end by an error");
+	await js("CanvasRenderingContext2D.prototype.clearRect = CanvasRenderingContext2D.prototype.kept");
+	await start();
+	await browser.call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [places[0]] });
+	await browser.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+	await ended("the end by a touch");
 
 	await start();
 	await word();

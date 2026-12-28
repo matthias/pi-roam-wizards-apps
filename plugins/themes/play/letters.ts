@@ -2,7 +2,7 @@
 
 import { blend, TURN } from "../scenes/kit.ts";
 import { alpha, readable } from "../tokens.ts";
-import { chance, type Play, sift } from "./stage.ts";
+import { beneath, chance, type Play, sift } from "./stage.ts";
 
 const PI = "3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706";
 const OTHERS = "+-*/<>=#%&{}[]~abcdefhkmnprstxz";
@@ -52,8 +52,8 @@ export function letters(): Play {
 	/** Lights up the word at a place, if there is one. */
 	const light = (x: number, y: number) => {
 		if (!marks) return;
-		const caret = document.caretPositionFromPoint?.(x, y);
-		const old = caret ? undefined : document.caretRangeFromPoint?.(x, y);
+		const caret = beneath(() => document.caretPositionFromPoint?.(x, y));
+		const old = caret ? undefined : beneath(() => document.caretRangeFromPoint?.(x, y));
 		const node = caret?.offsetNode ?? old?.startContainer;
 		if (!(node instanceof Text)) return;
 		const at = caret?.offset ?? old?.startOffset ?? 0;
