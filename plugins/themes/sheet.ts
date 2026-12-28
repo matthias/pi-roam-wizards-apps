@@ -123,9 +123,14 @@ export function sheetOf(chosen: Chosen): string {
 	}
 	const scenery = sceneryOf(chosen);
 	if (scenery !== undefined) {
-		const [light, dark] = ([0, 1] as const).map((at) =>
-			glassTokens(glassOf(whole(sheets[at]), scenery.palettes[at], through), scenery.palettes[at]),
-		);
+		const grounds = sheets.map(whole);
+		const panes = grounds.map((tokens, at) => glassOf(tokens, scenery.palettes[at]!, through));
+		// What the light has to change is set in the dark too, or the light's would hold there.
+		const changed = [...new Set(panes.flatMap(({ tokens }) => Object.keys(tokens)))];
+		const [light, dark] = panes.map((glass, at) => {
+			const texts = Object.fromEntries(changed.map((name) => [name, glass.tokens[name] ?? grounds[at]![name]!]));
+			return glassTokens({ ...glass, tokens: texts }, scenery.palettes[at]!);
+		});
 		parts.push(bySchemes(HERE, ground !== undefined, light!, dark!), GLASS_CSS);
 	}
 	return parts.join("\n");

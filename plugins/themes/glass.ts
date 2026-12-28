@@ -35,10 +35,12 @@ export type Palette = {
 
 export const THROUGH = ["low", "medium", "high"] as const;
 export type Through = (typeof THROUGH)[number];
-/** How much of what can show through does. */
-const SHARES: Readonly<Record<Through, number>> = { low: 0.42, medium: 0.7, high: 1 };
-/** The least opaque a page gets, however well its text would read. */
-const THINNEST = 0.28;
+/** How opaque the page is, 0 to 1: text comes first, the scene shows around it. More where a text needs more. */
+const PAGE: Readonly<Record<Through, number>> = { low: 0.84, medium: 0.68, high: 0.5 };
+/** By how much less the sidebar and the frame are. */
+const FRAME_LESS = 0.08;
+/** The field a message is written in. */
+const FIELD = 0.94;
 
 type Paints = readonly [string, string, string, warm: string, deep: string];
 
@@ -79,11 +81,11 @@ const PICTURES: Partial<Record<SceneName, { readonly light: Paints; readonly dar
 const FINE: readonly string[] = ["lines", "contours", "stars", "letters"];
 
 /** A lamp in the dark may be brighter than the rest. */
-const LAMP = 0.58;
+const LAMP = 0.66;
 
 /** The least and the most light a color of a scene has. */
 function limitsOf(scene: SceneName, dark: boolean): readonly [least: number, most: number] {
-	if (PICTURES[scene]) return dark ? [0.16, 0.54] : [0.58, 0.95];
+	if (PICTURES[scene]) return dark ? [0.16, 0.6] : [0.58, 0.95];
 	if (FINE.includes(scene)) return dark ? [0.62, 0.72] : [0.6, 0.72];
 	return dark ? [0.3, 0.52] : [0.74, 0.9];
 }
@@ -105,7 +107,7 @@ export function paletteOf({ scene, colors, strength }: BackgroundSettings, token
 		isDark: dark,
 		ground,
 		inks: [one!, two!, three!],
-		shine: dark ? mixed(ground, "#8fa9c9", (picture ? 0.62 : 0.55) * (strength / 100)) : WHITE,
+		shine: dark ? mixed(ground, "#8fa9c9", (picture ? 0.7 : 0.55) * (strength / 100)) : WHITE,
 		warm: picture ? fitted(picture[3], dark ? LAMP : most) : one!,
 		deep: picture ? fitted(picture[4]) : ground,
 	};
@@ -163,18 +165,24 @@ export function glassOf(tokens: Tokens, palette: Palette, through: Through): Gla
 	const field = tokens["semantic-color-background-fill-secondary"]!;
 	const text = tokens["semantic-color-text-primary"]!;
 	const edges = edgesOf(palette);
-	const groundsAt = (opacity: number) =>
-		[canvas, page, frame].flatMap((pane) =>
+	const groundsAt = (panes: readonly string[], opacity: number) =>
+		panes.flatMap((pane) =>
 			edges.flatMap((edge) => {
 				const below = laid(pane, edge, opacity);
 				// Itself, under the pointer, and a field on it.
-				return [below, laid(text, below, 0.08), laid(field, below, opacity)];
+				return [below, laid(text, below, 0.08), laid(field, below, FIELD)];
 			}),
 		);
-	let thinnest = THINNEST;
-	while (thinnest < 1 && groundsAt(thinnest).some((ground) => contrast(text, ground) < TEXT + 1)) thinnest += 0.02;
-	const opacity = 1 - (1 - Math.min(1, thinnest)) * SHARES[through];
-	const grounds = groundsAt(opacity);
+	/** `asked`, or as much more as a text on it needs. */
+	const enough = (panes: readonly string[], asked: number) => {
+		let opacity = asked;
+		while (opacity < 1 && groundsAt(panes, opacity).some((ground) => contrast(text, ground) < TEXT + 1))
+			opacity += 0.02;
+		return Math.min(1, opacity);
+	};
+	const opacity = enough([canvas, page], PAGE[through]);
+	const around = enough([frame], PAGE[through] - FRAME_LESS);
+	const grounds = [...groundsAt([canvas, page], opacity), ...groundsAt([frame], around)];
 	const changed = Object.entries(tokens).flatMap(([name, color]) => {
 		const least = TEXTS.test(name) ? TEXT : MARKS.includes(name) ? MARK : undefined;
 		if (least === undefined) return [];
@@ -185,8 +193,8 @@ export function glassOf(tokens: Tokens, palette: Palette, through: Through): Gla
 		opacity,
 		canvas: alpha(canvas, opacity),
 		page: alpha(page, opacity),
-		frame: alpha(frame, opacity),
-		field: alpha(field, opacity),
+		frame: alpha(frame, around),
+		field: alpha(field, FIELD),
 		grounds,
 		tokens: Object.fromEntries(changed),
 	};

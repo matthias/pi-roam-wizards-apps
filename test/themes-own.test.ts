@@ -103,6 +103,19 @@ it("keeps text readable over the brightest and the darkest of every background",
 		}
 });
 
+it("sets every text color it changes for the light and for the dark", () => {
+	const names = (block: string) => [...block.matchAll(/--(semantic-color-[\w-]+):/g)].map(([, name]) => name).sort();
+	for (const look of CHOICES)
+		for (const background of SCENE_NAMES)
+			for (const through of THROUGH) {
+				const css = sheetOf({ ...DEFAULT, look, background, through });
+				const blocks = css.split("}").filter((block) => block.includes("--wizards-glass:"));
+				assert.ok(blocks.length >= 2);
+				for (const block of blocks)
+					assert.deepEqual(names(block), names(blocks[0]!), `${look}, ${background}, ${through}`);
+			}
+});
+
 const channels = (color: string) => [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16));
 
 /** Notes every color a scene paints with. */
