@@ -101,7 +101,7 @@ ${ROUNDED} > :is(aside, main) { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 3
 ${ROUNDED} > main { margin-inline-start: var(--wizards-gap); }
 ${ROUNDED} > [data-coding-splitter] { margin-inline-start: calc(var(--wizards-gap) / 2); margin-block: calc(var(--wizards-gap) + 0.875rem); }
 ${ROUNDED} > [data-coding-splitter] + main { margin-inline-start: calc(var(--wizards-gap) / 2 - 1px); }
-${HERE} main main, ${HERE} main :is([data-coding-strip], [data-top-band]) { background: transparent; }
+${HERE} main main, ${HERE} main :is([data-coding-strip], [data-pane-tabs]) { background: transparent; }
 ${HERE} .wizards-band, ${HERE} .wizards-beside:not([data-over]) > aside:not([data-leaving]) { background: transparent; }
 ${HERE} .wizards-beside > aside[data-leaving] { background: var(--wizards-glass-page); backdrop-filter: blur(24px); }
 ${HERE} .wizards-app .bg-ground { background: transparent; }
