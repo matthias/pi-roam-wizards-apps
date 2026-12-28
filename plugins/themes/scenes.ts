@@ -3,6 +3,7 @@
 // more or less opaque: the page over it relies on that to stay readable (`glass.ts`).
 
 import type { Palette } from "./glass.ts";
+import { arcade } from "./scenes/arcade.ts";
 import {
 	disc,
 	fill,
@@ -17,6 +18,8 @@ import {
 	wrapped,
 } from "./scenes/kit.ts";
 import { mountains } from "./scenes/mountains.ts";
+import { reef } from "./scenes/reef.ts";
+import { road } from "./scenes/road.ts";
 import { sea } from "./scenes/sea.ts";
 import { alpha } from "./tokens.ts";
 
@@ -338,6 +341,9 @@ export const SCENES = {
 	sky: { rate: 14, detail: 0.7, still: 24, draw: sky },
 	mountains: { rate: 12, detail: 0.8, still: 24, draw: mountains },
 	sea: { rate: 12, detail: 0.8, still: 24, draw: sea },
+	reef: { rate: 12, detail: 0.8, still: 24, draw: reef },
+	road: { rate: 16, detail: 0.75, still: 24, draw: road },
+	arcade: { rate: 12, detail: 1, still: 24, draw: arcade },
 	drift: { rate: 12, detail: 0.1, still: 20, draw: drift },
 	lines: { rate: 10, detail: 1, still: 20, draw: lines },
 	contours: { rate: 10, detail: 1, still: 20, draw: contours },

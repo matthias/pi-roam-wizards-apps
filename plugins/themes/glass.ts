@@ -58,6 +58,21 @@ const PICTURES: Partial<Record<SceneName, { readonly light: Paints; readonly dar
 		light: ["#8fd0f7", "#2c9cc9", "#8fe6dc", "#ff7f5c", "#45718f"],
 		dark: ["#15265e", "#0f4a6e", "#2f7f92", "#d98a35", "#081626"],
 	},
+	// Light from above, water, coral.
+	reef: {
+		light: ["#a5ecf3", "#3fb2d6", "#ff8fa3", "#ffb04f", "#3f8f86"],
+		dark: ["#12527a", "#0b2a4c", "#a2508f", "#d98a35", "#061a26"],
+	},
+	// Sky, grass, hills.
+	road: {
+		light: ["#8ccdf6", "#8fcc68", "#9cc4d8", "#ffab55", "#6f7689"],
+		dark: ["#182052", "#1c4a3a", "#6a4a9e", "#d98a35", "#0b0f1c"],
+	},
+	// Space, and the two colors of the game.
+	arcade: {
+		light: ["#cdd6ff", "#6d8bf5", "#f77fb8", "#ff9f45", "#5b56a0"],
+		dark: ["#1a1648", "#2f74b8", "#a8478c", "#d98a35", "#0a0820"],
+	},
 };
 
 /** Scenes of thin parts, which need more of a color to be seen. */

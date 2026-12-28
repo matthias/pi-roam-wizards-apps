@@ -75,15 +75,28 @@ const PANES = `${HERE} ${DESKTOP}`;
 const glassTokens = ({ tokens, canvas, page, frame, field }: Glass, palette: Palette) =>
 	`${declared(tokens)}--wizards-glass:${canvas};--wizards-glass-page:${page};--wizards-glass-frame:${frame};--wizards-glass-field:${field};background:${palette.ground};`;
 
+/** The messages of a chat. Pi Roam fades them out under a strip in the color of the page, at the top and over the
+ * composer; over a background there is no such color, so they fade out themselves. */
+const LIST = `${HERE} main div:has(> div > [data-transcript-to-end])`;
+
 /** The page's panes let the background through; what lies on them (menus, dialogs, cards) stays as it is. */
 const GLASS_CSS = `${HERE} body, ${HERE} [data-frame], ${PANES}, ${HERE} .wizards-app { background: transparent; }
 ${HERE} [data-frame]:not(:has(${DESKTOP})) { background: var(--wizards-glass); }
 ${PANES} > aside { background: var(--wizards-glass-frame); }
 ${PANES} > main { background: var(--wizards-glass); }
 ${PANES} > main:has(.wizards-app) { background: var(--wizards-glass-page); }
-${HERE} main main { background: transparent; }
+${HERE} main main, ${HERE} main :is([data-coding-strip], [data-top-band]) { background: transparent; }
 ${HERE} .wizards-band, ${HERE} .wizards-beside:not([data-over]) > aside:not([data-leaving]) { background: transparent; }
 ${HERE} .wizards-beside > aside[data-leaving] { background: var(--wizards-glass-page); backdrop-filter: blur(24px); }
+${HERE} .wizards-app .bg-ground { background: transparent; }
+${HERE} .wizards-app .sticky:is(.bg-ground, .from-ground) { background: var(--wizards-glass-page); backdrop-filter: blur(24px); }
+${HERE} .wizards-app .sticky.from-ground { mask-image: linear-gradient(transparent, #000 1.5rem); }
+${HERE} .wizards-app .from-ground.pointer-events-none { background: none; }
+${LIST} > :first-child {
+	--fade: var(--semantic-dimension-space-padding-xxx-large);
+	mask-image: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+${LIST} > [aria-hidden="true"], ${HERE} [data-main-foot] > :has([data-coding-here], [data-subagents-bar])::before { background: none; }
 ${HERE} [data-composer-field] { background: var(--wizards-glass-field); }`;
 
 /** Empty while all is as the plugin comes. */

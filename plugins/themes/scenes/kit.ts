@@ -119,7 +119,8 @@ export function stamp(
 	pen.globalAlpha = Math.min(1, opacity);
 	if (typeof document === "undefined") paint(pen);
 	else {
-		const scale = pen.canvas.width / moment.width;
+		const { a, b } = pen.getTransform();
+		const scale = Math.round(Math.hypot(a, b) * 1000) / 1000;
 		const { ground, inks, shine, warm, deep } = moment.palette;
 		const key = [scale, across, down, moment.density, moment.seed, ground, ...inks, shine, warm, deep].join();
 		const all = KEPT.get(pen.canvas) ?? new Map<string, Kept>();
