@@ -17,6 +17,7 @@ import {
 	OFF,
 	Own,
 	OwnBackgrounds,
+	readableBackgrounds,
 	ShowThrough,
 	Style,
 } from "../plugins/themes/preference.ts";
@@ -31,7 +32,7 @@ const DEFAULT: Chosen = {
 	font: FontChoice.default,
 	size: FontSize.default,
 	background: Background.default,
-	ownBackgrounds: OwnBackgrounds.default,
+	ownBackgrounds: readableBackgrounds(OwnBackgrounds.default),
 	through: ShowThrough.default,
 };
 
@@ -102,6 +103,8 @@ it("keeps text readable over the brightest and the darkest of every background",
 		}
 });
 
+const channels = (color: string) => [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16));
+
 /** Notes every color a scene paints with. */
 function recorder() {
 	const colors = new Set<string>();
@@ -126,14 +129,23 @@ it("paints every background with nothing but its palette, which is what the page
 		const tokens = wholeLook("pi", Own.default, isDark);
 		for (const scene of SCENE_NAMES) {
 			const palette = paletteOf(SHIPPED[scene], tokens);
-			const allowed = [palette.ground, ...palette.inks, palette.shine];
+			const all = [palette.ground, ...palette.inks, palette.shine, palette.warm, palette.deep].map(channels);
+			const isMix = (color: string) =>
+				channels(color).every(
+					(part, at) =>
+						part >= Math.min(...all.map((one) => one[at]!)) && part <= Math.max(...all.map((one) => one[at]!)),
+				);
 			const { colors, pen } = recorder();
 			for (const time of [0, 20, 75])
 				SCENES[scene].draw(pen, { width: 1200, height: 800, time, density: 0.5, seed: 7, palette });
 			assert.ok(colors.size > 0, `${scene} paints`);
-			for (const color of colors) assert.ok(allowed.includes(color.slice(0, 7)), `${scene} paints ${color}`);
-			const [darkest, brightest] = edgesOf(palette);
-			assert.ok(contrast(darkest, "#000000") <= contrast(brightest, "#000000"));
+			for (const color of colors) assert.ok(isMix(color), `${scene} paints ${color}`);
+			const light = (color: string) => contrast(color.slice(0, 7), "#000000");
+			const edges = edgesOf(palette).map(light);
+			for (const color of colors) {
+				assert.ok(light(color) >= Math.min(...edges) - 0.01, `${scene}: ${color} is darker than counted on`);
+				assert.ok(light(color) <= Math.max(...edges) + 0.01, `${scene}: ${color} is brighter than counted on`);
+			}
 		}
 	}
 });
@@ -154,10 +166,16 @@ it("keeps what people had chosen before", () => {
 
 it("keeps a background as plain settings, and none that is broken", () => {
 	const mine: OwnBackground = { ...SHIPPED.waves, id: "one", name: "Mine", colors: ["#102030", "#405060", "#708090"] };
-	const read = (value: unknown) => readPreferenceValue(OwnBackgrounds, { version: 1, value: value as never });
+	const read = (value: unknown) =>
+		readableBackgrounds(readPreferenceValue(OwnBackgrounds, { version: 1, value: value as never }));
+	for (const scene of SCENE_NAMES) assert.deepEqual(read([{ ...mine, scene }]), [{ ...mine, scene }], scene);
 	assert.deepEqual(read([mine]), [mine]);
 	assert.equal(backgroundOf("one", [mine]), mine);
 	assert.equal(backgroundOf("gone", [mine]), undefined, "off, once it is deleted");
 	for (const broken of [{ scene: "toString" }, { colors: ["red"] }, { speed: 1e9 }, { name: "x".repeat(400) }])
-		assert.deepEqual(read([{ ...mine, ...broken }]), [], JSON.stringify(broken));
+		assert.deepEqual(
+			read([{ ...mine, ...broken }, mine]),
+			[mine],
+			`${JSON.stringify(broken)} takes no other with it`,
+		);
 });

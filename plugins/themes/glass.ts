@@ -3,8 +3,10 @@
 // the text is made to read on the brightest and the darkest of it.
 
 import type { BackgroundSettings } from "./backgrounds.ts";
+import type { SceneName } from "./scenes.ts";
 import {
 	alpha,
+	BLACK,
 	contrast,
 	hexOfOklch,
 	isDark,
@@ -26,6 +28,9 @@ export type Palette = {
 	readonly inks: readonly [string, string, string];
 	/** Highlights. */
 	readonly shine: string;
+	/** A lamp, a sail, a fish; and what stands against the light. Only the pictures have them. */
+	readonly warm: string;
+	readonly deep: string;
 };
 
 export const THROUGH = ["low", "medium", "high"] as const;
@@ -35,41 +40,59 @@ const SHARES: Readonly<Record<Through, number>> = { low: 0.42, medium: 0.7, high
 /** The least opaque a page gets, however well its text would read. */
 const THINNEST = 0.28;
 
-/** A scene of its own colors in a theme: day in the light, night in the dark. */
-const SKY = { light: ["#5fb8f5", "#8ccf5a", "#d9f3ff"], dark: ["#16408a", "#12503f", "#4f86c9"] } as const;
+type Paints = readonly [string, string, string, warm: string, deep: string];
+
+/** The pictures bring their own colors: day in the light, night in the dark. */
+const PICTURES: Partial<Record<SceneName, { readonly light: Paints; readonly dark: Paints }>> = {
+	sky: {
+		light: ["#5fb8f5", "#8ccf5a", "#d9f3ff", "#ffc27a", "#5f9f4a"],
+		dark: ["#16408a", "#12503f", "#4f86c9", "#4f86c9", "#0c1730"],
+	},
+	// Sky, ranges, haze.
+	mountains: {
+		light: ["#79baf2", "#7f9fd4", "#e4f1ff", "#ffab4d", "#4f7094"],
+		dark: ["#13245c", "#34548f", "#2f9c82", "#d98a35", "#0c1730"],
+	},
+	// Sky, water, the light in it.
+	sea: {
+		light: ["#8fd0f7", "#2c9cc9", "#8fe6dc", "#ff7f5c", "#45718f"],
+		dark: ["#15265e", "#0f4a6e", "#2f7f92", "#d98a35", "#081626"],
+	},
+};
 
 /** Scenes of thin parts, which need more of a color to be seen. */
 const FINE: readonly string[] = ["lines", "contours", "stars", "letters"];
+
+/** A lamp in the dark may be brighter than the rest. */
+const LAMP = 0.58;
+
+/** The least and the most light a color of a scene has. */
+function limitsOf(scene: SceneName, dark: boolean): readonly [least: number, most: number] {
+	if (PICTURES[scene]) return dark ? [0.16, 0.54] : [0.58, 0.95];
+	if (FINE.includes(scene)) return dark ? [0.62, 0.72] : [0.6, 0.72];
+	return dark ? [0.3, 0.52] : [0.74, 0.9];
+}
 
 /** Light behind a light page and dark behind a dark one, as strong as asked. */
 export function paletteOf({ scene, colors, strength }: BackgroundSettings, tokens: Tokens): Palette {
 	const ground = tokens["semantic-color-background-canvas"]!;
 	const dark = isDark(ground);
 	const accent = tokens["wizards-accent"] ?? tokens["semantic-color-background-fill-selected"]!;
-	const asked =
-		colors.length === 3
-			? colors
-			: scene === "sky"
-				? SKY[dark ? "dark" : "light"]
-				: [accent, turned(accent, 45), turned(accent, -60)];
-	const fitted = (color: string) => {
+	const picture = PICTURES[scene]?.[dark ? "dark" : "light"];
+	const asked = colors.length === 3 ? colors : (picture ?? [accent, turned(accent, 45), turned(accent, -60)]);
+	const [least, most] = limitsOf(scene, dark);
+	const fitted = (color: string, highest = most) => {
 		const [lightness, chroma, hue] = oklchOf(color);
-		const [least, most] = FINE.includes(scene)
-			? dark
-				? [0.62, 0.72]
-				: [0.6, 0.72]
-			: dark
-				? [0.3, 0.52]
-				: [0.74, 0.9];
-		const fit = Math.min(most!, Math.max(lightness, least!));
-		return mixed(ground, hexOfOklch(fit, chroma, hue), strength / 100);
+		return mixed(ground, hexOfOklch(Math.min(highest, Math.max(lightness, least)), chroma, hue), strength / 100);
 	};
-	const [one, two, three] = asked.map(fitted);
+	const [one, two, three] = asked.map((color) => fitted(color));
 	return {
 		isDark: dark,
 		ground,
 		inks: [one!, two!, three!],
-		shine: dark ? mixed(ground, "#8fa9c9", 0.55 * (strength / 100)) : WHITE,
+		shine: dark ? mixed(ground, "#8fa9c9", (picture ? 0.62 : 0.55) * (strength / 100)) : WHITE,
+		warm: picture ? fitted(picture[3], dark ? LAMP : most) : one!,
+		deep: picture ? fitted(picture[4]) : ground,
 	};
 }
 
@@ -88,12 +111,14 @@ export const laid = (over: string, under: string, opacity: number): string => {
 	return hexOf(channels(over).map((part, at) => part * opacity + below[at]! * (1 - opacity)));
 };
 
-/** No mix of the palette's colors is darker or brighter than these two. */
-export function edgesOf({ ground, inks, shine }: Palette): readonly [darkest: string, brightest: string] {
-	const all = [ground, ...inks, shine].map(channels);
-	const edge = (pick: (...parts: number[]) => number) =>
-		hexOf([0, 1, 2].map((at) => pick(...all.map((one) => one[at]!))));
-	return [edge(Math.min), edge(Math.max)];
+/** What of a palette is hardest to read on. No mix of its colors is brighter than its brightest one, as light grows
+ * faster than the numbers of a color do; the darkest mix can be darker than each of them, but not than the first here,
+ * which has the least of every channel. */
+export function edgesOf({ ground, inks, shine, warm, deep }: Palette): readonly string[] {
+	const all = [...new Set([ground, ...inks, shine, warm, deep])];
+	const parts = all.map(channels);
+	const brightest = all.reduce((one, other) => (contrast(one, BLACK) >= contrast(other, BLACK) ? one : other));
+	return [hexOf([0, 1, 2].map((at) => Math.min(...parts.map((part) => part[at]!)))), brightest];
 }
 
 /** The texts that stand on the page itself. */

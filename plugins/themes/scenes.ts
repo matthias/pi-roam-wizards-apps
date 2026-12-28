@@ -3,71 +3,22 @@
 // more or less opaque: the page over it relies on that to stay readable (`glass.ts`).
 
 import type { Palette } from "./glass.ts";
+import {
+	disc,
+	fill,
+	glow,
+	inkOf,
+	type Moment,
+	type Pen,
+	random,
+	relief,
+	type Scene,
+	TURN,
+	wrapped,
+} from "./scenes/kit.ts";
+import { mountains } from "./scenes/mountains.ts";
+import { sea } from "./scenes/sea.ts";
 import { alpha } from "./tokens.ts";
-
-type Pen = CanvasRenderingContext2D;
-
-export type Moment = {
-	readonly width: number;
-	readonly height: number;
-	/** In seconds, already faster or slower as asked. */
-	readonly time: number;
-	/** 0 to 1. */
-	readonly density: number;
-	readonly seed: number;
-	readonly palette: Palette;
-};
-
-type Scene = {
-	/** How often a second it is drawn. */
-	readonly rate: number;
-	/** The share of the window's pixels it is drawn in: a soft scene needs few. */
-	readonly detail: number;
-	/** The time a still picture of it shows. */
-	readonly still: number;
-	readonly draw: (pen: Pen, moment: Moment) => void;
-};
-
-const TURN = Math.PI * 2;
-
-/** Always the same number, 0 to 1, for the same three. */
-function random(seed: number, one: number, other = 0): number {
-	let mix = Math.imul(seed + 1, 0x9e3779b1) ^ Math.imul(one + 1, 0x85ebca6b) ^ Math.imul(other + 1, 0xc2b2ae35);
-	mix = Math.imul(mix ^ (mix >>> 15), 0x2c1b3c6d);
-	mix = Math.imul(mix ^ (mix >>> 12), 0x297a2d39);
-	return ((mix ^ (mix >>> 15)) >>> 0) / 0x1_0000_0000;
-}
-
-/** Smooth hills and valleys, -1 to 1, from a few waves. */
-const relief = (seed: number, x: number, y: number, time: number): number =>
-	(Math.sin(x * 1.3 + seed + time) +
-		Math.sin(y * 1.7 - time * 0.8 + seed * 2) +
-		Math.sin((x + y) * 0.9 + time * 0.5 + seed * 3)) /
-	3;
-
-const wrapped = (value: number, size: number) => ((value % size) + size) % size;
-const inkOf = (palette: Palette, at: number) => palette.inks[Math.floor(at * 3) as 0 | 1 | 2];
-
-function fill(pen: Pen, { width, height }: Moment, style: string | CanvasGradient): void {
-	pen.fillStyle = style;
-	pen.fillRect(0, 0, width, height);
-}
-
-function disc(pen: Pen, x: number, y: number, radius: number): void {
-	pen.beginPath();
-	pen.arc(x, y, radius, 0, TURN);
-	pen.fill();
-}
-
-/** A round spot that fades to nothing. */
-function glow(pen: Pen, x: number, y: number, radius: number, color: string, opacity: number): void {
-	const gradient = pen.createRadialGradient(x, y, 0, x, y, radius);
-	gradient.addColorStop(0, alpha(color, opacity));
-	gradient.addColorStop(0.5, alpha(color, opacity * 0.45));
-	gradient.addColorStop(1, alpha(color, 0));
-	pen.fillStyle = gradient;
-	pen.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-}
 
 /** Colors that drift through each other. */
 function drift(pen: Pen, moment: Moment): void {
@@ -385,6 +336,8 @@ function swimmer(pen: Pen, { width, height, time, seed, palette }: Moment): void
 
 export const SCENES = {
 	sky: { rate: 14, detail: 0.7, still: 24, draw: sky },
+	mountains: { rate: 12, detail: 0.8, still: 24, draw: mountains },
+	sea: { rate: 12, detail: 0.8, still: 24, draw: sea },
 	drift: { rate: 12, detail: 0.1, still: 20, draw: drift },
 	lines: { rate: 10, detail: 1, still: 20, draw: lines },
 	contours: { rate: 10, detail: 1, still: 20, draw: contours },

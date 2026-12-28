@@ -2,12 +2,23 @@
 // the names on `<html>` pick from it. What is a person's own (colors, font, size, background) is a second sheet, written
 // by the page (`sheet.ts`) and kept for the next page's first frame.
 
-import { arr, int, obj, oneOf, str } from "@earendil-works/pi-roam/v1";
+import {
+	arr,
+	checkValue,
+	int,
+	type JsonValue,
+	obj,
+	oneOf,
+	type Schema,
+	str,
+	unknown,
+} from "@earendil-works/pi-roam/v1";
 import { LONGEST_NAME, MOST_BACKGROUNDS, MOST_SEED, type OwnBackground } from "./backgrounds.ts";
 import { FONT_NAMES, type FontName, type Size } from "./fonts.ts";
 import type { Through } from "./glass.ts";
 import type { OwnColors } from "./own.ts";
 import { themesPlugin } from "./plugin.ts";
+import { SCENE_NAMES } from "./scenes.ts";
 import { THEMES, type ThemeName } from "./themes.ts";
 
 /** `pi`: Pi Roam's own colors; `own`: the person's (`Own`). */
@@ -65,23 +76,28 @@ export const Background = themesPlugin.preference<string>("background", {
 
 const share = int({ min: 0, max: 100 });
 
-export const OwnBackgrounds = themesPlugin.preference<OwnBackground[]>("own-backgrounds", {
+const OwnBackgroundSchema = obj({
+	id: str({ min: 1, max: 64 }),
+	name: str({ min: 1, max: LONGEST_NAME }),
+	scene: oneOf(...SCENE_NAMES),
+	colors: arr(str({ pattern: HEX }), { max: 3 }),
+	speed: share,
+	density: share,
+	strength: share,
+	seed: int({ min: 0, max: MOST_SEED }),
+});
+
+/** Any list: Pi Roam reads a preference whole or not at all, and one entry it can't read must not take the others with
+ * it. Read them with `readableBackgrounds`. */
+export const OwnBackgrounds = themesPlugin.preference<JsonValue[]>("own-backgrounds", {
 	version: 1,
-	schema: arr(
-		obj({
-			id: str({ min: 1, max: 64 }),
-			name: str({ min: 1, max: LONGEST_NAME }),
-			scene: oneOf("sky", "drift", "lines", "stars", "waves", "pixels", "letters"),
-			colors: arr(str({ pattern: HEX }), { max: 3 }),
-			speed: share,
-			density: share,
-			strength: share,
-			seed: int({ min: 0, max: MOST_SEED }),
-		}),
-		{ max: MOST_BACKGROUNDS },
-	),
+	schema: arr(unknown(), { max: MOST_BACKGROUNDS }) as Schema<JsonValue[]>,
 	default: [],
 });
+
+/** The backgrounds in what is saved, without those that are none. */
+export const readableBackgrounds = (saved: readonly JsonValue[]): OwnBackground[] =>
+	saved.filter((one): one is OwnBackground => checkValue(OwnBackgroundSchema, one) === undefined);
 
 /** How much of the background shows through the page. */
 export const ShowThrough = themesPlugin.preference<Through>("show-through", {

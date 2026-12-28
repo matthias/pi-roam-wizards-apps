@@ -33,6 +33,8 @@ const of = (scene: SceneName, seed: number, more: Partial<BackgroundSettings> = 
 /** By the name of its scene. */
 export const SHIPPED: Readonly<Record<SceneName, BackgroundSettings>> = {
 	sky: of("sky", 7, { strength: 100 }),
+	mountains: of("mountains", 8, { strength: 100 }),
+	sea: of("sea", 12, { strength: 100 }),
 	drift: of("drift", 3, { strength: 80 }),
 	lines: of("lines", 11),
 	contours: of("contours", 6, { strength: 90 }),

@@ -8,7 +8,7 @@
 - High contrast: black and white with outlines, in light and dark.
 - A third style, Pixel: square corners, thick lines, headings in a pixel font and the rest in a fixed-width one.
 - A font for all of Pi, from seven, and the font size from 80 to 125 %.
-- Moving backgrounds behind all of Pi: Sky, Drift, Lines, Contours, Stars, Waves, Pixels and Characters. You choose how much of them shows through. They stand still if your computer is set to less motion.
+- Moving backgrounds behind all of Pi: Sky, Snowy mountains, Open sea, Drift, Lines, Contours, Stars, Waves, Pixels and Characters. You choose how much of them shows through. They stand still if your computer is set to less motion.
 - Make your own background: kind, colors, speed, density and strength, and Shuffle for another picture.
 
 ## [0.1.1] - 2026-12-26

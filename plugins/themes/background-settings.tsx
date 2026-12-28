@@ -26,7 +26,7 @@ import { Choices, Options } from "./choices.tsx";
 import { ColorField } from "./color-field.tsx";
 import { type Palette, paletteOf, THROUGH } from "./glass.ts";
 import { messages } from "./messages.ts";
-import { Background, Look, OFF, Own, OwnBackgrounds, ShowThrough, Style } from "./preference.ts";
+import { Background, Look, OFF, Own, OwnBackgrounds, readableBackgrounds, ShowThrough, Style } from "./preference.ts";
 import { Preview } from "./preview.tsx";
 import { SceneCanvas } from "./scene.tsx";
 import { SCENE_NAMES, type SceneName } from "./scenes.ts";
@@ -43,7 +43,8 @@ export function BackgroundSection({ isDark }: { readonly isDark: boolean }) {
 	const [colors] = usePreference(Own);
 	const [style] = usePreference(Style);
 	const [chosen, choose] = usePreference(Background);
-	const [own, setOwn] = usePreference(OwnBackgrounds);
+	const [saved, setOwn] = usePreference(OwnBackgrounds);
+	const own = useMemo(() => readableBackgrounds(saved), [saved]);
 	/** What is being made or changed. */
 	const [draft, setDraft] = useState<OwnBackground>();
 	const tokens = useMemo(() => wholeLook(look, colors, isDark), [look, colors, isDark]);

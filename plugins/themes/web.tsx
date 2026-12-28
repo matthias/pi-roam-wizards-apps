@@ -21,6 +21,7 @@ import {
 	REMEMBERED,
 	REMEMBERED_SHEET,
 	REMEMBERED_STYLE,
+	readableBackgrounds,
 	ShowThrough,
 	STYLE_ATTRIBUTE,
 	Style,
@@ -85,7 +86,16 @@ function useChosen(): Chosen | undefined {
 	return useMemo(
 		() =>
 			look && own && style && font && size && background && ownBackgrounds && through
-				? { look, own, style, font, size, background, ownBackgrounds, through }
+				? {
+						look,
+						own,
+						style,
+						font,
+						size,
+						background,
+						ownBackgrounds: readableBackgrounds(ownBackgrounds),
+						through,
+					}
 				: undefined,
 		[look, own, style, font, size, background, ownBackgrounds, through],
 	);
