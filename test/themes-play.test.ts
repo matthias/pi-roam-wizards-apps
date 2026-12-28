@@ -191,11 +191,14 @@ it("starts with pi, leaves the page alone, and is gone after Escape", async () =
 	// It gives the page back whenever that may need the person.
 	for (const [what, html] of [
 		["a dialog", '<div id="asks" role="dialog">Open</div>'],
-		["a request", '<div id="asks" data-reveal-border="">May I?</div>'],
+		["a request", '<div id="asks" data-reveal-border=""><button>Allow</button></div>'],
 	] as const) {
 		await start();
 		await js(`document.body.insertAdjacentHTML("beforeend", '${html}')`);
 		await ended(`the end by ${what}`);
+		await word();
+		await rest(300);
+		assert.equal(await isOn(), false, `none starts over ${what}`);
 		await js(`document.getElementById("asks").remove()`);
 	}
 	await start();

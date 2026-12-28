@@ -42,6 +42,9 @@ const isWriting = (event: Event) => {
 	return on instanceof Element && (on.closest(WRITES) !== null || (on as HTMLElement).isContentEditable);
 };
 const isChoosing = ([on]: readonly EventTarget[]) => on instanceof Element && on.closest(CHOOSES) !== null;
+/** Requests in a conversation that still wait for the person: those that are answered have nothing to press. */
+const ASKS = "[data-reveal-border] :is(button, input, textarea):not(:disabled)";
+const isAsked = () => document.querySelector(ASKS) !== null;
 const isOverlayOpen = () => [...document.querySelectorAll(OPEN)].some((one) => one.checkVisibility());
 
 /** Calls `asked` each time someone types "pi" quickly, outside of anything one writes or chooses in. */
@@ -50,7 +53,7 @@ export function whenAsked(asked: () => void): () => void {
 	const listen = (event: KeyboardEvent) => {
 		const isPlain = !(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.isComposing);
 		const letter = isPlain && !event.repeat && !isWriting(event) ? event.key.toLowerCase() : "";
-		const isFree = () => !(isChoosing(event.composedPath()) || isOverlayOpen());
+		const isFree = () => !(isChoosing(event.composedPath()) || isOverlayOpen() || isAsked());
 		if (letter === "i" && event.timeStamp - first <= QUICK && isFree()) asked();
 		first = letter === "p" && isFree() ? event.timeStamp : Number.NEGATIVE_INFINITY;
 	};
@@ -60,8 +63,6 @@ export function whenAsked(asked: () => void): () => void {
 
 export const mayPlay = () => !window.matchMedia(STILL).matches && window.matchMedia(MOUSE).matches;
 
-/** Requests to the person in a conversation. */
-const ASKS = "[data-reveal-border]";
 /** Milliseconds between two looks at whether the page needs the person. */
 const LOOK = 250;
 /** It ends when the window has not been in front this long, or when nothing has been drawn this long although it is. */
@@ -94,8 +95,6 @@ function untilReleased(): void {
 	window.addEventListener("keydown", hold, always);
 	window.addEventListener("keyup", hold, always);
 }
-
-const asks = () => document.querySelectorAll(ASKS).length;
 
 /** Plays until the returned function is called; `ended` is called once it is over by itself. */
 export function play(scene: SceneName, palette: Palette, ended: () => void): () => void {
@@ -211,7 +210,6 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 
 	/** Whether the page has to be given back without being asked. */
 	const { href } = window.location;
-	const asked = asks();
 	let away: number | undefined;
 	const isOver = () => {
 		const now = performance.now();
@@ -221,7 +219,7 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 			(away !== undefined && now - away > AWAY) ||
 			(!document.hidden && now - drawn > STUCK && away === undefined) ||
 			window.location.href !== href ||
-			asks() > asked ||
+			isAsked() ||
 			!cover.isConnected ||
 			isOverlayOpen()
 		);
