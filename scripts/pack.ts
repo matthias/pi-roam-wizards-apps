@@ -37,6 +37,8 @@ const FONTS = join(ROOT, "plugins/themes/fonts/");
 const FONTS_CREDIT =
 	" Barlow, Departure Mono, Fira Mono, Geist Mono and Noto Sans Display: [SIL Open Font License 1.1](https://openfontlicense.org), see [their folder](plugins/themes/fonts).";
 
+const PAGE_FONTS = join(ROOT, "ui/generated/fonts.ts");
+
 /** What Pi gives a plugin itself (Pi Roam's docs/plugins.md, "Imports"). */
 const HOST = /^(?:react|react-dom|marked|@earendil-works\/.+)$/;
 const FACETS = ["plugin.ts", "contract.ts", "server.ts", "worker.ts", "web.tsx"];
@@ -106,6 +108,10 @@ export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 			if (existsSync(from)) cpSync(from, join(folder, "plugins", plugin, beside), { recursive: true });
 		}
 	if (plugins.includes(HOME) && name !== START) nameHome(join(folder, "plugins", HOME), name);
+	// The fonts of the pages lie in a file of code, their licenses beside it.
+	if (files.has(PAGE_FONTS))
+		for (const font of ["geist", "space-grotesk"])
+			cpSync(join(ROOT, `ui/generated/${font}-LICENSE.txt`), join(folder, `ui/generated/${font}-LICENSE.txt`));
 	const dependencies = dependenciesOf(packages, name);
 	const figures = files.has(FIGURES);
 	const fonts = [...files].some((file) => file.startsWith(FONTS));
