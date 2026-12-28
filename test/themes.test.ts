@@ -196,8 +196,27 @@ it("sets the page into the frame, keeps the collapsed sidebar's icons, and has a
 	await choose("style", "rounded", `${top} === 8`);
 	assert.equal(await js(`${menu} !== null`), true, "the menu stays open");
 	const beside = `document.querySelector("[data-wizards-flyout]")`;
+	assert.equal(
+		await js(`[...${menu}.querySelectorAll("*")].filter((one) =>
+			one.getBoundingClientRect().right > ${menu}.getBoundingClientRect().right).length`),
+		0,
+		"nothing goes over the menu's edge",
+	);
 	await leave();
 	await once("only the choice of styles closed", `${beside} === null && ${menu} !== null`);
+	const key = (name: string) =>
+		js<string>(`(() => {
+			document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "${name}", bubbles: true, cancelable: true }));
+			return document.activeElement.dataset.wizardsPick ?? document.activeElement.name ?? "";
+		})()`);
+	await js(`document.querySelector("[data-wizards-pick=background]").focus()`);
+	assert.equal(await key("ArrowDown"), "font");
+	assert.equal(await key("ArrowUp"), "background");
+	assert.equal(await key("ArrowUp"), "style");
+	await key("ArrowRight");
+	await once("the styles again", `${beside}?.contains(document.activeElement)`);
+	await key("ArrowLeft");
+	await once("back in the menu", `${beside} === null && document.activeElement.dataset.wizardsPick === "style"`);
 	await leave();
 	await once("the menu closed", `${menu} === null`);
 	assert.ok((await js<number>(width)) > 200);

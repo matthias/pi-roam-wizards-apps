@@ -15,7 +15,15 @@ import { MeModalRoute, Theme as Scheme } from "@earendil-works/pi-roam/v1/web/ch
 import { openModalRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import {
+	type CSSProperties,
+	type KeyboardEvent as KeyPress,
+	type ReactNode,
+	type RefObject,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { BackgroundChoice, useBackgroundName } from "./background-settings.tsx";
 import { Choices } from "./choices.tsx";
 import { ColorField } from "./color-field.tsx";
@@ -128,6 +136,7 @@ export function BarMenu() {
 						className={styles.popup}
 						data-wizards-bar-menu=""
 						finalFocus={false}
+						onKeyDown={walk}
 					>
 						<ThemeMenu onLeave={() => onOpenChange(false)} />
 					</Popover.Popup>
@@ -145,6 +154,39 @@ const focus = (row: HTMLElement | null) => row?.focus();
 
 /** Too narrow for a second popup beside the menu. */
 const NARROW = "(width < 40rem)";
+
+/** Cards in a row of the backgrounds. */
+const ACROSS = 4;
+
+/** Up and down go from row to row, as in Pi Roam's own menus; in a row left and right change the choice, as ever. */
+function walk(event: KeyPress<HTMLElement>): void {
+	const { currentTarget: menu, target, key } = event;
+	// What a popup beside the menu was asked arrives here too.
+	if (!(target instanceof HTMLElement && menu.contains(target))) return;
+	const isRadio = target instanceof HTMLInputElement && target.type === "radio";
+	if (key === "Enter" && isRadio) target.click();
+	const steps = [...(target.closest(`.${styles.stepper}`)?.querySelectorAll<HTMLElement>("button") ?? [])];
+	if (steps.length > 0 && key === "ArrowLeft") steps[0]?.focus();
+	if (steps.length > 0 && key === "ArrowRight") steps.at(-1)?.focus();
+	const by = key === "ArrowDown" ? 1 : key === "ArrowUp" ? -1 : 0;
+	if (by === 0 || (target instanceof HTMLInputElement && target.type === "color")) return;
+	const group = isRadio ? target.closest("[role=radiogroup]") : null;
+	if (group?.querySelector(`.${styles.line}`)) return;
+	event.preventDefault();
+	const cards = [...(group?.querySelectorAll<HTMLInputElement>(`.${styles.small} input`) ?? [])];
+	const next = cards[cards.indexOf(target as HTMLInputElement) + by * ACROSS];
+	if (next !== undefined) {
+		next.focus();
+		next.click();
+		return;
+	}
+	const stops = [
+		...menu.querySelectorAll<HTMLElement>(
+			`button:not(.${styles.stepper} button + button, .${styles.stepper} output ~ button), input:not([type=radio]), input:checked`,
+		),
+	];
+	stops.at((stops.indexOf(steps[0] ?? target) + by) % stops.length)?.focus();
+}
 
 function ThemeMenu({ onLeave }: { readonly onLeave: () => void }) {
 	const { t } = useMessages(messages);
@@ -335,7 +377,7 @@ function Opening({
 			>
 				{row}
 			</Popover.Trigger>
-			<Beside piece={piece} title={title} zoom={zoom}>
+			<Beside onClose={() => popup.onOpenChange(false)} piece={piece} title={title} zoom={zoom}>
 				{content}
 			</Beside>
 		</Popover.Root>
@@ -348,12 +390,14 @@ function Beside({
 	title,
 	zoom,
 	anchor,
+	onClose,
 	children,
 }: {
 	readonly piece: Piece;
 	readonly title: string;
 	readonly zoom: number;
 	readonly anchor?: RefObject<HTMLElement | null>;
+	readonly onClose?: () => void;
 	readonly children: ReactNode;
 }) {
 	return (
@@ -366,7 +410,21 @@ function Beside({
 				side="right"
 				sideOffset={8}
 			>
-				<Popover.Popup aria-label={title} className={styles.popup} data-wizards-flyout={piece}>
+				<Popover.Popup
+					aria-label={title}
+					className={styles.popup}
+					data-wizards-flyout={piece}
+					onKeyDown={(event) => {
+						const isList = event.currentTarget.querySelector(`.${styles.line}`) !== null;
+						if (event.key !== "ArrowLeft" || !isList) {
+							walk(event);
+							return;
+						}
+						// Back to the menu, where left has nothing else to do.
+						event.preventDefault();
+						onClose?.();
+					}}
+				>
 					<div className={`${styles.menu} ${styles.beside}`} style={{ zoom }}>
 						{children}
 					</div>

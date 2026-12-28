@@ -389,6 +389,7 @@
 	--row: var(--semantic-dimension-size-medium);
 
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	box-sizing: border-box;
 	inline-size: 15rem;
 	max-inline-size: 100%;
