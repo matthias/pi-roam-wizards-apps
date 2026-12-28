@@ -66,12 +66,20 @@ const isBeside = (target: EventTarget | null) =>
 	target.closest(`${SIDEBAR}, ${DRAWER}`) !== null &&
 	target.closest("[data-coding-item]") === null;
 
+const focusable = (one: Element | null) =>
+	one instanceof HTMLElement && one !== document.body && one.isConnected ? one : false;
+
 /** Opens at the pointer; a row keeps its own menu. */
 export function BarMenu() {
 	const [at, setAt] = useState<DOMRect>();
 	const popup = usePopup();
 	const { onOpenChange } = popup;
+	/** Had the focus before the press that opened the menu. */
+	const before = useRef<Element>(null);
 	useEffect(() => {
+		const remember = () => {
+			before.current = document.activeElement;
+		};
 		const open = (x: number, y: number) => {
 			const show = () => {
 				setAt(new DOMRect(x, y, 0, 0));
@@ -89,7 +97,18 @@ export function BarMenu() {
 		const asked = (event: MouseEvent) => {
 			if (!isBeside(event.target)) return;
 			event.preventDefault();
+			// By keyboard there was no press.
+			if (event.target === document.activeElement) remember();
 			if (held === undefined) open(event.clientX, event.clientY);
+		};
+		// As on Pi Roam's rows: a Mac sends no `contextmenu` for it.
+		const keyed = (event: KeyboardEvent) => {
+			if (event.key !== "F10" || !event.shiftKey || !(event.target instanceof Element) || !isBeside(event.target))
+				return;
+			event.preventDefault();
+			remember();
+			const { x, y, width, height } = event.target.getBoundingClientRect();
+			open(x + width / 2, y + height / 2);
 		};
 		// Safari on a phone has no `contextmenu`. The menu waits until the finger is up, which would pick from it.
 		const down = ({ pointerType, target, clientX: x, clientY: y }: PointerEvent) => {
@@ -106,13 +125,17 @@ export function BarMenu() {
 		const cancel = () => {
 			held = undefined;
 		};
+		document.addEventListener("pointerdown", remember, true);
 		document.addEventListener("contextmenu", asked);
+		document.addEventListener("keydown", keyed);
 		document.addEventListener("pointerdown", down);
 		document.addEventListener("pointermove", move);
 		document.addEventListener("pointerup", up);
 		document.addEventListener("pointercancel", cancel);
 		return () => {
+			document.removeEventListener("pointerdown", remember, true);
 			document.removeEventListener("contextmenu", asked);
+			document.removeEventListener("keydown", keyed);
 			document.removeEventListener("pointerdown", down);
 			document.removeEventListener("pointermove", move);
 			document.removeEventListener("pointerup", up);
@@ -135,7 +158,7 @@ export function BarMenu() {
 						aria-label={t("themes")}
 						className={styles.popup}
 						data-wizards-bar-menu=""
-						finalFocus={false}
+						finalFocus={(how) => how === "keyboard" && focusable(before.current)}
 						onKeyDown={walk}
 					>
 						<ThemeMenu onLeave={() => onOpenChange(false)} />
