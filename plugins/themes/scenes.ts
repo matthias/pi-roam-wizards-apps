@@ -343,7 +343,7 @@ export const SCENES = {
 	mountains: { rate: 12, detail: 0.8, still: 24, draw: mountains },
 	sea: { rate: 12, detail: 0.8, still: 24, draw: sea },
 	reef: { rate: 12, detail: 0.8, still: 24, draw: reef },
-	road: { rate: 16, detail: 0.75, still: 24, draw: road },
+	road: { rate: 16, played: 30, detail: 0.75, still: 24, draw: road },
 	arcade: { rate: 12, detail: 1, still: 24, draw: arcade },
 	city: { rate: 12, detail: 0.85, still: 24, draw: city },
 	drift: { rate: 12, detail: 0.1, still: 20, draw: drift },

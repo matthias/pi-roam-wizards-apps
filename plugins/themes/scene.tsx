@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import type { BackgroundSettings } from "./backgrounds.ts";
 import { NO_CHOICE, spotFor, timeFor } from "./city/spot.ts";
 import type { Palette } from "./glass.ts";
+import type { Scene } from "./scenes/kit.ts";
 import { SCENES, timeOf } from "./scenes.ts";
 
 /** Pixels a scene is drawn in at most: a larger window shows them larger. */
@@ -56,7 +57,8 @@ export function SceneCanvas({
 		const at = canvas.current;
 		const pen = at?.getContext("2d", { alpha: false });
 		if (!at || !pen) return;
-		const scene = SCENES[settings.scene];
+		const scene: Scene = SCENES[settings.scene];
+		const rate = (isPlayed && scene.played) || scene.rate;
 		const isStill = window.matchMedia(STILL);
 		const place = settings.city ?? NO_CHOICE;
 		const spot = settings.scene === "city" ? spotFor(place) : undefined;
@@ -100,7 +102,7 @@ export function SceneCanvas({
 				moved.current += last === undefined ? 0 : (now - last) / 1000;
 				last = now;
 				draw();
-				timer = window.setTimeout(next, 1000 / scene.rate - 8);
+				timer = window.setTimeout(next, 1000 / rate - 8);
 			});
 		};
 		/** Moves only where someone sees it and wants it to. */
@@ -108,7 +110,7 @@ export function SceneCanvas({
 			stop();
 			draw();
 			if (!isMoving || document.hidden) return;
-			if (settings.speed > 0 && !isStill.matches) next();
+			if ((settings.speed > 0 || isPlayed) && !isStill.matches) next();
 			else if (spot) clock = window.setInterval(draw, CLOCK);
 		};
 		follow();

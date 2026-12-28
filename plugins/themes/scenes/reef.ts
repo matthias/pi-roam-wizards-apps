@@ -243,10 +243,10 @@ function kelp(
 	pen.fill();
 }
 
-type Paint = { readonly body: string; readonly fin: string; readonly mark: string };
+export type Paint = { readonly body: string; readonly fin: string; readonly mark: string };
 
 /** A fish at 0, 0 that looks to the right and is 2 long. */
-function fish(pen: Pen, { body, fin, mark }: Paint, beat: number, isLarge: boolean): void {
+export function fish(pen: Pen, { body, fin, mark }: Paint, beat: number, isLarge: boolean): void {
 	const tail = Math.sin(beat) * 0.28;
 	pen.fillStyle = fin;
 	pen.beginPath();

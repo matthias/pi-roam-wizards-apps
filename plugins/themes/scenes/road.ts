@@ -8,16 +8,18 @@ import { dithered, inPixels, line, mesh, spot, sprite, write } from "./pixel.ts"
 /** Lines the picture has. */
 const LINES = 216;
 /** Of the road, in its own meters: half its width, the middle of an outer lane, and the length of one piece. */
-const HALF = 5.6;
-const LANE = 3.7;
-const PIECE = 6;
+export const HALF = 5.6;
+export const LANE = 3.7;
+export const PIECE = 6;
 const AHEAD = 58;
 const EYE = 3.1;
 /** Where the car drives, ahead of the eye. */
-const CAR = 6.6;
+export const CAR = 6.6;
 /** Meters a second. */
 const PACE = 26;
-const STAGE = 1500;
+export const STAGE = 1500;
+/** The piece of a stage with the gate over it. */
+export const GATE = 60;
 
 /** The bends of the road. How far it has turned until z, and gone aside: smooth, wherever it is looked at from. */
 const BENDS = [
@@ -354,8 +356,79 @@ function van(pen: Pen, { deep, shine, warm, pink, sky: air }: Paint, { body, lit
 	bar(2, 36, 40, 3, shade);
 }
 
+/** Pixels of the window in one of the picture's. */
+export const pixelOf = (height: number) => Math.max(1, Math.round(height / LINES));
+
+/**
+ * Where the picture is on the road, and how far aside its eye. The game (`play/road.ts`) drives it: the picture behind the
+ * page goes along.
+ */
+export const course = { seed: 0, here: 0, aside: 0 };
+
+const leadOf = (seed: number) => seed * 0.37;
+const slopeAt = (here: number, lead: number) => (heightAt(here + 60, lead) - heightAt(here, lead)) / 60;
+/** The line of the horizon. */
+const levelAt = (here: number, lead: number, down: number) =>
+	Math.round(Math.round(down * 0.47) + slopeAt(here, lead) * 70);
+
+/** How sharp the road bends there, about -1 to 1. */
+export const bendOf = (z: number, seed: number) => bendAt(z, leadOf(seed));
+
+/** Where a place on the road is in the picture, and how many pixels a meter has there. */
+export function viewOf({ here, seed, aside }: typeof course, across: number, down: number) {
+	const lead = leadOf(seed);
+	const lens = down * 0.94;
+	const eye = heightAt(here, lead) + EYE;
+	const slope = slopeAt(here, lead);
+	const level = levelAt(here, lead, down);
+	const heading = turnedAt(here, lead);
+	const from = asideAt(here, lead);
+	return (z: number) => {
+		const away = Math.max(0.8, z - here);
+		const scale = lens / away;
+		const bent = SHARP * (asideAt(z, lead) - from - heading * (z - here));
+		return {
+			x: across / 2 + (bent - aside) * scale,
+			y: level + (eye + slope * away - heightAt(z, lead)) * scale,
+			scale,
+			away,
+		};
+	};
+}
+
+/** The coat of the car one drives, and of the one that is worth more. */
+export const MINE = 4;
+export const RARE = 5;
+function coatOf(coat: number, { isDark, sky: air, verge, pink, warm, deep, shine }: Paint): Coat {
+	const of = (body: string, lit = 0.45, shade = 0.45): Coat => ({
+		body,
+		lit: blend(body, shine, lit),
+		shade: blend(body, deep, shade),
+	});
+	return [
+		of(warm),
+		of(blend(air, deep, 0.2)),
+		of(blend(shine, deep, 0.12), 1, 0.35),
+		of(blend(verge, deep, 0.2)),
+		of(blend(pink, warm, isDark ? 0.18 : 0.32), 0.5, 0.5),
+		of(blend(warm, shine, 0.4), 0.8, 0.3),
+	][coat]!;
+}
+
+/** A car or a van from behind, with its foot at a place. */
+export function vehicle(
+	pen: Pen,
+	moment: Moment,
+	{ coat, isVan, lean = 0 }: { readonly coat: number; readonly isVan: boolean; readonly lean?: number },
+	foot: { readonly x: number; readonly y: number; readonly width: number; readonly opacity?: number },
+): void {
+	const paint = paintOf(moment);
+	if (isVan) sprite(pen, moment, `van ${coat}`, VAN, (own) => van(own, paint, coatOf(coat, paint)), foot);
+	else sprite(pen, moment, `car ${coat} ${lean}`, COUPE, (own) => coupe(own, paint, coatOf(coat, paint), lean), foot);
+}
+
 export function road(pen: Pen, moment: Moment): void {
-	const size = Math.max(1, Math.round(moment.height / LINES));
+	const size = pixelOf(moment.height);
 	inPixels(pen, moment, size, (own, across, down) => drive(own, moment, across, down));
 }
 
@@ -363,14 +436,15 @@ function drive(pen: Pen, moment: Moment, across: number, down: number): void {
 	const { time, density, seed } = moment;
 	const paint = paintOf(moment);
 	const { isDark, pink, warm, deep, shine, verge, haze, sky: air } = paint;
-	const lead = seed * 0.37;
-	const here = time * PACE;
+	const { isPlayed = false } = moment;
+	const lead = leadOf(seed);
+	if (!isPlayed) Object.assign(course, { seed, here: time * PACE });
+	const { here } = course;
 	const curve = bendAt(here + 26, lead);
 	const horizon = Math.round(down * 0.47);
 
 	// The mean of the hills around, so that the view does not rock.
-	const slope = (heightAt(here + 60, lead) - heightAt(here, lead)) / 60;
-	const level = Math.round(horizon + slope * 70);
+	const level = levelAt(here, lead, down);
 	const heading = turnedAt(here, lead);
 	stamp(pen, moment, "sky", [across, horizon + 24], (own) => sky(own, across, horizon + 24, paint), {
 		x: 0,
@@ -414,8 +488,6 @@ function drive(pen: Pen, moment: Moment, across: number, down: number): void {
 		),
 	);
 
-	const lens = down * 0.94;
-	const eye = heightAt(here, lead) + EYE;
 	const first = Math.floor(here / PIECE);
 	/** The car stays in the middle lane, and a little away from whom it overtakes. */
 	const others = Array.from({ length: 5 }, (_, n) => {
@@ -433,19 +505,9 @@ function drive(pen: Pen, moment: Moment, across: number, down: number): void {
 		others.reduce((all, { away, side }) => all - side * eased(1 - Math.abs(away - CAR - 5) / 34) * 1.15, 0) +
 		Math.sin(time * 0.33) * 0.4 -
 		curve * 0.75;
-	const camera = aside * 0.72;
+	const camera = isPlayed ? course.aside : aside * 0.72;
 
-	const placeAt = (z: number) => {
-		const away = Math.max(0.8, z - here);
-		const scale = lens / away;
-		const bent = SHARP * (asideAt(z, lead) - asideAt(here, lead) - heading * (z - here));
-		return {
-			x: across / 2 + (bent - camera) * scale,
-			y: level + (eye + slope * away - heightAt(z, lead)) * scale,
-			scale,
-			away,
-		};
-	};
+	const placeAt = viewOf({ here, seed, aside: camera }, across, down);
 	const asphalt = isDark ? blend(deep, air, 0.55) : blend(blend(deep, shine, 0.34), pink, 0.1);
 	const spots = Array.from({ length: AHEAD + 1 }, (_, n) => placeAt((first + n) * PIECE));
 
@@ -492,15 +554,6 @@ function drive(pen: Pen, moment: Moment, across: number, down: number): void {
 				for (const side of [-1, 1]) bar((side * HALF) / 3 - 0.09, (side * HALF) / 3 + 0.09, mark);
 		}
 	};
-	const coats: readonly Coat[] = [
-		{ body: warm, lit: blend(warm, shine, 0.45), shade: blend(warm, deep, 0.4) },
-		{ body: blend(air, deep, 0.2), lit: blend(air, shine, 0.5), shade: blend(air, deep, 0.6) },
-		{ body: blend(shine, deep, 0.12), lit: shine, shade: blend(shine, deep, 0.42) },
-		{ body: blend(verge, deep, 0.2), lit: blend(verge, shine, 0.4), shade: blend(verge, deep, 0.6) },
-	];
-	const mine: Coat = isDark
-		? { body: blend(pink, warm, 0.18), lit: blend(pink, shine, 0.5), shade: blend(pink, deep, 0.5) }
-		: { body: blend(pink, warm, 0.32), lit: blend(pink, shine, 0.55), shade: blend(pink, deep, 0.5) };
 	/** Light on the ground or around a lamp, in the pattern of the few colors. */
 	const gleam = (x: number, y: number, wide: number, high: number, color: string, much: number) => {
 		if (wide < 2) return;
@@ -512,28 +565,13 @@ function drive(pen: Pen, moment: Moment, across: number, down: number): void {
 					pen.fillRect(Math.round(x) + at, Math.round(y) + row, 1, 1);
 			}
 	};
-	const car = (away: number, sideways: number, kind: number, coat: Coat, lean = 0) => {
+	const car = (away: number, sideways: number, coat: number, isVan: boolean, lean = 0) => {
 		const at = placeAt(here + away);
 		const x = at.x + sideways * at.scale;
-		const isVan = kind === 4;
-		const wide = (isVan ? 2.5 : 2.45) * at.scale;
+		const wide = 2.45 * at.scale;
 		if (x + wide < 0 || x - wide > across || at.y - wide > down) return;
 		if (isDark && wide > 5) gleam(x, at.y - wide * 0.05, wide * 0.72, wide * 0.18, blend(pink, warm, 0.3), 0.9);
-		if (isVan)
-			sprite(pen, moment, `van ${coats.indexOf(coat)}`, VAN, (own) => van(own, paint, coat), {
-				x,
-				y: at.y,
-				width: wide,
-			});
-		else
-			sprite(
-				pen,
-				moment,
-				`car ${coat === mine ? "mine" : coats.indexOf(coat)} ${lean}`,
-				COUPE,
-				(own) => coupe(own, paint, coat, lean),
-				{ x, y: at.y, width: wide },
-			);
+		vehicle(pen, moment, { coat, isVan, lean }, { x, y: at.y, width: wide });
 	};
 	const beside = (thing: number, at: (typeof spots)[number]) => {
 		const faint = 1 - eased(at.away / (AHEAD * PIECE), 0.75, 1);
@@ -586,7 +624,7 @@ function drive(pen: Pen, moment: Moment, across: number, down: number): void {
 			}
 		}
 		// A new stage begins under a gate.
-		if (thing % (STAGE / PIECE) === 60 && at.scale > 0.8) gate(at.x, at.y, at.scale);
+		if (thing % (STAGE / PIECE) === GATE && at.scale > 0.8) gate(at.x, at.y, at.scale);
 	};
 	const gate = (x: number, y: number, scale: number) => {
 		const [half, high] = [HALF * 1.32 * scale, 7.4 * scale];
@@ -609,11 +647,11 @@ function drive(pen: Pen, moment: Moment, across: number, down: number): void {
 
 	const lean = Math.max(-2, Math.min(2, Math.round(curve * 2.1)));
 	let isMine = false;
-	const sorted = others.toSorted((one, other) => other.away - one.away);
+	const sorted = (isPlayed ? [] : others).toSorted((one, other) => other.away - one.away);
 	const upTo = (away: number) => {
 		while (sorted[0] && sorted[0].away >= away) {
 			const { away: at, side, kind } = sorted.shift()!;
-			if (at > 1.8 && at < AHEAD * PIECE * 0.9) car(at, side * LANE, kind, coats[kind % coats.length]!);
+			if (at > 1.8 && at < AHEAD * PIECE * 0.9) car(at, side * LANE, kind % 4, kind === 4);
 		}
 	};
 	for (let n = AHEAD - 1; n >= 0; n--) {
@@ -626,7 +664,7 @@ function drive(pen: Pen, moment: Moment, across: number, down: number): void {
 			beside(first + n, at);
 			upTo(CAR);
 			if (isDark) gleam(at.x, placeAt(here + CAR + 9).y, down * 0.3, down * 0.05, warm, 0.6);
-			car(CAR, aside, 0, mine, lean);
+			if (!isPlayed) car(CAR, aside, MINE, false, lean);
 			isMine = true;
 			for (let more = n - 1; more >= 0; more--) if (spots[more]!.away > 1.4) beside(first + more, spots[more]!);
 			upTo(0);
@@ -635,9 +673,10 @@ function drive(pen: Pen, moment: Moment, across: number, down: number): void {
 		beside(first + n, at);
 	}
 
+	if (isPlayed) return;
 	const ink = isDark ? shine : deep;
 	const speed = Math.round(214 + 13 * Math.sin(time * 0.31) - Math.abs(curve) * 22);
-	const left = Math.ceil(60 - wrapped(here - 60 * PIECE, STAGE) / PACE);
+	const left = Math.ceil(60 - wrapped(here - GATE * PIECE, STAGE) / PACE);
 	write(pen, `${speed} KM/H`, across - 37, down - 9, ink);
 	write(
 		pen,

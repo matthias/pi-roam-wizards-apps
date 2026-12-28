@@ -87,6 +87,7 @@ const GLYPHS: Readonly<Record<string, string>> = {
 	"/": "11244",
 	":": "02020",
 	"+": "02720",
+	"!": "22202",
 };
 
 export function write(pen: Pen, text: string, x: number, y: number, color: string): void {

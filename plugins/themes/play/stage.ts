@@ -16,7 +16,7 @@ export type Stage = { readonly width: number; readonly height: number; readonly 
 /** One game. All places are in pixels of the window. */
 export type Play = {
 	/** Drawn in squares of this many pixels; without it as sharp as the screen, up to a limit. */
-	readonly pixel?: number;
+	readonly pixel?: number | ((height: number) => number);
 	move?(to: Pointer, from: Pointer): void;
 	/** A click, and the outline of what it is on. */
 	press?(x: number, y: number, on: Box): void;

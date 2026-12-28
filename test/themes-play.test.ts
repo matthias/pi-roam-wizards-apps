@@ -60,6 +60,23 @@ it("starts with pi, leaves the page alone, and is gone after Escape", async () =
 	await word();
 	await rest(300);
 	assert.equal(await isOn(), false, "nor over a background without a game");
+	for (const background of ["road", "reef"]) {
+		await pick(background);
+		await start();
+		assert.equal(await js(`${LAYER}.dataset.wizardsPlay`), background);
+		for (const x of [500, 700]) {
+			await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y: 620 });
+			for (const type of ["mousePressed", "mouseReleased"])
+				await browser.call("Input.dispatchMouseEvent", { type, x, y: 620, button: "left", clickCount: 1 });
+			await rest(300);
+		}
+		await once(
+			`something drawn over ${background}`,
+			`${LAYER}.getContext("2d").getImageData(0, 0, ${LAYER}.width, ${LAYER}.height).data.some((one) => one > 0)`,
+		);
+		await key("Escape");
+		await ended(`the end over ${background}`);
+	}
 	await pick("arcade");
 	await start();
 	assert.equal(await js(`${LAYER}.dataset.wizardsPlay`), "arcade", "the game of the background");

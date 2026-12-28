@@ -25,6 +25,8 @@ export type Moment = {
 export type Scene = {
 	/** How often a second it is drawn. */
 	readonly rate: number;
+	/** The same while someone plays in front of it, where that differs. */
+	readonly played?: number;
 	/** The share of the window's pixels it is drawn in: a soft scene needs few. */
 	readonly detail: number;
 	/** The time a still picture of it shows. */

@@ -4,7 +4,9 @@
 import type { Palette } from "../glass.ts";
 import type { SceneName } from "../scenes.ts";
 import { arcade } from "./arcade.ts";
+import { fishing } from "./fishing.ts";
 import { letters } from "./letters.ts";
+import { race } from "./race.ts";
 import { snow } from "./snow.ts";
 import type { Play, Pointer } from "./stage.ts";
 
@@ -23,7 +25,13 @@ const CHOOSES = ["combobox", "listbox", "option", "menu", "menubar", "menuitem",
 	.join();
 const PRESSED = 'button, a, input, textarea, select, [role="button"], [role="option"], tr, li, article, label';
 
-const PLAYS: Partial<Record<SceneName, () => Play>> = { arcade, mountains: snow, letters };
+const PLAYS: Partial<Record<SceneName, () => Play>> = {
+	arcade,
+	road: race,
+	reef: fishing,
+	mountains: snow,
+	letters,
+};
 
 /** Each background has a game of its own, or none. */
 export const hasGame = (scene: SceneName | undefined): scene is SceneName => scene !== undefined && scene in PLAYS;
@@ -71,8 +79,9 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 	const fit = () => {
 		stage.width = window.innerWidth;
 		stage.height = window.innerHeight;
-		const scale = game.pixel
-			? 1 / game.pixel
+		const pixel = typeof game.pixel === "function" ? game.pixel(stage.height) : game.pixel;
+		const scale = pixel
+			? 1 / pixel
 			: Math.min(window.devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (stage.width * stage.height)));
 		layer.width = Math.ceil(stage.width * scale);
 		layer.height = Math.ceil(stage.height * scale);
