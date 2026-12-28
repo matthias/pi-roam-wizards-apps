@@ -4,12 +4,13 @@ import { defineFacet, type JsonValue, type Preference, Translations } from "@ear
 import { MyPreferences, readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
 import { DrawIcon, pageHold, useHeld } from "@earendil-works/pi-roam/v1/web";
 import { preferenceSection } from "@earendil-works/pi-roam/v1/web/preferences";
-import { useLayoutEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { loadFonts } from "../../ui/platform/fonts.ts";
 import { offerFonts } from "./font-files.ts";
 import { dressPage } from "./head.ts";
 import { BarMenu } from "./menu.tsx";
 import { messages } from "./messages.ts";
+import { gameOf, mayPlay, play, whenAsked } from "./play/play.ts";
 import {
 	ATTRIBUTE,
 	Background,
@@ -29,6 +30,7 @@ import {
 	Style,
 } from "./preference.ts";
 import { PageScene } from "./scene.tsx";
+import type { SceneName } from "./scenes.ts";
 import { useAskedDark } from "./scheme.ts";
 import { ThemesSection } from "./settings.tsx";
 import { type Chosen, lookOf, PI_SIZE, sceneryOf, sheetOf } from "./sheet.ts";
@@ -67,13 +69,30 @@ function LookHold() {
 			loadFonts();
 	}, [style, font]);
 	const scenery = useMemo(() => chosen && sceneryOf(chosen), [chosen]);
+	const isPlayed = usePlay(chosen, scenery?.settings.scene, isDark);
 	return (
 		<>
-			{scenery ? <PageScene palette={scenery.palettes[isDark ? 1 : 0]} settings={scenery.settings} /> : null}
+			{scenery ? (
+				<PageScene isPlayed={isPlayed} palette={scenery.palettes[isDark ? 1 : 0]} settings={scenery.settings} />
+			) : null}
 			{style === "rounded" ? <SidebarExtras /> : null}
 			{chosen ? <BarMenu /> : null}
 		</>
 	);
+}
+
+/** The play mode, from the moment someone asks for it to the end. In the colors of the background it is played on. */
+function usePlay(chosen: Chosen | undefined, scene: SceneName | undefined, isDark: boolean): boolean {
+	const [isPlayed, setPlayed] = useState(false);
+	useEffect(() => whenAsked(() => setPlayed((was) => !was && mayPlay())), []);
+	const game = gameOf(scene);
+	const palettes = useMemo(
+		() => (isPlayed && chosen ? sceneryOf({ ...chosen, background: game })?.palettes : undefined),
+		[isPlayed, chosen, game],
+	);
+	const palette = palettes?.[isDark ? 1 : 0];
+	useEffect(() => (palette ? play(game, palette, () => setPlayed(false)) : undefined), [palette, game]);
+	return isPlayed;
 }
 
 /** All of it at once; `undefined` until it is read. */

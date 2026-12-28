@@ -13,12 +13,13 @@ const STILL = "(prefers-reduced-motion: reduce)";
 export type Shown = { readonly settings: BackgroundSettings; readonly palette: Palette };
 
 /** Behind the page: below everything in it, and in nobody's way. */
-export function PageScene(shown: Shown) {
+export function PageScene({ isPlayed, ...shown }: Shown & { readonly isPlayed: boolean }) {
 	return createPortal(
 		<SceneCanvas
 			{...shown}
 			data-wizards-scene={shown.settings.scene}
 			isMoving
+			isPlayed={isPlayed}
 			style={{
 				position: "fixed",
 				inset: 0,
@@ -38,8 +39,13 @@ export function SceneCanvas({
 	palette,
 	isMoving,
 	across,
+	isPlayed = false,
 	...rest
-}: Shown & { readonly isMoving: boolean; readonly across?: number } & React.ComponentProps<"canvas">) {
+}: Shown & {
+	readonly isMoving: boolean;
+	readonly across?: number;
+	readonly isPlayed?: boolean;
+} & React.ComponentProps<"canvas">) {
 	const canvas = useRef<HTMLCanvasElement>(null);
 	/** Seconds it has moved: goes on through a change of its settings. */
 	const moved = useRef(0);
@@ -63,7 +69,15 @@ export function SceneCanvas({
 			}
 			pen.setTransform(pixelsAcross / width, 0, 0, pixelsDown / height, 0, 0);
 			const time = timeOf(settings.scene, isStill.matches ? 0 : moved.current, settings.speed);
-			scene.draw(pen, { width, height, time, density: settings.density / 100, seed: settings.seed, palette });
+			scene.draw(pen, {
+				width,
+				height,
+				time,
+				density: settings.density / 100,
+				seed: settings.seed,
+				palette,
+				isPlayed,
+			});
 		};
 		let timer: number | undefined;
 		let frame: number | undefined;
@@ -98,6 +112,6 @@ export function SceneCanvas({
 			isStill.removeEventListener("change", follow);
 			document.removeEventListener("visibilitychange", follow);
 		};
-	}, [settings, palette, isMoving, across]);
+	}, [settings, palette, isMoving, across, isPlayed]);
 	return <canvas {...rest} ref={canvas} />;
 }

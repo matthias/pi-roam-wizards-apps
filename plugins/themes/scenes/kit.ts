@@ -14,6 +14,8 @@ export type Moment = {
 	readonly density: number;
 	readonly seed: number;
 	readonly palette: Palette;
+	/** Someone plays in front of it: it leaves out what the play mode has too. */
+	readonly isPlayed?: boolean;
 };
 
 export type Scene = {

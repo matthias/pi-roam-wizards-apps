@@ -4,7 +4,7 @@
 import { alpha } from "../tokens.ts";
 import { blend, downward, eased, glow, type Moment, type Pen, random, stamp, wrapped } from "./kit.ts";
 
-const SHIP = [
+export const SHIP = [
 	".......o.......",
 	"......o#o......",
 	"......o#o......",
@@ -18,7 +18,7 @@ const SHIP = [
 	"#...##...##...#",
 ];
 /** The fleet: one kind a row, each in two poses. A drifting bell, a moth, and an eye. */
-const FLEET = [
+export const FLEET = [
 	[
 		["...####...", "..######..", ".##oo####.", ".#o######.", "##########", ".#.#.##.#.", ".#.#..#.#.", "#..#...#.."],
 		["...####...", "..######..", ".##oo####.", ".#o######.", "##########", ".#.##.#.#.", "..#.#.#..#", "..#..#...#"],
@@ -32,7 +32,7 @@ const FLEET = [
 		["...####...", "#########.", "###oooo###", "##o##ooo##", "##o##ooo##", "###oooo###", ".#########", "...####..."],
 	],
 ] as const;
-const SAUCER = [
+export const SAUCER = [
 	".....######.....",
 	"...##########...",
 	"..############..",
@@ -43,7 +43,7 @@ const SAUCER = [
 ];
 const DIGITS = ["75557", "26227", "71747", "71717", "55711", "74717", "74757", "71122", "75757", "75717"];
 /** Rows of a digit, three bits each. */
-const digitRows = (digit: number) => [...DIGITS[digit]!].map(Number);
+export const digitRows = (digit: number) => [...DIGITS[digit]!].map(Number);
 
 const ACROSS = 9;
 const DOWN = 4;
@@ -56,7 +56,7 @@ const FLIGHT = 0.5;
 type Drawing = readonly string[];
 
 /** A picture made of characters: `#` its color, `o` its light, `+` its glass. */
-function pixels(pen: Pen, rows: Drawing, colors: Readonly<Record<string, string>>): void {
+export function pixels(pen: Pen, rows: Drawing, colors: Readonly<Record<string, string>>): void {
 	rows.forEach((row, y) => {
 		for (let x = 0; x < row.length; x++) {
 			const color = colors[row[x]!];
@@ -152,6 +152,11 @@ export function arcade(pen: Pen, moment: Moment): void {
 		y: Math.round(tall * 0.62 - world / 2),
 	});
 
+	// The ship and the fleet of the play mode take over.
+	if (moment.isPlayed) {
+		pen.restore();
+		return;
+	}
 	const game = Math.floor(time / GAME);
 	const now = time - game * GAME;
 	const order = orderOf(seed, game);
