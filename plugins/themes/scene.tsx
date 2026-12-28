@@ -62,6 +62,16 @@ export function SceneCanvas({
 		const isStill = window.matchMedia(STILL);
 		const place = settings.city ?? NO_CHOICE;
 		const spot = settings.scene === "city" ? spotFor(place) : undefined;
+		let asked: number | undefined;
+		/** A part has become finer: a picture that stands still has to be drawn once more. */
+		const askAgain = () => {
+			asked ??= requestAnimationFrame(() => {
+				asked = undefined;
+				if (timer === undefined && frame === undefined) draw();
+			});
+		};
+		let timer: number | undefined;
+		let frame: number | undefined;
 		const draw = () => {
 			const { clientWidth, clientHeight } = at;
 			if (clientWidth === 0 || clientHeight === 0) return;
@@ -84,11 +94,10 @@ export function SceneCanvas({
 				seed: settings.seed,
 				palette,
 				isPlayed,
+				again: askAgain,
 				...(spot && { spot, now: timeFor(place, spot, Date.now()) }),
 			});
 		};
-		let timer: number | undefined;
-		let frame: number | undefined;
 		let last: number | undefined;
 		let clock: number | undefined;
 		const stop = () => {
@@ -120,6 +129,7 @@ export function SceneCanvas({
 		document.addEventListener("visibilitychange", follow);
 		return () => {
 			stop();
+			if (asked !== undefined) cancelAnimationFrame(asked);
 			size.disconnect();
 			isStill.removeEventListener("change", follow);
 			document.removeEventListener("visibilitychange", follow);

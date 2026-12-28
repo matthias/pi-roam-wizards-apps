@@ -15,6 +15,8 @@ export type Moment = {
 	readonly density: number;
 	readonly seed: number;
 	readonly palette: Palette;
+	/** Asks for this moment once more, when a part of it has become finer (`layer`). Without it all is fine at once. */
+	readonly again?: () => void;
 	/** Someone plays in front of it: it leaves out what the play mode has too. */
 	readonly isPlayed?: boolean;
 	/** For a scene that follows the clock: the time it is, and where. */

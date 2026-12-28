@@ -2,6 +2,7 @@
 // a moon and northern lights.
 
 import { alpha } from "../tokens.ts";
+import { drifting, shining, veil } from "./clouds.ts";
 import {
 	blend,
 	disc,
@@ -16,100 +17,128 @@ import {
 	TURN,
 	wrapped,
 } from "./kit.ts";
+import { type Color, colorOf, layer, layered, noiseOf, raster, type Work } from "./raster.ts";
+import { terrain } from "./terrain.ts";
 
-/** One mountain, lit from the left: a white side and a blue one, and rock where it is too steep for snow. */
-function mountain(
-	pen: Pen,
-	{ seed, palette: { shine, inks, deep, isDark } }: Moment,
-	n: number,
-	{ x, top, base, far }: { x: number; top: number; base: number; far: number },
-): void {
-	const tall = base - top;
-	const wide = tall * (1.15 + random(seed, n, 1) * 0.5);
-	const [air, range, haze] = inks;
-	const hazy = isDark ? blend(air, range, 0.3) : haze;
-	const steps = 15;
-	/** Down from the summit, wandering: x at each step, by how far it leans. */
-	const edge = (lean: number, rough: number, key: number) =>
-		Array.from({ length: steps + 1 }, (_, at) => {
-			const down = at / steps;
-			const off = (random(seed + n, at, key) - 0.5) * rough * tall * Math.min(1, at / 2);
-			return [
-				x + lean * wide * down ** 0.92 + off,
-				top + tall * (down + (at === 0 ? 0 : (random(seed + n, at, key + 1) - 0.5) * 0.03)),
-			];
-		});
-	const left = edge(-0.95, 0.045, 11);
-	const right = edge(0.95, 0.045, 13);
-	const ridge = edge(0.16 + random(seed, n, 2) * 0.12, 0.13, 15);
-	const lit = isDark ? blend(range, shine, 0.9) : shine;
-	const shade = isDark ? blend(air, range, 0.4) : blend(range, haze, 0.28);
-	const rock = isDark ? blend(deep, range, 0.3) : blend(deep, range, 0.45);
-	const faded = (color: string) => blend(color, hazy, far);
-	pen.fillStyle = downward(pen, top, base, [faded(lit), faded(blend(lit, shade, 0.25)), hazy]);
-	shape(pen, [...left, ...ridge.toReversed()].flat());
-	pen.fillStyle = downward(pen, top, base, [faded(shade), faded(blend(shade, range, 0.4)), hazy]);
-	shape(pen, [...right, ...ridge.toReversed()].flat());
-	// Ribs of rock run down both sides, more of them further down.
-	for (const [side, count] of [
-		[left, 13],
-		[right, 11],
-	] as const)
-		for (let rib = 0; rib < count; rib++) {
-			const from = 1 + Math.floor(random(seed + n, rib, 21) * (steps - 5));
-			const share = 0.12 + random(seed + n, rib, 22) * 0.8;
-			const long = 2 + Math.floor(random(seed + n, rib, 23) * 4);
-			const thick = tall * (0.01 + random(seed + n, rib, 24) * 0.022);
-			const spine: number[][] = [];
-			for (let at = from; at <= Math.min(steps, from + long); at++) {
-				const [outer, inner] = [side[at]!, ridge[at]!];
-				spine.push([
-					inner[0]! + (outer[0]! - inner[0]!) * share + (random(seed + rib, at, 25) - 0.5) * tall * 0.03,
-					inner[1]! + (outer[1]! - inner[1]!) * share,
-				]);
-			}
-			const down = from / steps;
-			pen.fillStyle = alpha(faded(rock), (side === left ? 0.55 : 0.7) * (1 - down * 0.75));
-			shape(pen, [
-				...spine.flatMap(([at, y], k) => [at! - (thick * k) / spine.length, y!]),
-				...spine.toReversed().flatMap(([at, y], k) => [at! + thick * (1 - k / spine.length), y! + thick * 0.4]),
-			]);
+/** The range: ridges that branch, white where snow holds, and rock where it is too steep. */
+function* massif(pen: Pen, fineness: number, { width, height, seed, palette }: Moment): Work {
+	const { shine, inks, deep, warm, isDark } = palette;
+	const [air, blue, haze] = inks;
+	const noise = noiseOf(seed);
+	const lean = random(seed, 5, 1) * 40;
+	const summit = -0.42 + random(seed, 6, 1) * 0.3;
+	const heightAt = (x: number, z: number) => {
+		// Bent a little, so that no ridge runs straight.
+		const wx = x + noise(x * 0.42 + 7, z * 0.42) * 0.5 + noise(x * 1.9, z * 1.9 + 3) * 0.07;
+		const wz = z + noise(x * 0.42, z * 0.42 + 31) * 0.5 + noise(x * 1.9 + 5, z * 1.9) * 0.07;
+		let [sum, much, keep] = [0, 0.6, 1];
+		for (let n = 0, often = 0.36; n < 9; n++, often *= 2.05, much *= n < 2 ? 0.5 : 0.43) {
+			const fold = 1 - Math.abs(noise(wx * often + lean + n * 11.7, wz * often * 1.15 + n * 5.3));
+			const sharp = fold * fold;
+			sum += sharp * much * keep;
+			keep = Math.min(1, sharp * 1.25);
 		}
+		const away = x / z;
+		const rise = eased(z, 2.4, 7);
+		const middle = Math.exp(-(((away - summit) / 0.34) ** 2)) * eased(z, 3.6, 6.8);
+		const beside = Math.exp(-(((away - summit - 0.85) / 0.26) ** 2)) * eased(z, 4.5, 8);
+		return sum * (0.2 + rise * 1.3 + middle * 1.35 + beside * 0.8) - 0.24;
+	};
+	const of = (color: string) => colorOf(color);
+	const white = of(isDark ? blend(blue, shine, 0.78) : blend(shine, warm, 0.05));
+	const cool = of(isDark ? blend(air, blue, 0.55) : blend(blend(air, blue, 0.55), haze, 0.35));
+	const dusk = of(isDark ? blend(deep, air, 0.6) : blend(blue, deep, 0.25));
+	const rock = of(isDark ? blend(deep, blue, 0.28) : blend(blend(deep, warm, 0.22), blue, 0.18));
+	const rockLit = of(isDark ? blend(blue, shine, 0.22) : blend(blend(warm, blue, 0.55), shine, 0.35));
+	yield* terrain(
+		pen,
+		{
+			width,
+			height,
+			detail: Math.min(1, 1300 / width) * fineness,
+			horizon: 0.64,
+			near: 1.9,
+			far: 15,
+			eye: 0.3,
+			sun: 0.55,
+			haze: of(isDark ? blend(air, blue, 0.42) : blend(haze, shine, 0.25)),
+		},
+		heightAt,
+		(mix, { lit, steep, high, open, x, z }) => {
+			const fine = noise(x * 46, z * 46 + high * 30);
+			const holds = steep + fine * 0.07 + (0.5 - open) * -0.16 - high * 0.03;
+			const bare = eased(holds + 0.05 * noise(x * 9, high * 14), 0.44, 0.6);
+			const light = eased(lit, 0.02, 0.85);
+			mix.set(dusk)
+				.to(cool, eased(open, 0.05, 0.6) * 0.8 + light * 0.4)
+				.to(white, light * 1.02 + 0.06);
+			if (bare > 0) {
+				const layer = 0.5 + 0.5 * Math.sin(high * 34 + x * 6 + noise(x * 5, z * 5) * 6);
+				const stone = [rock[0], rock[1], rock[2]] as const;
+				const much = light * (0.75 + layer * 0.25) + fine * 0.08;
+				const mixed = [0, 1, 2].map((n) => stone[n]! + (rockLit[n]! - stone[n]!) * Math.min(1, Math.max(0, much)));
+				mix.to(mixed as unknown as Color, bare * 0.92);
+			}
+		},
+		(z, high) => {
+			const air = 1 - Math.exp(-Math.max(0, z - 1.5) * 0.06);
+			const valley = eased(0.55 - high, 0, 0.75) * eased(z, 2, 5) * 0.75;
+			return 1 - (1 - air) * (1 - valley);
+		},
+	);
 }
 
-function fir(pen: Pen, x: number, base: number, tall: number, body: string, snow: string, lean: number): void {
-	for (let tier = 0; tier < 4; tier++) {
-		const [top, half] = [base - tall * (1 - tier * 0.2), tall * (0.1 + tier * 0.055)];
-		const foot = top + tall * 0.36;
-		pen.fillStyle = body;
-		shape(pen, [
-			x,
-			top,
-			x + half,
-			foot,
-			x + half * 0.3,
-			foot - tall * 0.03,
-			x - half * 0.3,
-			foot - tall * 0.03,
-			x - half,
-			foot,
-		]);
-		pen.fillStyle = snow;
-		shape(pen, [
-			x,
-			top,
-			x - half * 0.15,
-			top + tall * 0.17,
-			x - half * 0.5,
-			top + tall * 0.21,
-			x - half * 0.95,
-			foot - tall * 0.015,
-			x - half * 0.62,
-			top + tall * 0.18,
-		]);
+type Needles = { readonly dark: string; readonly body: string; readonly snow: string; readonly dim: string };
+
+/** A fir: rows of branches that hang, each with snow on it, lit from the left. */
+function fir(pen: Pen, seed: number, x: number, base: number, tall: number, { dark, body, snow, dim }: Needles): void {
+	const rows = Math.max(7, Math.min(17, Math.round(tall / 8)));
+	const slim = 0.17 + random(seed, 1, 66) * 0.06;
+	pen.fillStyle = dark;
+	pen.fillRect(x - tall * 0.012, base - tall * 0.12, tall * 0.024, tall * 0.13);
+	shape(pen, [x, base - tall, x + tall * 0.012, base - tall * 0.86, x - tall * 0.012, base - tall * 0.86]);
+	for (let row = rows; row >= 0; row--) {
+		const down = (row + 0.6) / (rows + 0.6);
+		const y = base - tall * (1 - down * 0.93);
+		const half = tall * slim * down ** 0.85 * (0.82 + random(seed, row, 67) * 0.3);
+		const thick = tall * (0.05 + 0.035 * down);
+		const twigs = Math.max(4, Math.round(5 + down * 7));
+		for (const layer of [0, 1, 2]) {
+			for (let twig = 0; twig <= twigs; twig++) {
+				const side = (twig / twigs) * 2 - 1;
+				const luck = random(seed + row * 7, twig, 68);
+				const reach = half * side * (0.86 + luck * 0.24);
+				const hang = thick * (0.55 + Math.abs(side) * 0.75 + luck * 0.35);
+				const wide = (half / twigs) * 1.25 + thick * 0.12;
+				if (layer === 0) {
+					pen.fillStyle = side > 0.15 ? dark : body;
+					shape(pen, [
+						x + reach * 0.35,
+						y - thick * 0.75,
+						x + reach + wide,
+						y + hang * 0.55,
+						x + reach,
+						y + hang,
+						x + reach - wide,
+						y + hang * 0.5,
+					]);
+				} else if (layer === 1) {
+					if (luck < 0.42 - down * 0.1) continue;
+					pen.fillStyle = side > 0.2 ? dim : snow;
+					shape(pen, [
+						x + reach * 0.42,
+						y - thick * 0.8,
+						x + reach + wide * 0.55,
+						y + hang * 0.32,
+						x + reach - wide * 0.1,
+						y + hang * (0.4 + luck * 0.25),
+						x + reach - wide * 0.7,
+						y + hang * 0.22,
+					]);
+				}
+			}
+		}
 	}
-	pen.fillStyle = body;
-	pen.fillRect(x - tall * 0.02 + lean, base - tall * 0.05, tall * 0.04, tall * 0.07);
 }
 
 /** A slope of snow from edge to edge, and how high it is at x. */
@@ -119,22 +148,39 @@ const slope = (seed: number, n: number, width: number, height: number, base: num
 		swing * Math.sin((x / width) * TURN * (0.55 + n * 0.2) + random(seed, n, 31) * TURN) +
 		swing * 0.3 * Math.sin((x / width) * TURN * 1.9 + random(seed, n, 32) * TURN));
 
-function snowfield(
+/** Snow the wind has shaped: long soft waves, lit from the left, finer the further away. */
+function* drifts(
 	pen: Pen,
-	width: number,
-	height: number,
+	fine: number,
+	{ width, height, seed, palette }: Moment,
+	n: number,
 	at: (x: number) => number,
-	colors: readonly string[],
-): void {
-	const points = [0, height];
-	let highest = height;
-	for (let x = 0; x <= width + 12; x += 12) {
-		points.push(x, at(x));
-		highest = Math.min(highest, at(x));
-	}
-	points.push(width + 12, height);
-	pen.fillStyle = downward(pen, highest, height, colors);
-	shape(pen, points);
+	far: number,
+	lit: Color,
+	dim: Color,
+): Work {
+	const noise = noiseOf(seed + n);
+	const sparkle = colorOf(palette.shine);
+	yield* raster(pen, width, height, Math.min(0.75, 1000 / width) * fine, (across, down) => {
+		const tops = Array.from({ length: across }, (_, x) => (at((x / across) * width) / height) * down);
+		const level = down * 0.62;
+		return (x, y, mix) => {
+			const under = y - tops[x]!;
+			if (under < -1) return 0;
+			// On the ground: how far away, and how far aside.
+			const away = (down * 0.42) / Math.max(4, y - level);
+			const aside = ((x - across / 2) / down) * away;
+			const wave = (step: number) =>
+				layered(noise, (aside + step) * 1.5 + away * 0.8, away * 3.6, 3) +
+				0.05 * noise((aside + step) * 9 + away * 5, away * 26);
+			const rise = (wave(0.03) - wave(0)) / 0.03;
+			const slant = (tops[Math.min(across - 1, x + 3)]! - tops[Math.max(0, x - 3)]!) / 6;
+			const light = 0.72 + rise * 0.1 - slant * 1.7 - eased(under / (down * 0.16)) * 0.2 * (1 - far);
+			mix.set(dim).to(lit, eased(light, 0, 1));
+			if (far < 0.2 && noise(x * 1.7, y * 1.9) > 0.83) mix.to(sparkle, 0.6);
+			return Math.min(1, under + 1);
+		};
+	});
 }
 
 /** Where the hut stands. */
@@ -144,57 +190,66 @@ function hutOf({ width, height, seed }: Moment) {
 	return { x, y: near(x) + height * 0.012, size: Math.min(width * 0.09, height * 0.1) };
 }
 
-function land(pen: Pen, moment: Moment): void {
+function* land(pen: Pen, fine: number, moment: Moment): Work {
 	const { width, height, seed, density, palette } = moment;
 	const { shine, inks, deep, warm, isDark } = palette;
 	const [air, range, haze] = inks;
 	const hazy = isDark ? blend(air, range, 0.35) : haze;
-	const rows = [
-		{ far: 0.66, top: 0.3, spread: 0.1, base: 0.68, count: 6 },
-		{ far: 0.36, top: 0.2, spread: 0.17, base: 0.76, count: 4 },
-		{ far: 0.06, top: 0.4, spread: 0.13, base: 0.85, count: 4 },
-	];
-	rows.forEach(({ far, top, spread, base, count }, row) => {
-		const all = Array.from({ length: count }, (_, n) => ({
-			n: row * 10 + n,
-			x: width * ((n + 0.5 + (random(seed, n, 50 + row) - 0.5) * 0.7) / count + (row === 1 ? 0.04 : 0)),
-			top: height * (top + random(seed, n, 53 + row) * spread),
-		}));
-		for (const { n, x, top: summit } of all.toSorted((one, other) => one.top - other.top))
-			mountain(pen, moment, n, { x, top: summit, base: height * base, far });
-		// Haze lies in the valley before the next.
-		const [from, to] = [height * (base - 0.2), height * base];
-		pen.fillStyle = downward(pen, from, to, [alpha(hazy, 0), alpha(hazy, 0.55), alpha(hazy, 0.95)]);
-		pen.fillRect(0, from, width, height - from);
-	});
-	const snow = isDark ? blend(range, shine, 0.35) : shine;
-	const dim = isDark ? blend(air, range, 0.5) : blend(haze, range, 0.28);
+	yield* massif(pen, fine, moment);
+	const snow = isDark ? blend(range, shine, 0.5) : blend(shine, warm, 0.03);
+	const dim = isDark ? blend(air, range, 0.45) : blend(blend(haze, range, 0.3), air, 0.12);
+	const hut = hutOf(moment);
 	const fields = [
-		{ at: slope(seed, 4, width, height, 0.755, 0.03), far: 0.45, trees: 40, tall: 0.055 },
-		{ at: slope(seed, 5, width, height, 0.83, 0.035), far: 0.12, trees: 26, tall: 0.11 },
+		{ at: slope(seed, 4, width, height, 0.755, 0.03), far: 0.5, trees: 70, tall: 0.06 },
+		{ at: slope(seed, 5, width, height, 0.83, 0.035), far: 0.14, trees: 34, tall: 0.13 },
+		{ at: slope(seed, 6, width, height, 0.95, 0.025), far: 0, trees: 0, tall: 0 },
 	];
-	fields.forEach(({ at, far, trees, tall }, n) => {
-		snowfield(pen, width, height, at, [blend(snow, hazy, far), blend(dim, hazy, far * 0.6), dim]);
-		const hut = hutOf(moment);
+	for (const [n, { at, far, trees, tall }] of fields.entries()) {
+		yield* drifts(
+			pen,
+			fine,
+			moment,
+			n,
+			at,
+			far,
+			colorOf(blend(snow, hazy, far * 0.8)),
+			colorOf(blend(dim, hazy, far * 0.8)),
+		);
 		const count = Math.round((trees * (0.35 + density * 1.3) * width) / 1400);
-		for (let tree = 0; tree < count; tree++) {
+		const all = Array.from({ length: count }, (_, tree) => {
 			// In groups, with clearings between them.
-			const group = Math.floor(random(seed + n, tree, 61) * 5);
-			const x = width * (random(seed + n, group, 62) + (random(seed + n, tree, 63) - 0.5) * 0.2);
-			if (n === 1 && Math.abs(x - hut.x) < hut.size * 1.25) continue;
-			const size = height * tall * (0.6 + random(seed + n, tree, 64) * 0.7);
-			fir(
-				pen,
-				x,
-				at(x) + size * 0.06 + random(seed, tree, 65) * height * 0.02,
-				size,
-				blend(deep, hazy, far),
-				blend(snow, hazy, far * 0.7),
-				0,
-			);
+			const group = Math.floor(random(seed + n, tree, 61) * 6);
+			const x = width * (random(seed + n, group, 62) + (random(seed + n, tree, 63) - 0.5) * 0.22);
+			const size = height * tall * (0.45 + random(seed + n, tree, 64) ** 1.4 * 0.95);
+			return { tree, x, size, y: at(x) + size * 0.05 + random(seed, tree, 65) * height * 0.028 };
+		})
+			.filter(({ x }) => n !== 1 || Math.abs(x - hut.x) > hut.size * 1.15)
+			.toSorted((one, other) => one.y - other.y);
+		pen.fillStyle = alpha(isDark ? deep : blend(range, air, 0.4), (isDark ? 0.3 : 0.24) * (1 - far * 0.6));
+		// The light comes from the left, and low.
+		for (const { x, y, size } of all)
+			shape(pen, [
+				x - size * 0.05,
+				y,
+				x + size * 0.09,
+				y - size * 0.02,
+				x + size * 1.35,
+				y + size * 0.27,
+				x + size * 0.12,
+				y + size * 0.1,
+			]);
+		const needles = {
+			dark: blend(isDark ? deep : blend(deep, range, 0.12), hazy, far),
+			body: blend(isDark ? blend(deep, range, 0.16) : blend(deep, warm, 0.16), hazy, far),
+			snow: blend(isDark ? blend(range, shine, 0.42) : shine, hazy, far * 0.8),
+			dim: blend(dim, hazy, far * 0.8),
+		};
+		for (const { x, y, size, tree } of all) {
+			fir(pen, seed + tree * 13 + n, x, y, size, needles);
+			yield;
 		}
-	});
-	const { x, y, size } = hutOf(moment);
+	}
+	const { x, y, size } = hut;
 	const wall = isDark ? blend(deep, warm, 0.2) : blend(deep, warm, 0.35);
 	if (isDark) glow(pen, x - size * 0.1, y - size * 0.1, size * 2.2, warm, 0.4);
 	pen.fillStyle = wall;
@@ -250,7 +305,6 @@ function land(pen: Pen, moment: Moment): void {
 		x - size * 0.5,
 		y + size * 0.3,
 	]);
-	snowfield(pen, width, height, slope(seed, 6, width, height, 0.95, 0.025), [snow, blend(snow, dim, 0.7)]);
 }
 
 /** Folds of light that sway over the ranges. */
@@ -293,33 +347,21 @@ function northernLights(pen: Pen, moment: Moment): void {
 	}
 }
 
-function cloud(pen: Pen, moment: Moment, n: number, wide: number): void {
-	const { palette, seed } = moment;
-	const color = palette.isDark ? blend(palette.inks[0], palette.inks[1], 0.7) : palette.shine;
-	for (let puff = 0; puff < 16; puff++) {
-		const at = random(seed + n, puff, 81);
-		const size = wide * (0.07 + 0.09 * Math.sin(at * Math.PI));
-		glow(
-			pen,
-			wide * (0.17 + at * 0.66),
-			wide * (0.17 + (random(seed + n, puff, 82) - 0.5) * 0.07),
-			size,
-			color,
-			palette.isDark ? 0.3 : 0.6,
-		);
-	}
-}
-
 export function mountains(pen: Pen, moment: Moment): void {
 	const { width, height, time, density, seed, palette } = moment;
 	const { shine, inks, isDark, ground, warm } = palette;
 	const [air, range, haze] = inks;
 	const all = [width, height] as const;
 	const moon = { x: width * (0.3 + random(seed, 2, 3) * 0.12), y: height * 0.15 };
-	stamp(pen, moment, "sky", all, (own) => {
+	layer(pen, moment, "sky", all, function* (own, fine) {
 		own.fillStyle = isDark
 			? downward(own, 0, height * 0.8, [blend(ground, air, 0.3), air, blend(air, range, 0.6)])
-			: downward(own, 0, height * 0.75, [air, blend(air, haze, 0.55), haze]);
+			: downward(own, 0, height * 0.75, [
+					blend(air, range, 0.45),
+					blend(air, range, 0.12),
+					blend(air, haze, 0.6),
+					haze,
+				]);
 		own.fillRect(0, 0, width, height);
 		if (isDark)
 			for (let n = 0; n < 170; n++) {
@@ -331,16 +373,18 @@ export function mountains(pen: Pen, moment: Moment): void {
 					0.5 + random(seed, n, 94) ** 3 * 1.3,
 				);
 			}
-		glow(
+		if (!isDark) yield* veil(own, seed, width, height * 0.62, fine, shine, 0.55);
+		yield* shining(
 			own,
-			moon.x,
-			moon.y,
-			height * (isDark ? 0.3 : 0.55),
-			isDark ? shine : blend(shine, warm, 0.3),
-			isDark ? 0.5 : 0.8,
+			width,
+			height,
+			{ ...moon, size: height * 0.03 },
+			isDark
+				? { core: shine, around: blend(range, shine, 0.4), much: 0.5 }
+				: { core: shine, around: blend(shine, warm, 0.22), much: 1 },
 		);
-		own.fillStyle = isDark ? shine : blend(shine, warm, 0.12);
-		disc(own, moon.x, moon.y, height * 0.034);
+		own.fillStyle = shine;
+		disc(own, moon.x, moon.y, height * (isDark ? 0.034 : 0.021));
 		if (isDark) {
 			own.fillStyle = alpha(range, 0.3);
 			for (const [dx, dy, size] of [
@@ -352,20 +396,18 @@ export function mountains(pen: Pen, moment: Moment): void {
 		}
 	});
 	if (isDark) northernLights(pen, moment);
-	const drifting = (n: number, up: number, pace: number, opacity: number) => {
-		const wide = Math.max(420, width * (0.34 + n * 0.05));
-		const way = width + wide * 1.2;
-		stamp(pen, moment, `cloud ${n}`, [wide, wide * 0.34], (own) => cloud(own, moment, n, wide), {
-			x: wrapped(random(seed, n, 95) * way + time * pace, way) - wide * 1.1,
-			y: height * up - wide * 0.17,
-			opacity,
-		});
-	};
-	drifting(0, 0.13, 3.2, 0.9);
-	drifting(1, 0.25, 4.4, 0.8);
-	stamp(pen, moment, "land", all, (own) => land(own, moment));
-	drifting(2, 0.56, 6, isDark ? 0.5 : 0.75);
-	drifting(3, 0.62, 5, isDark ? 0.45 : 0.7);
+	const clouds = isDark
+		? { lit: blend(range, shine, 0.3), shade: blend(air, range, 0.35), sky: air, sun: -0.6 }
+		: { lit: shine, shade: blend(blend(air, haze, 0.55), range, 0.3), sky: haze, sun: -0.6 };
+	const wide = Math.max(width * 0.3, 360);
+	const float = (n: number, up: number, size: number, pace: number, opacity = 1) =>
+		drifting(pen, moment, clouds, { n, foot: height * up, wide: wide * size, pace, opacity });
+	float(0, 0.24, 1.15, 2.6, isDark ? 0.6 : 0.95);
+	float(1, 0.34, 0.8, 2.1, isDark ? 0.55 : 0.9);
+	layer(pen, moment, "land", all, (own, fine) => land(own, fine, moment));
+	// Mist in the valley.
+	float(2, 0.72, 1.5, 4, isDark ? 0.3 : 0.5);
+	float(3, 0.7, 1.2, 3, isDark ? 0.3 : 0.45);
 	const hut = hutOf(moment);
 	for (let puff = 0; puff < 9; puff++) {
 		const age = wrapped(time / 11 + puff / 9, 1);
