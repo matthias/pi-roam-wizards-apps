@@ -2,7 +2,6 @@
 // moments, so it can stand still, start anywhere and be drawn small. It paints with nothing but the palette's colors,
 // more or less opaque: the page over it relies on that to stay readable (`glass.ts`).
 
-import type { Palette } from "./glass.ts";
 import { arcade } from "./scenes/arcade.ts";
 import { city } from "./scenes/city.ts";
 import {
@@ -22,6 +21,7 @@ import { mountains } from "./scenes/mountains.ts";
 import { reef } from "./scenes/reef.ts";
 import { road } from "./scenes/road.ts";
 import { sea } from "./scenes/sea.ts";
+import { sky } from "./scenes/sky.ts";
 import { alpha } from "./tokens.ts";
 
 /** Colors that drift through each other. */
@@ -217,125 +217,6 @@ function letters(pen: Pen, moment: Moment): void {
 			);
 		}
 	}
-}
-
-/** A sky with glossy bubbles that rise over green hills; stars and a moon in the dark. */
-function sky(pen: Pen, moment: Moment): void {
-	const { width, height, time, density, seed, palette } = moment;
-	const { ground, shine, isDark } = palette;
-	const [air, grass, bubble] = palette.inks;
-	const heaven = pen.createLinearGradient(0, 0, 0, height);
-	heaven.addColorStop(0, isDark ? ground : air);
-	heaven.addColorStop(1, isDark ? air : bubble);
-	fill(pen, moment, heaven);
-	const light = { x: width * 0.78, y: height * 0.2 };
-	if (isDark)
-		for (let n = 0; n < 90; n++) {
-			pen.fillStyle = alpha(shine, 0.5 + 0.4 * Math.sin(time * 0.8 + n));
-			disc(pen, random(seed, n, 1) * width, random(seed, n, 2) * height * 0.65, 0.6 + random(seed, n, 3));
-		}
-	glow(pen, light.x, light.y, height * 0.5, shine, isDark ? 0.45 : 0.95);
-	pen.fillStyle = alpha(shine, isDark ? 0.9 : 1);
-	disc(pen, light.x, light.y, height * 0.045);
-	for (let n = 0; n < 5; n++) {
-		const span = width * (0.12 + random(seed, n, 11) * 0.1);
-		const x = wrapped(random(seed, n, 12) * width * 1.4 + time * (2 + n), width * 1.4) - width * 0.2;
-		const y = height * (0.1 + random(seed, n, 13) * 0.35);
-		for (let puff = 0; puff < 4; puff++)
-			glow(
-				pen,
-				x + (puff - 1.5) * span * 0.32,
-				y + (puff % 2) * span * 0.08,
-				span * 0.34,
-				shine,
-				isDark ? 0.14 : 0.75,
-			);
-	}
-	swimmer(pen, moment);
-	for (let n = 0; n < 3; n++) {
-		const top = height * (0.7 + n * 0.09);
-		const hill = pen.createLinearGradient(0, top - height * 0.08, 0, height);
-		hill.addColorStop(0, alpha(n === 0 ? bubble : grass, 0.55 + n * 0.15));
-		hill.addColorStop(1, grass);
-		pen.fillStyle = hill;
-		pen.beginPath();
-		pen.moveTo(0, height);
-		for (let x = 0; x <= width + 20; x += 20) {
-			const at = (x / width) * TURN;
-			const phase = random(seed, n, 14) * TURN;
-			pen.lineTo(
-				x,
-				top - height * (0.05 * Math.sin(at * (0.7 + n * 0.25) + phase) + 0.02 * Math.sin(at * 2.3 + phase)),
-			);
-		}
-		pen.lineTo(width, height);
-		pen.fill();
-	}
-	const count = 6 + Math.round(density * 30);
-	for (let n = 0; n < count; n++) {
-		const radius = 7 + random(seed, n, 21) ** 2.5 * height * 0.075;
-		const way = height + radius * 4;
-		const y = height + radius * 2 - wrapped(random(seed, n, 22) * way + time * (9 + random(seed, n, 23) * 16), way);
-		const x = random(seed, n, 24) * width + Math.sin(time * 0.5 + n) * 14;
-		blow(pen, x, y, radius, palette);
-	}
-}
-
-/** One bubble: a rim, a light in it and its shine. */
-function blow(pen: Pen, x: number, y: number, radius: number, { shine, inks, isDark }: Palette): void {
-	const body = pen.createRadialGradient(x - radius * 0.25, y - radius * 0.3, radius * 0.1, x, y, radius);
-	body.addColorStop(0, alpha(shine, isDark ? 0.12 : 0.3));
-	body.addColorStop(0.72, alpha(inks[2], 0.16));
-	body.addColorStop(0.94, alpha(shine, isDark ? 0.45 : 0.75));
-	body.addColorStop(1, alpha(inks[0], 0.5));
-	pen.fillStyle = body;
-	disc(pen, x, y, radius);
-	pen.fillStyle = alpha(shine, isDark ? 0.6 : 0.95);
-	pen.beginPath();
-	pen.ellipse(x - radius * 0.36, y - radius * 0.44, radius * 0.27, radius * 0.15, -0.7, 0, TURN);
-	pen.fill();
-	pen.fillStyle = alpha(shine, isDark ? 0.3 : 0.6);
-	disc(pen, x + radius * 0.4, y + radius * 0.48, radius * 0.08);
-}
-
-/** A small whale that crosses the sky once in a while. */
-function swimmer(pen: Pen, { width, height, time, seed, palette }: Moment): void {
-	const every = 75;
-	const way = ((time + 60) % every) / 26;
-	if (way >= 1) return;
-	const turn = Math.floor((time + 60) / every);
-	const size = Math.min(width, height) * 0.075;
-	const flap = Math.sin(time * 2.4);
-	pen.save();
-	pen.translate(
-		-size * 2 + way * (width + size * 4),
-		height * (0.34 + random(seed, turn, 31) * 0.2) + Math.sin(time * 0.9) * size * 0.35,
-	);
-	pen.rotate(Math.cos(time * 0.9) * 0.1);
-	pen.scale(size, size);
-	pen.fillStyle = palette.inks[0];
-	pen.strokeStyle = alpha(palette.shine, 0.9);
-	pen.lineWidth = 0.05;
-	pen.beginPath();
-	pen.moveTo(1.15, 0.05);
-	pen.bezierCurveTo(1.05, -0.62, 0.1, -0.72, -0.55, -0.2);
-	pen.quadraticCurveTo(-0.95, 0.05, -1.25, -0.08 + flap * 0.12);
-	pen.quadraticCurveTo(-1.35, -0.42 + flap * 0.2, -1.7, -0.42 + flap * 0.24);
-	pen.quadraticCurveTo(-1.62, -0.12 + flap * 0.2, -1.42, 0.02 + flap * 0.14);
-	pen.quadraticCurveTo(-1.6, 0.16 + flap * 0.2, -1.62, 0.36 + flap * 0.24);
-	pen.quadraticCurveTo(-1.28, 0.34 + flap * 0.16, -1.12, 0.14 + flap * 0.1);
-	pen.bezierCurveTo(-0.5, 0.62, 0.95, 0.72, 1.15, 0.05);
-	pen.fill();
-	pen.stroke();
-	pen.fillStyle = alpha(palette.shine, 0.75);
-	pen.beginPath();
-	pen.moveTo(1.12, 0.12);
-	pen.bezierCurveTo(0.85, 0.66, 0, 0.58, -0.45, 0.36);
-	pen.quadraticCurveTo(0.4, 0.4, 1.12, 0.12);
-	pen.fill();
-	pen.fillStyle = palette.shine;
-	disc(pen, 0.72, -0.08, 0.07);
-	pen.restore();
 }
 
 export const SCENES = {
