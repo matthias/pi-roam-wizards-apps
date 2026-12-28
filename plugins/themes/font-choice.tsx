@@ -1,11 +1,12 @@
 // The font and its size, as the menu on the sidebar offers them, and the names of the fonts.
 
-import { Dropdown, IconButton } from "@earendil-works/elanor-react";
-import { ErrorLine, useAction, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
+import { IconButton } from "@earendil-works/elanor-react";
+import { ErrorLine, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { Minus, Plus } from "lucide-react";
 import { useId } from "react";
-import { FONT_NAMES, FONTS, type FontName, PIXEL, SIZES } from "./fonts.ts";
+import { Choices } from "./choices.tsx";
+import { AS_TALL, FONT_NAMES, FONTS, type FontName, PIXEL, SIZES } from "./fonts.ts";
 import { messages } from "./messages.ts";
 import { FontChoice, FontSize, Style, type StyleChoice } from "./preference.ts";
 import styles from "./settings.module.css";
@@ -25,51 +26,20 @@ export function useFontName(): (font: FontName) => string {
 }
 
 /** Every font by its name, written in it. */
-export function FontSelect() {
+export function FontList() {
 	const { t } = useMessages(messages);
-	const id = useId();
 	const nameOf = useFontName();
-	const popup = usePopup();
-	const action = useAction();
 	const [style] = usePreference(Style);
-	const [chosen, set] = usePreference(FontChoice);
 	return (
-		<div className={styles.row}>
-			<div className={styles.title} id={id}>
-				{t("font")}
-			</div>
-			<Dropdown.Root<FontName>
-				items={FONT_NAMES.map((value) => ({ value, label: nameOf(value) }))}
-				onOpenChange={popup.onOpenChange}
-				onValueChange={(next) => {
-					if (next !== null) void action.overlap((ctx) => set(next, ctx));
-				}}
-				open={popup.open}
-				value={chosen}
-			>
-				<Dropdown.Trigger aria-labelledby={id} className={styles.select} data-font-select="">
-					<Dropdown.Value />
-					<Dropdown.Icon />
-				</Dropdown.Trigger>
-				<Dropdown.Portal>
-					<Dropdown.Positioner>
-						<Dropdown.Popup>
-							<Dropdown.List>
-								{FONT_NAMES.map((value) => (
-									<Dropdown.Item data-font={value} key={value} value={value}>
-										<Dropdown.ItemText style={{ fontFamily: facesOf(value, style).heading }}>
-											{nameOf(value)}
-										</Dropdown.ItemText>
-										<Dropdown.ItemIndicator />
-									</Dropdown.Item>
-								))}
-							</Dropdown.List>
-						</Dropdown.Popup>
-					</Dropdown.Positioner>
-				</Dropdown.Portal>
-			</Dropdown.Root>
-			<ErrorLine text={action.error} />
-		</div>
+		<Choices
+			label={(value) => (
+				<span style={{ fontFamily: facesOf(value, style).heading, fontSizeAdjust: AS_TALL }}>{nameOf(value)}</span>
+			)}
+			layout="list"
+			options={FONT_NAMES}
+			preference={FontChoice}
+			title={t("font")}
+		/>
 	);
 }
 

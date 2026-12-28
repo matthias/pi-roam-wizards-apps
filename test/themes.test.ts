@@ -114,7 +114,7 @@ it("colors the page and the apps in it with the theme a person picks, and again 
 	const seen = `[getComputedStyle(document.body).backgroundColor, document.documentElement.dataset.colorScheme].join()`;
 	const wear = async (theme: string, asked: "system" | "light" | "dark") => {
 		await js(`localStorage.setItem("pi.chrome.remembered-theme", "${asked}")`);
-		await js(`document.documentElement.setAttribute("data-wizards-theme", "${theme}")`);
+		await js(`document.documentElement.setAttribute("data-wizards-look", "${theme}")`);
 		await js(
 			asked === "system"
 				? "delete document.documentElement.dataset.colorScheme"
@@ -179,8 +179,10 @@ it("sets the page into the frame, keeps the collapsed sidebar's icons, and has a
 			`(() => {
 			if (${done}) return true;
 			const name = "${preference.includes(".") ? preference : `wizards.themes.${preference}`}";
-			const input = document.querySelector('[data-wizards-bar-menu] [data-preference-choice="' + name + '"] input[value="${value}"]');
+			const input = document.querySelector(':is([data-wizards-bar-menu], [data-wizards-flyout]) [data-preference-choice="' + name + '"] input[value="${value}"]');
+			const row = document.querySelector('[data-wizards-pick="${preference}"]');
 			if (input) input.click();
+			else if (row) row.click();
 			else ${side}.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 500 }));
 			return false;
 		})()`,
@@ -193,6 +195,9 @@ it("sets the page into the frame, keeps the collapsed sidebar's icons, and has a
 	assert.equal(await js(top), 0, "Pi's own frame, as picked before");
 	await choose("style", "rounded", `${top} === 8`);
 	assert.equal(await js(`${menu} !== null`), true, "the menu stays open");
+	const beside = `document.querySelector("[data-wizards-flyout]")`;
+	await leave();
+	await once("only the choice of styles closed", `${beside} === null && ${menu} !== null`);
 	await leave();
 	await once("the menu closed", `${menu} === null`);
 	assert.ok((await js<number>(width)) > 200);
@@ -227,17 +232,17 @@ it("sets the page into the frame, keeps the collapsed sidebar's icons, and has a
 	await page.open(world!.path("offers"));
 	await once("the same at the next visit", `${side} !== null && ${top} === 8 && ${width} < 80`);
 	await choose("pi.chrome.theme", "dark", `document.documentElement.dataset.colorScheme === "dark"`);
-	assert.equal(
-		await js(`${menu}.querySelectorAll("canvas").length`),
-		SCENE_NAMES.length,
-		"every background as a picture",
-	);
 	const box = () => js<number>(`${menu}.offsetWidth`);
 	const before = await box();
 	await choose(
 		"background",
 		"sea",
 		`document.querySelector("canvas[data-wizards-scene]")?.dataset.wizardsScene === "sea"`,
+	);
+	assert.equal(
+		await js(`${beside}.querySelectorAll("canvas").length`),
+		SCENE_NAMES.length,
+		"every background as a picture",
 	);
 	const bigger = `Number.parseFloat(getComputedStyle(document.documentElement).fontSize)`;
 	const size = await js<number>(bigger);
@@ -273,6 +278,40 @@ it("sets the page into the frame, keeps the collapsed sidebar's icons, and has a
 		"the settings",
 		`document.querySelector('[role="dialog"] [data-background-make]') !== null && ${menu} === null`,
 	);
+});
+
+it("dresses a page whose head did not, or did it as an older version", async () => {
+	const { page } = world!;
+	const js = <T>(code: string) => page.browser.evaluate<T>(code);
+	const accent = `getComputedStyle(document.documentElement).getPropertyValue("--semantic-color-background-canvas")`;
+	const sheets = "document.adoptedStyleSheets.length";
+	const seen = async () => {
+		for (const end = Date.now() + 20_000; !(await js(`document.querySelector(".wizards-app") !== null`)); )
+			if (Date.now() > end) throw new Error("never: the app");
+		return [await js(accent), await js(sheets), await js("getComputedStyle(document.body).fontFamily")].join();
+	};
+	await page.open(world!.path("offers"));
+	const right = await seen();
+	for (const without of [
+		// Kept from before the plugin was there.
+		"head.undress(); delete window[name];",
+		// Another version's, which is taken off.
+		"head.version = 0;",
+	]) {
+		const { identifier } = (await page.browser.call("Page.addScriptToEvaluateOnNewDocument", {
+			source: `(() => {
+				const name = Symbol.for("wizards.themes.dressed");
+				Object.defineProperty(window, name, { configurable: true, set(head) {
+					Object.defineProperty(window, name, { configurable: true, writable: true, value: head });
+					for (const one of ["look", "shape"]) document.documentElement.removeAttribute("data-wizards-" + one);
+					${without}
+				} });
+			})()`,
+		})) as { identifier: string };
+		await page.open(world!.path("offers"));
+		assert.equal(await seen(), right, without);
+		await page.browser.call("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+	}
 });
 
 it("wears a person's own colors, font, size and background, and all of it again at the next visit", async () => {
@@ -330,6 +369,7 @@ it("wears a person's own colors, font, size and background, and all of it again 
 	const before = await js<number>(size);
 	await pick("font-size", "125", `Math.abs(${size} - ${before * 1.25}) < 0.1`);
 	await pick("font", "fira-mono", `getComputedStyle(document.body).fontFamily.includes("Fira Mono")`);
+	assert.equal(await js(`getComputedStyle(document.body).fontSizeAdjust`), "0.506", "letters as large as Pi's");
 	await once("its file", `document.fonts.check('16px "Fira Mono"')`);
 
 	await pick("background", "waves", `${scene}?.dataset.wizardsScene === "waves"`);
@@ -352,6 +392,6 @@ it("wears a person's own colors, font, size and background, and all of it again 
 		"gone",
 		`([...document.querySelectorAll("button")].filter((one) => one.textContent.trim() === "Delete").at(-1)?.click(), ${mine} === ${shipped} && ${scene} === null)`,
 	);
-	await pick("look", "contrast", `${root}.dataset.wizardsTheme === "contrast"`);
-	await pick("style", "pixel", `${root}.dataset.wizardsStyle === "pixel"`);
+	await pick("look", "contrast", `${root}.dataset.wizardsLook === "contrast"`);
+	await pick("style", "pixel", `${root}.dataset.wizardsShape === "pixel"`);
 });

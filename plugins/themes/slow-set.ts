@@ -15,8 +15,8 @@ export function useSlowPreference<Value extends JsonValue>(
 	const action = useAction();
 	const keep = useEffectEvent((value: Value) => {
 		void action.overlap(async (ctx) => {
-			await save(value, ctx);
-			setWaiting((now) => (now === value ? undefined : now));
+			// Refused, it shows what is saved again.
+			await save(value, ctx).finally(() => setWaiting((now) => (now === value ? undefined : now)));
 		});
 	});
 	useEffect(() => {

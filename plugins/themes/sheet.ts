@@ -1,7 +1,7 @@
 // The style sheet of what is a person's own: their colors, font and size, and the page as glass over a moving background.
 
 import { type BackgroundSettings, backgroundOf, type OwnBackground } from "./backgrounds.ts";
-import { appFonts, FONTS, type FontName, pageFonts, type Size } from "./fonts.ts";
+import { appFonts, asTall, FONTS, type FontName, pageFonts, type Size } from "./fonts.ts";
 import { type Glass, glassOf, type Palette, paletteOf, type Through } from "./glass.ts";
 import { type OwnColors, ownSheets } from "./own.ts";
 import { ATTRIBUTE, type Choice, GROUND, STYLE_ATTRIBUTE, type StyleChoice } from "./preference.ts";
@@ -128,7 +128,7 @@ export function sheetOf(chosen: Chosen): string {
 		// The pixel style keeps its headings: they are what makes it.
 		const { heading, ...text } = FONTS[font];
 		const faces = style === "pixel" ? text : { ...text, heading };
-		parts.push(`${HERE}{${pageFonts(faces)}}${HERE} .wizards-ui{${appFonts(faces)}}`);
+		parts.push(asTall(HERE), `${HERE}{${pageFonts(faces)}}${HERE} .wizards-ui{${appFonts(faces)}}`);
 	}
 	if (size !== 100) {
 		const times = size / 100;

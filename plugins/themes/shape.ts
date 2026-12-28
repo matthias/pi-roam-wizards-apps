@@ -1,6 +1,6 @@
 // The shape of the page: Pi Roam's own typefaces and corners, those of the wizards apps on all of Pi Roam, or pixels.
 
-import { appFonts, HEADINGS, PIXEL, pageFonts } from "./fonts.ts";
+import { appFonts, asTall, HEADINGS, PIXEL, pageFonts } from "./fonts.ts";
 import { ATTRIBUTE, STYLE_ATTRIBUTE } from "./preference.ts";
 
 const SHAPED = `:root[${STYLE_ATTRIBUTE}="rounded"]`;
@@ -25,6 +25,9 @@ export const SHAPE_CSS = `${SHAPED} {
 	--semantic-dimension-radius-large: 0.875rem;
 	${HEADINGS}
 }
+${asTall(SHAPED)}
+${asTall(PIXELS)}
+${asTall(":root .wizards-ui")}
 ${SHAPED} :is(button, a)[data-hierarchy]:not([data-coding-rail] *),
 ${SHAPED} :is(button, a)[data-icon-button],
 ${SHAPED} :is(button, a)[data-icon-button]::before { ${RADIUS}; }

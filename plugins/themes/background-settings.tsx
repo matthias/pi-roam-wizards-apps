@@ -38,6 +38,15 @@ const SMALL = 380;
 const CARD = 620;
 const LARGE = 1100;
 
+/** What a background is called, a person's own too. */
+export function useBackgroundName(): (value: string) => string {
+	const { t } = useMessages(messages);
+	const [saved] = usePreference(OwnBackgrounds);
+	return (value) =>
+		readableBackgrounds(saved).find(({ id }) => id === value)?.name ??
+		t(SCENE_NAMES.find((name) => name === value) ?? "off");
+}
+
 /** Every background to choose from, as still pictures; `children` below them. */
 export function BackgroundChoice({
 	isDark,
@@ -49,6 +58,7 @@ export function BackgroundChoice({
 	readonly children: ReactNode;
 }) {
 	const { t } = useMessages(messages);
+	const nameOf = useBackgroundName();
 	const [look] = usePreference(Look);
 	const [colors] = usePreference(Own);
 	const [style] = usePreference(Style);
@@ -57,9 +67,7 @@ export function BackgroundChoice({
 	const tokens = useMemo(() => wholeLook(look, colors, isDark), [look, colors, isDark]);
 	return (
 		<Choices
-			label={(value) =>
-				own.find(({ id }) => id === value)?.name ?? t(SCENE_NAMES.find((name) => name === value) ?? "off")
-			}
+			label={nameOf}
 			layout={layout}
 			options={[OFF, ...SCENE_NAMES, ...own.map(({ id }) => id)]}
 			picture={(value) => {

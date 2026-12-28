@@ -49,6 +49,14 @@ export const PIXEL = { text: GEIST_MONO, heading: DEPARTURE_MONO, code: GEIST_MO
 export const SIZES = [80, 90, 100, 110, 125] as const;
 export type Size = (typeof SIZES)[number];
 
+/** How tall Pi Roam's own font draws its small letters, as a share of the font size. At this `font-size-adjust` the others
+ * look as large as it does; no line gets another height. */
+export const AS_TALL = 0.506;
+
+/** For all of the page under `here`. On every element, as each `font: …` sets it back. */
+export const asTall = (here: string): string =>
+	`${here}, ${here} *, ${here} ::before, ${here} ::after, ${here} ::placeholder { font-size-adjust: ${AS_TALL}; }`;
+
 export type Faces = Pick<Font, "text" | "heading" | "code">;
 
 /** The declarations that write Pi Roam in these fonts. Without `heading` the headings stay as the style has them. */

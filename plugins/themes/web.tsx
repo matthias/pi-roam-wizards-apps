@@ -7,7 +7,7 @@ import { preferenceSection } from "@earendil-works/pi-roam/v1/web/preferences";
 import { useLayoutEffect, useMemo } from "react";
 import { loadFonts } from "../../ui/platform/fonts.ts";
 import { offerFonts } from "./font-files.ts";
-import { OWN_SHEET } from "./head.ts";
+import { dressPage } from "./head.ts";
 import { BarMenu } from "./menu.tsx";
 import { messages } from "./messages.ts";
 import {
@@ -35,6 +35,7 @@ import { type Chosen, lookOf, PI_SIZE, sceneryOf, sheetOf } from "./sheet.ts";
 import { SidebarExtras } from "./sidebar.tsx";
 
 export default defineFacet((_host, self) => {
+	dressPage();
 	self.contribute(Translations, messages.translations);
 	pageHold(self, LookHold);
 	preferenceSection(self, {
@@ -70,7 +71,7 @@ function LookHold() {
 		<>
 			{scenery ? <PageScene palette={scenery.palettes[isDark ? 1 : 0]} settings={scenery.settings} /> : null}
 			{style === "rounded" ? <SidebarExtras /> : null}
-			<BarMenu />
+			{chosen ? <BarMenu /> : null}
 		</>
 	);
 }
@@ -130,14 +131,13 @@ function useShown(value: string | undefined, attribute: string, remembered: stri
 	}, [value, attribute, remembered]);
 }
 
-/** Writes the sheet the head script left for what is the person's own. */
+/** Writes the sheet for what is the person's own. */
 function useOwnSheet(chosen: Chosen | undefined): void {
 	useLayoutEffect(() => {
 		if (chosen === undefined) return;
-		const sheet = (window as unknown as Record<symbol, CSSStyleSheet | undefined>)[Symbol.for(OWN_SHEET)];
 		const css = sheetOf(chosen);
 		const ground = chosen.look === "own" ? lookOf("own", chosen.own).ground : undefined;
-		sheet?.replaceSync(css);
+		dressPage().replaceSync(css);
 		if (ground === undefined) document.documentElement.removeAttribute(OWN_GROUND);
 		else document.documentElement.setAttribute(OWN_GROUND, ground);
 		remember(REMEMBERED_SHEET, JSON.stringify({ css, ground }));

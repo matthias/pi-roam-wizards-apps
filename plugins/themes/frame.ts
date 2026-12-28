@@ -2,7 +2,7 @@
 // collapsed sidebar keeps its rows as icons, and it opens and closes in one movement. All of it is laid over Pi Roam's
 // own sidebar by the names it marks its parts with, so whatever Pi Roam or a plugin adds to it is in it too.
 
-import { STYLE_ATTRIBUTE } from "./preference.ts";
+import { ATTRIBUTE, STYLE_ATTRIBUTE } from "./preference.ts";
 
 const FRAMED = `:root[${STYLE_ATTRIBUTE}="rounded"]`;
 const APP = `${FRAMED} [data-coding-app="desktop"]`;
@@ -31,7 +31,7 @@ ${FRAMED} {
 	--wizards-move: 220ms cubic-bezier(0.3, 0.7, 0.2, 1);
 	--wizards-rail: ${RAIL.theme};
 }
-${FRAMED}:not([data-wizards-theme]) { --wizards-rail: ${RAIL.pi}; }
+${FRAMED}:not([${ATTRIBUTE}]) { --wizards-rail: ${RAIL.pi}; }
 ${APP} { background: var(--wizards-rail); }
 ${APP} > main {
 	margin: var(--wizards-gap) var(--wizards-gap) var(--wizards-gap) 0;

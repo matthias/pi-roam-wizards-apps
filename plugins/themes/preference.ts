@@ -112,7 +112,7 @@ export const MAKE = "make";
 
 export const REMEMBERED_STYLE = themesPlugin.id("remembered-style");
 
-export const STYLE_ATTRIBUTE = "data-wizards-style";
+export const STYLE_ATTRIBUTE = "data-wizards-shape";
 
 /** Where the browser keeps the theme it saw last, for the next page's first frame. */
 export const REMEMBERED = themesPlugin.id("remembered-look");
@@ -120,13 +120,13 @@ export const REMEMBERED = themesPlugin.id("remembered-look");
 /** The same for the sheet of what is a person's own. */
 export const REMEMBERED_SHEET = themesPlugin.id("remembered-sheet");
 
-export const ATTRIBUTE = "data-wizards-theme";
+export const ATTRIBUTE = "data-wizards-look";
 
 /** On `<html>` while the page stands on a theme's colored ground, `deep` for the dark of it. */
-export const GROUND = "data-wizards-ground";
+export const GROUND = "data-wizards-tone";
 
 /** On `<html>` while a person's own colors have a ground: the scheme it needs, `light` or `dark`. */
-export const OWN_GROUND = "data-wizards-own-ground";
+export const OWN_GROUND = "data-wizards-own-tone";
 
 /** Pi Roam's own preference for light and dark, in the order it is offered. */
 export const SCHEMES = ["system", "light", "dark"] as const;
