@@ -1,6 +1,7 @@
 // A summer sky with heaped clouds over green hills, soap bubbles that rise, and once in a while a small whale. At night
 // a moon and stars.
 
+import type { Palette } from "../glass.ts";
 import { alpha } from "../tokens.ts";
 import { drifting, shining, veil } from "./clouds.ts";
 import { blend, disc, downward, eased, type Moment, type Pen, random, TURN, wrapped } from "./kit.ts";
@@ -130,7 +131,14 @@ function* hills(pen: Pen, fine: number, { width, height, density, seed, palette 
 }
 
 /** A soap bubble: clear in the middle, colors that run over its skin, and the sky and the sun mirrored in it twice. */
-function* bubble(pen: Pen, fine: number, n: number, wide: number, soft: number, { seed, palette }: Moment): Work {
+export function* bubble(
+	pen: Pen,
+	fine: number,
+	n: number,
+	wide: number,
+	soft: number,
+	{ seed, palette }: Moment,
+): Work {
 	const { shine, inks, warm, deep, isDark } = palette;
 	const noise = noiseOf(seed + n);
 	const [white, sky, meadow, rose, pale, dark] = [
@@ -181,17 +189,22 @@ function swimmer(pen: Pen, { width, height, time, seed, palette }: Moment): void
 	const every = 75;
 	const way = ((time + 60) % every) / 26;
 	if (way >= 1) return;
-	const { shine, inks, deep, isDark } = palette;
 	const turn = Math.floor((time + 60) / every);
 	const size = Math.min(width, height) * 0.075;
-	const flap = Math.sin(time * 2.4);
-	const body = isDark ? blend(inks[0], inks[2], 0.35) : blend(inks[0], deep, 0.14);
 	pen.save();
 	pen.translate(
 		-size * 2 + way * (width + size * 4),
 		height * (0.34 + random(seed, turn, 31) * 0.2) + Math.sin(time * 0.9) * size * 0.35,
 	);
 	pen.rotate(Math.cos(time * 0.9) * 0.1);
+	whale(pen, palette, size, Math.sin(time * 2.4));
+	pen.restore();
+}
+
+/** Its middle at 0, 0, looking to the right, from about -1.7 to 1.2 times `size`. `flap` is where its tail is, -1 to 1. */
+export function whale(pen: Pen, { shine, inks, deep, isDark }: Palette, size: number, flap: number): void {
+	const body = isDark ? blend(inks[0], inks[2], 0.35) : blend(inks[0], deep, 0.14);
+	pen.save();
 	pen.scale(size, size);
 	pen.fillStyle = downward(pen, -0.62, 0.55, [
 		blend(body, shine, isDark ? 0.3 : 0.45),
@@ -247,7 +260,7 @@ export const plainSky = ({ palette: { ground, inks, shine, isDark } }: Moment): 
 };
 
 export function sky(pen: Pen, moment: Moment): void {
-	const { width, height, time, density, seed, palette } = moment;
+	const { width, height, time, density, seed, palette, isPlayed } = moment;
 	const { shine, warm, isDark } = palette;
 	const [air, , pale] = palette.inks;
 	const all = [width, height] as const;
@@ -305,12 +318,13 @@ export function sky(pen: Pen, moment: Moment): void {
 			pace,
 			opacity: opacity * (isDark ? 0.6 : 1),
 		});
-	swimmer(pen, moment);
+	if (!isPlayed) swimmer(pen, moment);
 	layer(pen, moment, "hills", all, function* (own, fine) {
 		own.translate(width, 0);
 		own.scale(-1, 1);
 		yield* hills(own, fine, moment);
 	});
+	if (isPlayed) return;
 	const big = height * 0.17;
 	const count = 6 + Math.round(density * 26);
 	for (let n = 0; n < count; n++) {

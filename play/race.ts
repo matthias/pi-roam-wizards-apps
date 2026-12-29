@@ -1,5 +1,5 @@
-// The curvy road to play: the mouse steers the car, a click speeds it up or honks at whoever is in its way. The picture
-// behind the page drives along (`course`).
+// The curvy road to play: the mouse steers the car, a click speeds it up or honks at whoever is in its way. The arrow
+// keys and space do the same. The picture behind the page drives along (`course`).
 
 import { blend, eased, type Moment } from "../scenes/kit.ts";
 import { write } from "../scenes/pixel.ts";
@@ -19,7 +19,7 @@ import {
 	viewOf,
 } from "../scenes/road.ts";
 import { alpha, readable } from "../tokens.ts";
-import { chance, type Play, sift } from "./stage.ts";
+import { chance, type Held, type Play, sift, wayOf } from "./stage.ts";
 
 /** Meters a second. */
 const CRUISE = 32;
@@ -61,6 +61,7 @@ export function race(): Play {
 	let [pace, boost, safe, horn] = [CRUISE, 0, 1, 0];
 	let [score, row, left, over, time, count] = [0, 0, START, 0, 0, 0];
 	let [across, down] = [0, 0];
+	const held: Held = { left: false, right: false, space: false };
 
 	const view = () => viewOf(course, across, down);
 	const say = (text: string, x: number, y: number) => words.push({ text, x, y, age: 0 });
@@ -100,25 +101,31 @@ export function race(): Play {
 		others.length = 0;
 	};
 
+	const push = () => {
+		if (over > 1.2) return restart();
+		if (over > 0) return;
+		const ahead = others
+			.filter(({ z, x }) => z > course.here + CAR && z < course.here + CAR + 42 && Math.abs(x - aside) < 2.3)
+			.toSorted((one, other) => one.z - other.z)[0];
+		if (ahead === undefined || ahead.honked < 1) {
+			boost = 1.5;
+			return;
+		}
+		horn = 0.5;
+		ahead.honked = 0;
+		ahead.lane = ahead.lane === 0 ? (aside > ahead.x ? -1 : 1) : 0;
+	};
+
 	return {
 		pixel: pixelOf,
 		move({ x }) {
 			mouse = x / window.innerWidth;
 		},
-		press() {
-			if (over > 1.2) return restart();
-			if (over > 0) return;
-			const ahead = others
-				.filter(({ z, x }) => z > course.here + CAR && z < course.here + CAR + 42 && Math.abs(x - aside) < 2.3)
-				.toSorted((one, other) => one.z - other.z)[0];
-			if (ahead === undefined || ahead.honked < 1) {
-				boost = 1.5;
-				return;
-			}
-			horn = 0.5;
-			ahead.honked = 0;
-			ahead.lane = ahead.lane === 0 ? (aside > ahead.x ? -1 : 1) : 0;
+		key(key, isDown) {
+			held[key] = isDown;
+			if (key === "space" && isDown) push();
 		},
+		press: push,
 		step(seconds, { width, height }) {
 			const size = pixelOf(height);
 			[across, down] = [Math.ceil(width / size), Math.ceil(height / size)];
@@ -143,6 +150,8 @@ export function race(): Play {
 			const before = course.here;
 			course.here += pace * seconds;
 
+			// Once from side to side in a good second.
+			mouse = Math.min(0.98, Math.max(0.02, mouse + wayOf(held) * seconds * 0.8));
 			const target = Math.max(-1, Math.min(1, (mouse - 0.5) * 2.1)) * WIDEST;
 			const pull =
 				(target - aside) * Math.min(5.5, pace * 0.16) - bendOf(course.here + 20, course.seed) * pace * 0.045;

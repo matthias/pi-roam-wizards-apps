@@ -13,6 +13,13 @@ export type Pointer = {
 };
 export type Stage = { readonly width: number; readonly height: number; readonly palette: Palette };
 
+/** What the keys of a game do: arrows or A and D, and space. */
+export type Key = "left" | "right" | "space";
+
+/** Which of the keys are held. */
+export type Held = Record<Key, boolean>;
+export const wayOf = ({ left, right }: Held): number => Number(right) - Number(left);
+
 /** One game. All places are in pixels of the window. */
 export type Play = {
 	/** Drawn in squares of this many pixels; without it as sharp as the screen, up to a limit. */
@@ -20,6 +27,12 @@ export type Play = {
 	move?(to: Pointer, from: Pointer): void;
 	/** A click, and the outline of what it is on. */
 	press?(x: number, y: number, on: Box): void;
+	/** The button is let go. */
+	release?(): void;
+	/** Gives up what is being done with the mouse. Says whether there was anything; if so, Escape did only this. */
+	cancel?(): boolean;
+	/** A key goes down or up. A game that has this is told in the hint which keys there are. */
+	key?(key: Key, isDown: boolean): void;
 	step(seconds: number, stage: Stage): void;
 	draw(pen: Pen, stage: Stage): void;
 	end?(): void;

@@ -2,7 +2,7 @@
 // and bubbles. At night the small creatures glow.
 
 import { alpha } from "../tokens.ts";
-import { blend, disc, downward, eased, glow, type Moment, type Pen, random, TURN, wrapped } from "./kit.ts";
+import { blend, disc, discs, downward, eased, glow, type Moment, type Pen, random, TURN, wrapped } from "./kit.ts";
 import { type Color, colorOf, layer, layered, noiseOf, raster, softly, type Work } from "./raster.ts";
 import { terrain } from "./terrain.ts";
 
@@ -57,7 +57,7 @@ function* depths(pen: Pen, fine: number, moment: Moment): Work {
 			crust: fade(tones.crust),
 		};
 	});
-	yield* raster(pen, width, height, Math.min(0.8, 1100 / width) * fine, (_across, down) => {
+	yield* raster(pen, width, height, Math.min(0.8, 720 / width) * fine, (_across, down) => {
 		/** Rock that stands up from the floor: steep, with towers and overhangs. */
 		const inside = (n: number, x: number, y: number, steps: number) => {
 			const often = 1.15 + n * 0.35;
@@ -118,7 +118,7 @@ function* sand(pen: Pen, fine: number, moment: Moment): Work {
 		{
 			width,
 			height,
-			detail: Math.min(1, 1200 / width) * fine,
+			detail: Math.min(1, 900 / width) * fine,
 			horizon: 0.79,
 			near: 0.95,
 			far: 9,
@@ -465,32 +465,37 @@ function kelp(
 
 export type Paint = { readonly body: string; readonly fin: string; readonly mark: string };
 
-/** A fish at 0, 0 that looks to the right and is 2 long. */
-export function fish(pen: Pen, { body, fin, mark }: Paint, beat: number, isLarge: boolean): void {
-	const tail = Math.sin(beat) * 0.28;
-	pen.fillStyle = fin;
-	pen.beginPath();
+function fins(pen: Pen, tail: number): void {
 	pen.moveTo(-0.6, 0);
 	pen.quadraticCurveTo(-0.95, -0.12 + tail * 0.4, -1.3, -0.46 + tail);
 	pen.quadraticCurveTo(-1.12, tail, -1.3, 0.42 + tail);
 	pen.quadraticCurveTo(-0.95, 0.12 + tail * 0.4, -0.6, 0);
 	pen.moveTo(-0.35, -0.3);
 	pen.quadraticCurveTo(0, -0.78, 0.35, -0.3);
+}
+
+function trunk(pen: Pen): void {
+	pen.moveTo(1, 0.02);
+	pen.quadraticCurveTo(0.3, -0.62, -0.75, -0.06);
+	pen.lineTo(-0.75, 0.08);
+	pen.quadraticCurveTo(0.3, 0.6, 1, 0.02);
+}
+
+/** A fish at 0, 0 that looks to the right and is 2 long. */
+export function fish(pen: Pen, { body, fin, mark }: Paint, beat: number, isLarge: boolean): void {
+	const tail = Math.sin(beat) * 0.28;
+	pen.fillStyle = fin;
+	pen.beginPath();
+	fins(pen, tail);
 	if (isLarge) {
 		pen.moveTo(-0.32, 0.2);
 		pen.quadraticCurveTo(-0.3, 0.6, -0.58, 0.52);
 		pen.quadraticCurveTo(-0.52, 0.3, -0.55, 0.12);
 	}
 	pen.fill();
-	const shape = () => {
-		pen.beginPath();
-		pen.moveTo(1, 0.02);
-		pen.quadraticCurveTo(0.3, -0.62, -0.75, -0.06);
-		pen.lineTo(-0.75, 0.08);
-		pen.quadraticCurveTo(0.3, 0.6, 1, 0.02);
-	};
 	pen.fillStyle = isLarge ? downward(pen, -0.34, 0.34, [blend(body, mark, 0.32), body, blend(body, fin, 0.65)]) : body;
-	shape();
+	pen.beginPath();
+	trunk(pen);
 	pen.fill();
 	if (!isLarge) return;
 	pen.fillStyle = mark;
@@ -504,7 +509,8 @@ export function fish(pen: Pen, { body, fin, mark }: Paint, beat: number, isLarge
 	}
 	// Round: darker below, over the stripes too.
 	pen.fillStyle = downward(pen, -0.1, 0.34, [alpha(fin, 0), alpha(fin, 0.55)]);
-	shape();
+	pen.beginPath();
+	trunk(pen);
 	pen.fill();
 	pen.strokeStyle = alpha(fin, 0.8);
 	pen.lineWidth = 0.035;
@@ -535,25 +541,40 @@ function pathOf({ width, height, seed }: Moment, school: number, time: number): 
 function school(pen: Pen, moment: Moment, n: number, count: number, size: number, paint: Paint): void {
 	const { time, seed } = moment;
 	const spread = size * (3.2 + Math.sqrt(count) * 1.5);
-	for (let one = 0; one < count; one++) {
-		const [ahead, side] = [(random(seed + n, one, 61) - 0.5) * 2, (random(seed + n, one, 62) - 0.5) * 2];
-		// Those behind swim, and turn, where those ahead have been.
-		const late = time - (ahead + 1) * 0.95;
-		const [x, y] = pathOf(moment, n, late);
-		const [nextX, nextY] = pathOf(moment, n, late + 0.4);
-		const facing = Math.max(-1, Math.min(1, (nextX - x) / (moment.width * 0.006)));
-		const own = random(seed + n, one, 63);
-		pen.save();
-		pen.translate(
-			x + Math.sin(time * 0.6 + own * 9) * size * 0.5 - ahead * spread * 0.5 * facing,
-			y + side * spread * 0.42 * (1 - Math.abs(ahead) * 0.4) + Math.sin(time * 0.9 + own * 20) * size * 0.4,
-		);
-		pen.rotate(Math.atan2(nextY - y, Math.abs(nextX - x) + moment.width * 0.006) * Math.sign(facing || 1) * 0.6);
-		const scale = size * (0.8 + own * 0.4);
-		pen.scale(scale * (Math.abs(facing) < 0.25 ? 0.25 * Math.sign(facing || 1) : facing), scale);
-		fish(pen, paint, time * (5 + own * 2) + own * 20, size > 13);
-		pen.restore();
+	const each = (draw: (beat: number) => void) => {
+		for (let one = 0; one < count; one++) {
+			const [ahead, side] = [(random(seed + n, one, 61) - 0.5) * 2, (random(seed + n, one, 62) - 0.5) * 2];
+			// Those behind swim, and turn, where those ahead have been.
+			const late = time - (ahead + 1) * 0.95;
+			const [x, y] = pathOf(moment, n, late);
+			const [nextX, nextY] = pathOf(moment, n, late + 0.4);
+			const facing = Math.max(-1, Math.min(1, (nextX - x) / (moment.width * 0.006)));
+			const own = random(seed + n, one, 63);
+			pen.save();
+			pen.translate(
+				x + Math.sin(time * 0.6 + own * 9) * size * 0.5 - ahead * spread * 0.5 * facing,
+				y + side * spread * 0.42 * (1 - Math.abs(ahead) * 0.4) + Math.sin(time * 0.9 + own * 20) * size * 0.4,
+			);
+			pen.rotate(Math.atan2(nextY - y, Math.abs(nextX - x) + moment.width * 0.006) * Math.sign(facing || 1) * 0.6);
+			const scale = size * (0.8 + own * 0.4);
+			pen.scale(scale * (Math.abs(facing) < 0.25 ? 0.25 * Math.sign(facing || 1) : facing), scale);
+			draw(time * (5 + own * 2) + own * 20);
+			pen.restore();
+		}
+	};
+	if (size > 13) {
+		each((beat) => fish(pen, paint, beat, true));
+		return;
 	}
+	// Small ones have two colors: all fins at once, then all bodies.
+	pen.beginPath();
+	each((beat) => fins(pen, Math.sin(beat) * 0.28));
+	pen.fillStyle = paint.fin;
+	pen.fill();
+	pen.beginPath();
+	each(() => trunk(pen));
+	pen.fillStyle = paint.body;
+	pen.fill();
 }
 
 function jellyfish(pen: Pen, { width, height, time, seed, palette }: Moment): void {
@@ -762,15 +783,18 @@ export function reef(pen: Pen, moment: Moment): void {
 	for (let n = 1; n < kelps; n += 3) plant(n, 0.6 + 0.4 * random(seed, n, 83));
 	// Specks that hang in the water.
 	pen.fillStyle = shine;
-	for (let n = 0; n < 50 + density * 60; n++) {
-		const near = random(seed, n, 111) ** 3;
-		pen.globalAlpha = (isDark ? 0.16 : 0.4) * (0.4 + 0.6 * random(seed, n, 112));
-		disc(
-			pen,
-			wrapped(random(seed, n, 113) * width + time * (1.5 + near * 5) + Math.sin(time * 0.2 + n) * 12, width),
-			wrapped(random(seed, n, 114) * height + time * (0.8 + near * 3), height),
-			0.6 + near * 1.8,
-		);
+	for (let faint = 0; faint < 4; faint++) {
+		const alike: number[] = [];
+		for (let n = faint; n < 50 + density * 60; n += 4) {
+			const near = random(seed, n, 111) ** 3;
+			alike.push(
+				wrapped(random(seed, n, 113) * width + time * (1.5 + near * 5) + Math.sin(time * 0.2 + n) * 12, width),
+				wrapped(random(seed, n, 114) * height + time * (0.8 + near * 3), height),
+				0.6 + near * 1.8,
+			);
+		}
+		pen.globalAlpha = (isDark ? 0.16 : 0.4) * (0.48 + 0.15 * faint);
+		discs(pen, alike);
 	}
 	pen.globalAlpha = 1;
 	const wide = 34;

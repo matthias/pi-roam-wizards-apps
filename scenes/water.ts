@@ -236,7 +236,7 @@ type Paper = {
 };
 const PAPERS = new WeakMap<object, Paper>();
 /** Pixels it has at most across: it is soft anyway, and made anew for every picture. */
-const ACROSS = 700;
+const ACROSS = 600;
 
 /** Paints water over the whole width from `top` to the bottom. */
 export function paintWater(pen: Pen, width: number, height: number, top: number, water: Water): void {

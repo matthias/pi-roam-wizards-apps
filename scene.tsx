@@ -6,7 +6,7 @@ import type { BackgroundSettings } from "./backgrounds.ts";
 import { NO_CHOICE, spotFor, timeFor } from "./city/spot.ts";
 import type { Palette } from "./glass.ts";
 import { eased, type Moment, type Scene } from "./scenes/kit.ts";
-import { drawnWhole } from "./scenes/raster.ts";
+import { drawnWhole, isBusy } from "./scenes/raster.ts";
 import { SCENES, timeOf } from "./scenes.ts";
 
 /** Pixels a scene is drawn in at most: a larger window shows them larger. */
@@ -16,7 +16,22 @@ const CLOCK = 60_000;
 /** Milliseconds a finished scene takes to come out of its plain colors, and how often a second it is drawn meanwhile. */
 const FADE = 700;
 const FADE_RATE = 30;
+/** The share of its pace on battery. */
+const SAVING = 0.6;
+/** How often it looks whether someone is back at the window, in milliseconds. */
+const LOOK = 1000;
 const STILL = "(prefers-reduced-motion: reduce)";
+
+/** Not in every browser. */
+type Battery = EventTarget & { readonly charging: boolean };
+let battery: Battery | undefined;
+if (typeof navigator !== "undefined" && "getBattery" in navigator)
+	void (navigator.getBattery as () => Promise<Battery>)().then(
+		(found) => {
+			battery = found;
+		},
+		() => undefined,
+	);
 
 export type Shown = { readonly settings: BackgroundSettings; readonly palette: Palette };
 
@@ -84,6 +99,8 @@ export function SceneCanvas({
 		let seen = start.since === undefined ? 0 : 1;
 		let timer: number | undefined;
 		let frame: number | undefined;
+		let isWhole = false;
+		let drawn = 0;
 		const draw = () => {
 			const { clientWidth, clientHeight } = at;
 			if (clientWidth === 0 || clientHeight === 0) return;
@@ -110,8 +127,11 @@ export function SceneCanvas({
 				...(spot && { spot, now: timeFor(place, spot, Date.now()) }),
 			};
 			// The plain colors are there at once; what takes longer comes after them.
-			const isWhole = start.isAsked && drawnWhole(at, () => scene.draw(pen, moment));
+			// Until it is seen for the first time, it isn't drawn while parts are missing.
+			const isComing = start.since === undefined && isBusy(at);
+			isWhole = start.isAsked && !isComing && drawnWhole(at, () => scene.draw(pen, moment));
 			const now = performance.now();
+			drawn = now;
 			if (isWhole) start.since ??= now;
 			seen = start.since === undefined ? 0 : isStill.matches ? 1 : Math.min(1, (now - start.since) / FADE);
 			if (seen < 1) {
@@ -134,12 +154,22 @@ export function SceneCanvas({
 			if (frame !== undefined) cancelAnimationFrame(frame);
 			timer = frame = last = undefined;
 		};
+		/** Another window is in front: it waits as it is, once it is finished. */
+		const isAway = () => !isPlayed && isWhole && seen === 1 && !document.hasFocus();
 		const next = () => {
+			timer = undefined;
 			frame = requestAnimationFrame((now) => {
+				if (isAway()) {
+					last = undefined;
+					if (spot && now - drawn > CLOCK) draw();
+					timer = window.setTimeout(next, LOOK);
+					return;
+				}
 				moved.current += last === undefined ? 0 : (now - last) / 1000;
 				last = now;
 				draw();
-				timer = window.setTimeout(next, 1000 / (seen > 0 && seen < 1 ? FADE_RATE : rate) - 8);
+				const pace = battery?.charging === false && !isPlayed ? rate * SAVING : rate;
+				timer = window.setTimeout(next, 1000 / (seen > 0 && seen < 1 ? FADE_RATE : pace) - 8);
 			});
 		};
 		/** Moves only where someone sees it and wants it to. */

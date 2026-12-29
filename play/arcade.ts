@@ -1,14 +1,19 @@
-// The space arcade to play: a ship under the mouse fires at whatever is clicked, and a fleet comes in from above.
+// The space arcade to play: a ship under the mouse fires at whatever is clicked, and a fleet comes in from above. With
+// the keys it is steered too, and fires straight up.
 
 import { FLEET, FOE, SAUCER, SHIP } from "../scenes/arcade.ts";
 import { blend } from "../scenes/kit.ts";
 import { pixels, write } from "../scenes/pixel.ts";
 import { alpha } from "../tokens.ts";
-import { type Box, chance, type Play, sift } from "./stage.ts";
+import { type Box, chance, type Held, type Play, sift, wayOf } from "./stage.ts";
 
 /** Pixels of the window in one of the game's. */
 const PIXEL = 3;
 const LIVES = 3;
+/** With the keys: how far it goes in a second, and the seconds between two shots, held and pressed one by one. */
+const PACE = 190;
+const HELD = 0.28;
+const TAPPED = 0.13;
 /** The large one, every third wave. */
 const PI = [
 	[
@@ -48,7 +53,7 @@ type Foe = {
 	y: number;
 	hurt: number;
 };
-type Bolt = { x: number; y: number; readonly toX: number; readonly toY: number; readonly on: Box };
+type Bolt = { x: number; y: number; readonly toX: number; readonly toY: number; readonly on?: Box; isSpent?: boolean };
 type Falling = { x: number; y: number };
 type Bit = { x: number; y: number; dx: number; dy: number; age: number; readonly life: number; readonly color: number };
 type Burst = { readonly points: readonly (readonly [x: number, y: number, dx: number, dy: number])[]; age: number };
@@ -63,6 +68,8 @@ export function arcade(): Play {
 	let [safe, over, calm, born, nextBomb] = [0, 0, 1.2, 0, 2];
 	let saucer: { x: number; readonly way: number } | undefined;
 	let [across, down] = [0, 0];
+	const held: Held = { left: false, right: false, space: false };
+	let since = 1;
 	const foes: Foe[] = [];
 	const bolts: Bolt[] = [];
 	const bombs: Falling[] = [];
@@ -166,6 +173,12 @@ export function arcade(): Play {
 		});
 	};
 
+	const fire = () => {
+		since = 0;
+		// From where it is seen, up and out of the window.
+		bolts.push({ x: ship, y: shipY() - 2, toX: ship, toY: -8 });
+	};
+
 	return {
 		pixel: PIXEL,
 		move({ x }) {
@@ -178,13 +191,23 @@ export function arcade(): Play {
 			if (Number.isNaN(ship)) ship = mouse;
 			bolts.push({ x: ship, y: shipY() - 2, toX: x / PIXEL, toY: y / PIXEL, on });
 		},
+		key(key, isDown) {
+			held[key] = isDown;
+			// It goes on from where it is, not from where the mouse was.
+			if (key !== "space") mouse = ship;
+			else if (isDown && over > 1.5) restart();
+			else if (isDown && over === 0 && since > TAPPED && !Number.isNaN(ship)) fire();
+		},
 		step(seconds, { width, height }) {
 			[across, down] = [Math.ceil(width / PIXEL), Math.ceil(height / PIXEL)];
 			time += seconds;
 			if (Number.isNaN(mouse)) mouse = across / 2;
 			if (Number.isNaN(ship)) ship = mouse;
+			mouse = Math.min(across - 8, Math.max(8, mouse + wayOf(held) * PACE * seconds));
 			ship += (Math.min(across - 8, Math.max(8, mouse)) - ship) * (1 - Math.exp(-seconds * 14));
 			safe = Math.max(0, safe - seconds);
+			since += seconds;
+			if (held.space && over === 0 && since > HELD) fire();
 			if (over > 0) over += seconds;
 			else if (foes.length === 0) {
 				calm -= seconds;
@@ -203,7 +226,12 @@ export function arcade(): Play {
 				// In small steps, so none of the fleet is flown through.
 				for (let part = 1; part <= 4; part++) {
 					const [x, y] = [bolt.x + dx * go * (part / 4), bolt.y + dy * go * (part / 4)];
-					for (const foe of foes) if (foe.health > 0 && isAt(foe, x, y, 1)) strike(foe);
+					for (const foe of foes) {
+						if (bolt.isSpent || foe.health <= 0 || !isAt(foe, x, y, 1)) continue;
+						strike(foe);
+						// Only one that was aimed goes through.
+						bolt.isSpent = bolt.on === undefined;
+					}
 					if (saucer && Math.abs(saucer.x + 8 - x) < 9 && Math.abs(y - down * 0.07 - 3) < 5) {
 						spray(x, y, 30, 1, 40);
 						earn(100, x, y);
@@ -212,7 +240,9 @@ export function arcade(): Play {
 				}
 				bolt.x += dx * go;
 				bolt.y += dy * go;
+				if (bolt.isSpent) return false;
 				if (go < 1) return true;
+				if (bolt.on === undefined) return false;
 				spray(bolt.toX, bolt.toY, 12, 1);
 				for (const foe of foes) if (foe.health > 0 && isAt(foe, bolt.toX, bolt.toY, 4)) strike(foe);
 				crumble(bolt.on);

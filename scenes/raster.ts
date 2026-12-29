@@ -159,9 +159,16 @@ type Job = {
 };
 const jobs: Job[] = [];
 let isWorking = false;
-/** Milliseconds it works at a time, and leaves to the page in between. */
+/** Milliseconds it works at a time. In between the page gets its turn: a timer would leave it idle for as long again. */
 const SLICE = 12;
-const REST = 4;
+let turns: MessageChannel | undefined;
+function goOnSoon(): void {
+	if (turns === undefined) {
+		turns = new MessageChannel();
+		turns.port1.onmessage = goOn;
+	}
+	turns.port2.postMessage(undefined);
+}
 
 function goOn(): void {
 	const end = performance.now() + SLICE;
@@ -173,8 +180,11 @@ function goOn(): void {
 		else job.dropped();
 	}
 	isWorking = jobs.length > 0;
-	if (isWorking) window.setTimeout(goOn, REST);
+	if (isWorking) goOnSoon();
 }
+
+/** Parts of it are being worked on. */
+export const isBusy = (canvas: object): boolean => jobs.some((job) => job.canvas === canvas);
 
 const unfinished = new WeakSet<object>();
 /** Draws, and says whether all parts were there. */
@@ -241,7 +251,7 @@ export function layer(
 					kept.asked = undefined;
 				},
 			});
-			if (!isWorking) window.setTimeout(goOn, REST);
+			if (!isWorking) goOnSoon();
 			isWorking = true;
 		}
 	}
