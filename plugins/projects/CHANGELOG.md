@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.4] - 2026-12-29
+
+Nothing new here.
+
 ## [0.1.3] - 2026-12-29
 
 Nothing new here.
