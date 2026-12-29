@@ -285,12 +285,14 @@ describe("an organization at work", () => {
 	it("logs time typed with a comma, and bills it", async () => {
 		const cell = (line: string, day: number) =>
 			`[...document.querySelectorAll("tr")].findLast((e) => e.cells.length > 5 && e.innerText.includes(${JSON.stringify(line)}))?.cells[${day}].querySelector("input, button")`;
+		// Bill time takes the month of today, and a week can lie in two.
+		const today = ((new Date().getDay() + 6) % 7) + 1;
 		await open("time");
-		await press("Friday of the task", cell("Startseite entwerfen", 5));
+		await press("today of the task", cell("Startseite entwerfen", today));
 		await once("the hours", 'document.querySelector(".notes-popover")?.contains(document.activeElement)');
 		await type("1,5");
 		await press("elsewhere", saying("span, h1, h2, a", "Time Tracking"));
-		await once("the hours in the cell", `${cell("Startseite entwerfen", 5)}?.value === "1.5"`);
+		await once("the hours in the cell", `${cell("Startseite entwerfen", today)}?.value === "1.5"`);
 		await press("the menu", "document.querySelector('.wizards-app [aria-label=More]')");
 		await press("Bill time", saying("[role=menuitem]", "Bill time"));
 		await press("the client", 'document.querySelector("[role=dialog] [role=combobox]")');
@@ -298,7 +300,7 @@ describe("an organization at work", () => {
 		await press("Create draft", saying("button", "Create draft"));
 		await shows("Phase subtotal");
 		await open("time");
-		await once("the billed hours locked", `${cell("Startseite entwerfen", 5)}?.disabled`);
+		await once("the billed hours locked", `${cell("Startseite entwerfen", today)}?.disabled`);
 	});
 
 	for (const [app, title] of [
