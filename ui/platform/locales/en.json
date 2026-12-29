@@ -518,6 +518,8 @@
 		"installing": "Installing the apps …",
 		"making": "Setting up …",
 		"wizards": "Wizards",
+		"themes": "Themes",
+		"themesHint": "Colors, fonts and moving backgrounds. Everyone picks their own in the settings.",
 		"wizardsHint": "Agents that take on a whole job and ask you when they need you.",
 		"start": "Set up",
 		"moves": "Is in your Pi already. It moves into the organization with everything in it."

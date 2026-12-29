@@ -292,6 +292,28 @@ it("leads a new organization to its setup, until someone leaves that for later",
 	}
 });
 
+it("goes on setting up after Pi loaded its page anew", async () => {
+	const page = await openPage(
+		{ plugins: [installed()], viewport: DESKTOP, allowWarnings: "the pages' packages warn on their own", as: owner },
+		context,
+	);
+	try {
+		const { once, js } = hands(() => page);
+		await page.open("/");
+		// What the start page keeps when it is cut off after the apps were installed.
+		const going = { name: "Atelier Nord", apps: ["contacts", "offers", "setup"], wizards: false, themes: false };
+		await js(
+			`sessionStorage.setItem("wizards.setup.going", ${JSON.stringify(JSON.stringify({ going, until: Date.now() + 60_000 }))})`,
+		);
+		await page.open("/?app=wizards.setup.organization");
+		await once("the place", 'location.pathname.startsWith("/w/")');
+		await once("its name", 'document.body.innerText.includes("Atelier Nord")');
+		assert.equal(await js('sessionStorage.getItem("wizards.setup.going")'), null, "and not a second time");
+	} finally {
+		await page.close(context);
+	}
+});
+
 it("leads to a model provider where no agent can answer yet, and to the first client from the first offer", async () => {
 	const world = await openWorld(DESKTOP, "light", "owner", undefined, false);
 	try {

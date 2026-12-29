@@ -47,7 +47,7 @@ Start from GitHub's `main`.
 
 3. Push the branch, open a pull request with the commit's title, and squash-merge it once CI is green.
 
-4. Tag it. This starts the release on GitHub: tests, packages to npm for approval, release notes, `wizards-apps.tar.gz` for Pi Roams without npm, and the branch `themes`.
+4. Tag it. This starts the release on GitHub: tests, packages to npm for approval, release notes, and `wizards-apps.tar.gz` for Pi Roams without npm.
 
    ```bash
    npm run release tag
@@ -56,16 +56,6 @@ Start from GitHub's `main`.
 5. Approve the packages on npmjs.com under **Staged Packages**. Until then nobody gets them.
 
 6. Install it in a Pi and look at **What's new**.
-
-## Themes without npm
-
-The branch `themes` holds Themes alone, without a `package.json`, so Pi installs it without npm. `scripts/themes-branch.ts` makes it from `plugins/themes`, with the icons built in, and adds one commit per release. A Pi that has it finds the new version when it checks for updates. Never change the branch by hand.
-
-To look at what it holds:
-
-```bash
-node scripts/themes-branch.ts .data/themes-alone
-```
 
 ## The first release of a package
 

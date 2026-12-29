@@ -25,12 +25,21 @@ import {
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import { AppTiles } from "@earendil-works/pi-roam/v1/web/chrome";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AppThing } from "../../kit/kind.ts";
 import { OrganizationStart } from "../../ui/platform/organization-start.tsx";
 import { APPS } from "./all.ts";
 import { organizationMessages as messages, OrganizationPlace, parts as setup } from "./contract.ts";
-import { INSTALLED, install, installWizards, lacksWizards, OFFERS_WIZARDS } from "./install.ts";
+import { type Going, goesOn, keepGoing, stopGoing } from "./going.ts";
+import {
+	INSTALLED,
+	install,
+	installThemes,
+	installWizards,
+	lacksThemes,
+	lacksWizards,
+	OFFERS_WIZARDS,
+} from "./install.ts";
 import { makeOrganization, thereOf } from "./make.ts";
 
 const INFO = ["info"] as const;
@@ -119,6 +128,12 @@ function SetUp({ onBusy }: { readonly onBusy: (busy: boolean) => void }) {
 	const host = useHost<PiRoamPrincipal>();
 	const view = useHeld(ThingKindsView, {}, KINDS);
 	const things = useThings(PI_WORKSPACE);
+	const [going] = useState(goesOn);
+	const start = useRef<(going: Going) => Promise<void>>(undefined);
+	const ready = control.kind === "ready" && view.kind === "ready" && things.kind === "ready";
+	useEffect(() => {
+		if (ready && going !== undefined) void start.current?.(going);
+	}, [ready, going]);
 	if (control.kind === "loading" || view.kind !== "ready" || things.kind === "loading") return null;
 	const there = things.kind === "ready" ? thereOf(things.rows.filter(({ from }) => from === null)) : [];
 	// Setup is this plugin: it comes along and is no choice.
@@ -127,32 +142,44 @@ function SetUp({ onBusy }: { readonly onBusy: (busy: boolean) => void }) {
 		missing: view.held.data.kinds[kind.name] === undefined,
 		moves: there.some((one) => one.app === app.name),
 	}));
+	start.current = async (asked) => {
+		const { name, apps, wizards, themes } = asked;
+		keepGoing(asked);
+		onBusy(true);
+		await starting.run(async (context) => {
+			try {
+				if (control.kind === "ready") {
+					setDoing("installing");
+					if (themes) await installThemes(control.held, context);
+					await install(control.held, apps, context);
+					if (wizards) await installWizards(control.held, context);
+				}
+				setDoing("making");
+				await makeOrganization(
+					(workspace, context) => host.get(Workspace, { workspace }, context),
+					{ name, apps, there },
+					context,
+				);
+				stopGoing();
+			} catch (error) {
+				// Cut off, it goes on where the page is there again; failed, the person sees why.
+				if (!context.abortSignal?.aborted) stopGoing();
+				throw error;
+			}
+		});
+		setDoing(undefined);
+		onBusy(false);
+	};
 	return (
 		<OrganizationStart
 			apps={apps}
 			doing={doing}
 			error={starting.error}
 			installs={control.kind === "ready"}
+			named={going?.name}
+			offersThemes={control.kind === "ready" && lacksThemes(control.held)}
 			offersWizards={OFFERS_WIZARDS && control.kind === "ready" && lacksWizards(control.held)}
-			onStart={async (name, picked, wizards) => {
-				const chosen = [...picked, setup.app.name];
-				onBusy(true);
-				await starting.run(async (context) => {
-					if (control.kind === "ready") {
-						setDoing("installing");
-						await install(control.held, chosen, context);
-						if (wizards) await installWizards(control.held, context);
-					}
-					setDoing("making");
-					await makeOrganization(
-						(workspace, context) => host.get(Workspace, { workspace }, context),
-						{ name, apps: chosen, there },
-						context,
-					);
-				});
-				setDoing(undefined);
-				onBusy(false);
-			}}
+			onStart={(name, picked, also) => void start.current?.({ name, apps: [...picked, setup.app.name], ...also })}
 		/>
 	);
 }

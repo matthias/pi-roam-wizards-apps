@@ -32,10 +32,6 @@ export const PACKAGES = [...PLUGINS, ALL];
 /** The wizard figures are under a license of their own, `LICENSE-FIGURES`. */
 const FIGURES = join(ROOT, "ui/wizard/wizard.tsx");
 const FIGURES_CREDIT = ` Wizard figures © Thru The Heart Creative GmbH - Matthias Platzer, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [LICENSE-FIGURES](LICENSE-FIGURES).`;
-/** So are the fonts to choose from: each license lies beside its font. */
-const FONTS = join(ROOT, "plugins/themes/fonts/");
-const FONTS_CREDIT =
-	" Barlow, Departure Mono, Fira Mono, Geist Mono and Noto Sans Display: [SIL Open Font License 1.1](https://openfontlicense.org), see [their folder](plugins/themes/fonts).";
 
 const PAGE_FONTS = join(ROOT, "ui/generated/fonts.ts");
 
@@ -96,14 +92,13 @@ function nameHome(folder: string, app: string): void {
 /** Writes the package `name` below `to`; its folder. */
 export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 	const plugins = name === ALL ? PLUGINS.filter((one) => one !== START) : [name];
-	// Themes have no page to lead to.
-	if (name !== ALL && name !== "themes") plugins.push(HOME);
+	if (name !== ALL) plugins.push(HOME);
 	const folder = join(to, name);
 	rmSync(folder, { recursive: true, force: true });
 	const { files, packages } = reached(plugins);
 	for (const file of files) cpSync(file, join(folder, relative(ROOT, file)));
 	for (const plugin of plugins)
-		for (const beside of ["plugin.json", "README.md", "CHANGELOG.md", "skills", "fonts"]) {
+		for (const beside of ["plugin.json", "README.md", "CHANGELOG.md", "skills"]) {
 			const from = join(ROOT, "plugins", plugin, beside);
 			if (existsSync(from)) cpSync(from, join(folder, "plugins", plugin, beside), { recursive: true });
 		}
@@ -114,8 +109,7 @@ export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 			cpSync(join(ROOT, `ui/generated/${font}-LICENSE.txt`), join(folder, `ui/generated/${font}-LICENSE.txt`));
 	const dependencies = dependenciesOf(packages, name);
 	const figures = files.has(FIGURES);
-	const fonts = [...files].some((file) => file.startsWith(FONTS));
-	const licenses = [root.license, ...(figures ? ["CC-BY-4.0"] : []), ...(fonts ? ["OFL-1.1"] : [])];
+	const licenses = [root.license, ...(figures ? ["CC-BY-4.0"] : [])];
 	const external = root.chord.external.filter((one: string) => dependencies[one] !== undefined);
 	const { description } = name === ALL ? root : json(join(ROOT, "plugins", name, "plugin.json"));
 	const manifest = {
@@ -138,8 +132,7 @@ export function pack(name: string, to = join(ROOT, ".data/packages")): string {
 	writeFileSync(join(folder, "package.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
 	cpSync(join(ROOT, "LICENSE"), join(folder, "LICENSE"));
 	const readme = name === ALL ? join(ROOT, "scripts/apps.md") : join(ROOT, "plugins", name, "README.md");
-	const credits = `${figures ? FIGURES_CREDIT : ""}${fonts ? FONTS_CREDIT : ""}`;
-	const license = credits === "" ? "" : `\n## License\n\n[MIT](LICENSE).${credits}\n`;
+	const license = figures ? `\n## License\n\n[MIT](LICENSE).${FIGURES_CREDIT}\n` : "";
 	writeFileSync(join(folder, "README.md"), `${readFileSync(readme, "utf8")}${license}`);
 	if (figures) cpSync(join(ROOT, "LICENSE-FIGURES"), join(folder, "LICENSE-FIGURES"));
 	return folder;

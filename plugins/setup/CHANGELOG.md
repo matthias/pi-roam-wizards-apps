@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Themes comes from a repository of its own. Setup still installs it if you want it, which needs git.
+
+### Fixed
+
+- Setting up goes on by itself after Pi loaded its page anew, which could leave you without an organization.
+- Setup leaves Themes alone if you installed it by itself. Before, it replaced it with an older version or stopped with an error.
+
 ## [0.1.3] - 2026-12-29
 
 Nothing new here.

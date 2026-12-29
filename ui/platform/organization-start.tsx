@@ -25,6 +25,8 @@ export function OrganizationStart({
 	apps,
 	installs,
 	offersWizards,
+	offersThemes,
+	named = "",
 	doing,
 	error,
 	onStart,
@@ -35,22 +37,31 @@ export function OrganizationStart({
 	readonly installs: boolean;
 	/** The wizards can be installed too: they are for the whole Pi, not for the organization's place alone. */
 	readonly offersWizards: boolean;
+	/** So can Themes, which are for the whole Pi too. */
+	readonly offersThemes: boolean;
+	/** The name at first. */
+	readonly named?: string | undefined;
 	/** What is going on after the button was pressed. */
 	readonly doing: "installing" | "making" | undefined;
 	readonly error: string | undefined;
-	readonly onStart: (name: string, apps: readonly string[], wizards: boolean) => void;
+	readonly onStart: (
+		name: string,
+		apps: readonly string[],
+		also: { readonly wizards: boolean; readonly themes: boolean },
+	) => void;
 	/** Below the form. */
 	readonly children?: ReactNode;
 }) {
 	const { t } = useTranslation();
-	const [name, setName] = useState("");
+	const [name, setName] = useState(named);
 	const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
 	const [wizards, setWizards] = useState(true);
+	const [themes, setThemes] = useState(true);
 	useEffect(followLanguage, []);
 	useEffect(loadFonts, []);
 	const offered = apps.filter(({ missing }) => installs || !missing);
 	const chosen = offered.filter((app) => !left.has(app.name));
-	const toInstall = chosen.some(({ missing }) => missing) || (offersWizards && wizards);
+	const toInstall = chosen.some(({ missing }) => missing) || (offersWizards && wizards) || (offersThemes && themes);
 	return (
 		<div className="wizards-ui">
 			<form
@@ -61,7 +72,7 @@ export function OrganizationStart({
 						onStart(
 							name.trim(),
 							chosen.map((app) => app.name),
-							offersWizards && wizards,
+							{ wizards: offersWizards && wizards, themes: offersThemes && themes },
 						);
 				}}
 			>
@@ -109,6 +120,16 @@ export function OrganizationStart({
 								label={t("organizationStart.wizards")}
 								name="wizards"
 								onChange={setWizards}
+							/>
+						) : null}
+						{offersThemes ? (
+							<Option
+								checked={themes}
+								disabled={doing !== undefined}
+								hint={t("organizationStart.themesHint")}
+								label={t("organizationStart.themes")}
+								name="themes"
+								onChange={setThemes}
 							/>
 						) : null}
 					</div>

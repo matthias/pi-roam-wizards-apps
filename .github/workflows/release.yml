@@ -26,12 +26,6 @@ jobs:
       - run: npm test
       - run: node scripts/release.ts publish --stage
         if: vars.NPM == 'on'
-      - run: node scripts/themes-branch.ts --push
-        env:
-          GIT_AUTHOR_NAME: github-actions[bot]
-          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          GIT_COMMITTER_NAME: github-actions[bot]
-          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
       - run: sh scripts/folder.sh wizards-apps.tar.gz
       - run: node scripts/release.ts notes "${GITHUB_REF_NAME#v}" | gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file - wizards-apps.tar.gz
         env:

@@ -17,11 +17,11 @@ const ALL_APPS = `npm:${packageName("apps")}`;
 export const WIZARDS = ["runner", "studio"] as const;
 /** Whether Setup offers the wizards. Turn it on once their packages are on npm: before that, installing them fails. */
 export const OFFERS_WIZARDS: boolean = false;
-/** The packages with one app, or the themes. Setup itself stays: `apps` doesn't bring it. */
+/** The packages with one app. Setup itself stays: `apps` doesn't bring it. */
 const ONE = new Set(
-	[...APPS.map(({ app }) => app.name).filter((name) => name !== "setup"), "themes"].map(
-		(name) => `npm:${packageName(name)}`,
-	),
+	APPS.map(({ app }) => app.name)
+		.filter((name) => name !== "setup")
+		.map((name) => `npm:${packageName(name)}`),
 );
 
 /** Has the apps `wanted` run in this Pi; those that do already are left as they are. */
@@ -69,6 +69,24 @@ export async function installWizards(control: Control, context: Context): Promis
 		if (!missing.includes(plugin)) continue;
 		if (off.has(plugin)) await turnOn(control.plain, [plugin], context);
 		else await add(control.plain, `npm:${packageName(name)}`, context);
+	}
+}
+
+/** Themes comes from its own repository on GitHub, so it needs git and no npm. */
+export const THEMES = "git:github.com/matthias/pi-roam-wizards-themes";
+
+/** Themes isn't on in this Pi, wherever it would be from. */
+export const lacksThemes = (control: Pick<Control, "data">) => lacking(control, ["themes"]).missing.length > 0;
+
+/** Has Themes run in this Pi; one that is there already is left as it is. */
+export async function installThemes(control: Control, context: Context): Promise<void> {
+	const { missing, off } = lacking(control, ["themes"]);
+	if (missing.length === 0) return;
+	if (off.size > 0) return turnOn(control.plain, missing, context);
+	try {
+		await add(control.plain, THEMES, context);
+	} catch (error) {
+		throw new Error(`Themes: ${error instanceof Error ? error.message : String(error)}`);
 	}
 }
 

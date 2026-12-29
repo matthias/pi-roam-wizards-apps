@@ -18,9 +18,9 @@ then open **Plugins** in Pi, choose **Add plugin** and enter `~/wizards-apps`. K
 pi-roam plugin install npm:@getwizards/pi-roam-wizards-apps-setup
 ```
 
-Then choose **Set up your organization** in the sidebar. It asks for your organization's name and which apps you want.
+Then choose **Set up your organization** in the sidebar. It asks for your organization's name and which apps you want. Themes among them needs git.
 
-Every app is a plugin of its own in `plugins`, and a package of its own on npm. Installing a single one needs npm, except [Themes](plugins/themes):
+Every app but Themes is a plugin of its own in `plugins`, and a package of its own on npm. Installing a single one needs npm:
 
 | App | Package |
 | --- | --- |
@@ -33,8 +33,8 @@ Every app is a plugin of its own in `plugins`, and a package of its own on npm. 
 | [Time](plugins/time) | `@getwizards/pi-roam-time` |
 | [Knowledge](plugins/knowledge) | `@getwizards/pi-roam-knowledge` |
 | [Setup](plugins/setup) | `@getwizards/pi-roam-wizards-apps-setup` |
-| [Themes](plugins/themes) | `@getwizards/pi-roam-themes` |
-| All of them but Setup | `@getwizards/pi-roam-apps` |
+| [Themes](https://github.com/matthias/pi-roam-wizards-themes): colors, fonts and moving backgrounds | `git:github.com/matthias/pi-roam-wizards-themes`, without npm |
+| All of them but Setup and Themes | `@getwizards/pi-roam-apps` |
 
 ## Working on it
 
@@ -52,4 +52,4 @@ How changes get into the changelog, and how a release is made: [RELEASING.md](RE
 
 ## License
 
-[MIT](LICENSE). Wizard figures (`ui/wizard`) © Thru The Heart Creative GmbH - Matthias Platzer, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [LICENSE-FIGURES](LICENSE-FIGURES). Fonts in `plugins/themes/fonts`: SIL Open Font License 1.1, each with its license beside it.
+[MIT](LICENSE). Wizard figures (`ui/wizard`) © Thru The Heart Creative GmbH - Matthias Platzer, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [LICENSE-FIGURES](LICENSE-FIGURES).
