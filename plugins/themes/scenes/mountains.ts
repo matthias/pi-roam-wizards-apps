@@ -3,6 +3,7 @@
 
 import { alpha } from "../tokens.ts";
 import { drifting, shining, veil } from "./clouds.ts";
+import { chimneyTop, hut, hutGlow, hutLight, type Site, seen } from "./hut.ts";
 import {
 	blend,
 	disc,
@@ -184,10 +185,10 @@ function* drifts(
 }
 
 /** Where the hut stands. */
-function hutOf({ width, height, seed }: Moment) {
+function siteOf({ width, height, seed }: Moment): Site {
 	const x = width * (0.6 + random(seed, 1, 41) * 0.2);
 	const near = slope(seed, 5, width, height, 0.83, 0.035);
-	return { x, y: near(x) + height * 0.012, size: Math.min(width * 0.09, height * 0.1) };
+	return { x, y: near(x) + height * 0.012, size: Math.min(width * 0.1, height * 0.115) };
 }
 
 function* land(pen: Pen, fine: number, moment: Moment): Work {
@@ -198,7 +199,7 @@ function* land(pen: Pen, fine: number, moment: Moment): Work {
 	yield* massif(pen, fine, moment);
 	const snow = isDark ? blend(range, shine, 0.5) : blend(shine, warm, 0.03);
 	const dim = isDark ? blend(air, range, 0.45) : blend(blend(haze, range, 0.3), air, 0.12);
-	const hut = hutOf(moment);
+	const home = siteOf(moment);
 	const fields = [
 		{ at: slope(seed, 4, width, height, 0.755, 0.03), far: 0.5, trees: 70, tall: 0.06 },
 		{ at: slope(seed, 5, width, height, 0.83, 0.035), far: 0.14, trees: 34, tall: 0.13 },
@@ -223,7 +224,7 @@ function* land(pen: Pen, fine: number, moment: Moment): Work {
 			const size = height * tall * (0.45 + random(seed + n, tree, 64) ** 1.4 * 0.95);
 			return { tree, x, size, y: at(x) + size * 0.05 + random(seed, tree, 65) * height * 0.028 };
 		})
-			.filter(({ x }) => n !== 1 || Math.abs(x - hut.x) > hut.size * 1.15)
+			.filter(({ x }) => n !== 1 || Math.abs(x - home.x) > home.size * 1.15)
 			.toSorted((one, other) => one.y - other.y);
 		pen.fillStyle = alpha(isDark ? deep : blend(range, air, 0.4), (isDark ? 0.3 : 0.24) * (1 - far * 0.6));
 		// The light comes from the left, and low.
@@ -249,62 +250,8 @@ function* land(pen: Pen, fine: number, moment: Moment): Work {
 			yield;
 		}
 	}
-	const { x, y, size } = hut;
-	const wall = isDark ? blend(deep, warm, 0.2) : blend(deep, warm, 0.35);
-	if (isDark) glow(pen, x - size * 0.1, y - size * 0.1, size * 2.2, warm, 0.4);
-	pen.fillStyle = wall;
-	shape(pen, [
-		x - size * 0.42,
-		y - size * 0.4,
-		x + size * 0.42,
-		y - size * 0.4,
-		x + size * 0.42,
-		y,
-		x - size * 0.42,
-		y,
-	]);
-	shape(pen, [x - size * 0.42, y - size * 0.38, x, y - size * 0.78, x + size * 0.42, y - size * 0.38]);
-	pen.fillStyle = alpha(deep, 0.45);
-	for (let log = 1; log < 5; log++) pen.fillRect(x - size * 0.42, y - log * size * 0.08, size * 0.84, size * 0.012);
-	pen.fillStyle = deep;
-	pen.fillRect(x + size * 0.2, y - size * 0.92, size * 0.11, size * 0.34);
-	pen.fillRect(x + size * 0.1, y - size * 0.3, size * 0.17, size * 0.3);
-	for (const [left, up, wide] of [
-		[-0.29, 0.3, 0.22],
-		[-0.075, 0.58, 0.15],
-	] as const) {
-		pen.fillStyle = isDark ? warm : blend(warm, shine, 0.25);
-		pen.fillRect(x + size * left, y - size * up, size * wide, size * 0.16);
-		pen.fillStyle = wall;
-		pen.fillRect(x + size * (left + wide / 2 - 0.008), y - size * up, size * 0.016, size * 0.16);
-	}
-	pen.fillStyle = isDark ? blend(range, shine, 0.75) : shine;
-	shape(pen, [
-		x,
-		y - size * 0.92,
-		x + size * 0.6,
-		y - size * 0.35,
-		x + size * 0.56,
-		y - size * 0.25,
-		x,
-		y - size * 0.76,
-		x - size * 0.56,
-		y - size * 0.25,
-		x - size * 0.6,
-		y - size * 0.35,
-	]);
-	pen.fillRect(x + size * 0.185, y - size * 0.96, size * 0.14, size * 0.05);
-	pen.fillStyle = alpha(warm, isDark ? 0.28 : 0.16);
-	shape(pen, [
-		x - size * 0.29,
-		y,
-		x - size * 0.07,
-		y,
-		x + size * 0.02,
-		y + size * 0.3,
-		x - size * 0.5,
-		y + size * 0.3,
-	]);
+	yield* hut(pen, moment, home, blend(snow, hazy, 0.11), blend(dim, hazy, 0.11));
+	if (isDark) hutGlow(pen, home, warm);
 }
 
 /** Folds of light that sway over the ranges. */
@@ -408,18 +355,31 @@ export function mountains(pen: Pen, moment: Moment): void {
 	// Mist in the valley.
 	float(2, 0.72, 1.5, 4, isDark ? 0.3 : 0.5);
 	float(3, 0.7, 1.2, 3, isDark ? 0.3 : 0.45);
-	const hut = hutOf(moment);
-	for (let puff = 0; puff < 9; puff++) {
-		const age = wrapped(time / 11 + puff / 9, 1);
-		glow(
-			pen,
-			hut.x + hut.size * (0.255 + age * 0.75 + 0.1 * Math.sin(age * 7 + time * 0.3)),
-			hut.y - hut.size * (0.98 + age * 1.5),
-			hut.size * (0.07 + age * 0.3),
-			isDark ? shine : blend(range, haze, 0.5),
-			(isDark ? 0.42 : 0.75) * (1 - age) * eased(age, 0, 0.08),
-		);
+	const home = siteOf(moment);
+	const [fromX, fromY] = seen(home, chimneyTop);
+	const smoke = isDark ? shine : blend(range, haze, 0.2);
+	for (let puff = 0; puff < 14; puff++) {
+		const age = wrapped(time / 11 + puff / 14, 1);
+		const wide = home.size * (0.09 + age * 0.32) * 2;
+		const place = {
+			x: fromX + home.size * age * (0.8 + 0.25 * Math.sin(age * 5 + time * 0.3)) - wide / 2,
+			y: fromY - home.size * age * 1.5 - wide / 2,
+			width: wide,
+			height: wide,
+		};
+		const opacity = (isDark ? 0.5 : 0.9) * (1 - age) * eased(age, 0, 0.08);
+		// At night the lowest has some of the light of the windows.
+		const warmed = isDark ? 0.5 * (1 - eased(age, 0, 0.35)) : 0;
+		for (const [name, color, share] of [
+			["smoke", smoke, 1 - warmed],
+			["warm smoke", warm, warmed],
+		] as const)
+			stamp(pen, moment, name, [64, 64], (own) => glow(own, 32, 32, 32, color, 1), {
+				...place,
+				opacity: opacity * share,
+			});
 	}
+	if (isDark) hutLight(pen, moment, home);
 	const flakes = Math.round(((40 + density * 260) * width * height) / 1_300_000);
 	pen.fillStyle = shine;
 	for (let n = 0; n < flakes; n++) {
