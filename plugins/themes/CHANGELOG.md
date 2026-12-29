@@ -7,6 +7,7 @@
 - Moving backgrounds use less of the processor. They rest while another window is in front, and are slower on battery where the browser says so.
 - Under water appears sooner.
 - Snowy mountains: a hut of logs with thick snow on its roof, light in its windows and a shadow on the snow.
+- What there is to find can be played with the arrow keys and space too, in Space arcade and Curvy road.
 
 ## [0.1.2] - 2026-12-29
 

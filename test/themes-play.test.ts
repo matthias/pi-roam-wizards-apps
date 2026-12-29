@@ -24,8 +24,9 @@ it("starts with pi, leaves the page alone, and is gone after Escape", async () =
 	};
 	const key = async (name: string, modifiers = 0) => {
 		const text = name.length === 1 ? { text: name } : {};
-		await browser.call("Input.dispatchKeyEvent", { type: "keyDown", key: name, modifiers, ...text });
-		await browser.call("Input.dispatchKeyEvent", { type: "keyUp", key: name, modifiers });
+		const code = name === " " ? "Space" : /^[a-z]$/.test(name) ? `Key${name.toUpperCase()}` : name;
+		await browser.call("Input.dispatchKeyEvent", { type: "keyDown", key: name, code, modifiers, ...text });
+		await browser.call("Input.dispatchKeyEvent", { type: "keyUp", key: name, code, modifiers });
 	};
 	const isOn = () => js<boolean>(`${LAYER} !== null`);
 	const word = async () => {
@@ -80,6 +81,7 @@ it("starts with pi, leaves the page alone, and is gone after Escape", async () =
 	await pick("arcade");
 	await start();
 	assert.equal(await js(`${LAYER}.dataset.wizardsPlay`), "arcade", "the game of the background");
+	assert.equal(await js(`${LAYER}.textContent`), "← → Space · Esc", "says which keys there are");
 	await key("Escape");
 	await ended("the end");
 
@@ -165,7 +167,8 @@ it("starts with pi, leaves the page alone, and is gone after Escape", async () =
 	await mouse("mousePressed", places[1]!, { button: "left", clickCount: 1 });
 	await mouse("mouseMoved", places[2]!, { button: "left" });
 	await mouse("mouseReleased", places[2]!, { button: "left", clickCount: 1 });
-	for (const name of ["Enter", " ", "Tab", "ArrowDown", "n", "/"]) await key(name);
+	for (const name of ["Enter", " ", "Tab", "ArrowDown", "ArrowLeft", "ArrowRight", "a", "d", "n", "/"])
+		await key(name);
 	for (const modifier of [2, 4]) await key("k", modifier);
 	await rest(300);
 	assert.deepEqual(await js("noticed"), [], "nothing in the page hears of it");

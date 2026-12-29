@@ -9,7 +9,7 @@ import { fishing } from "./fishing.ts";
 import { letters } from "./letters.ts";
 import { race } from "./race.ts";
 import { snow } from "./snow.ts";
-import { beneath, type Play, type Pointer } from "./stage.ts";
+import { beneath, type Key, type Play, type Pointer } from "./stage.ts";
 
 /** Milliseconds from the first letter to the second. */
 const QUICK = 400;
@@ -81,6 +81,19 @@ const INPUT = [
 /** Keys that do something in a page. All others stay the browser's and the system's. */
 const ACTS = /^(.|Enter|Tab|Arrow\w+|Page\w+|Home|End|Delete|Backspace|ContextMenu|Escape)$/u;
 
+/** By where they are on the keyboard, so that A and D are beside each other on all of them. */
+const KEYS: Readonly<Record<string, Key>> = {
+	ArrowLeft: "left",
+	KeyA: "left",
+	ArrowRight: "right",
+	KeyD: "right",
+	Space: "space",
+};
+const hintOf = ({ key }: Play): string => {
+	const space = document.documentElement.lang.startsWith("de") ? "Leertaste" : "Space";
+	return key === undefined ? "Esc" : `← → ${space} · Esc`;
+};
+
 /** The Escape that ended the game does nothing else, however long it is held. */
 function untilReleased(): void {
 	const released = new AbortController();
@@ -115,7 +128,6 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 	const layer = document.createElement("canvas");
 	Object.assign(layer.style, { position: "absolute", insetBlockStart: "0", insetInlineStart: "0" });
 	const hint = document.createElement("span");
-	hint.textContent = "Esc";
 	Object.assign(hint.style, {
 		position: "absolute",
 		insetBlockStart: "8px",
@@ -203,6 +215,7 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 	};
 	safely(() => {
 		game = PLAYS[scene]!();
+		hint.textContent = hintOf(game);
 		fit();
 		document.body.append(cover);
 		follow();
@@ -250,6 +263,22 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 		const on = beneath(() => document.elementFromPoint(x, y)) ?? document.body;
 		game?.press?.(x, y, (on.closest(PRESSED) ?? on).getBoundingClientRect());
 	};
+	const down = new Map<string, Key>();
+	const useKey = ({ code, type, repeat, metaKey, ctrlKey, altKey }: KeyboardEvent) => {
+		const key = KEYS[code];
+		if (key === undefined || repeat) return;
+		moved = performance.now();
+		if (type === "keyup") {
+			if (!down.delete(code) || [...down.values()].includes(key)) return;
+		} else if (type !== "keydown" || metaKey || ctrlKey || altKey) return;
+		else down.set(code, key);
+		game?.key?.(key, type === "keydown");
+	};
+	/** A window that is not in front does not hear when a key is let go. */
+	const release = () => {
+		for (const key of new Set(down.values())) game?.key?.(key, false);
+		down.clear();
+	};
 	const take = (event: Event) => {
 		event.stopImmediatePropagation();
 		// With a key held the wheel is the browser's zoom.
@@ -269,6 +298,7 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 				const { key, metaKey, ctrlKey, altKey, isComposing } = event as KeyboardEvent;
 				event.stopImmediatePropagation();
 				if (!(metaKey || ctrlKey || altKey) && ACTS.test(key)) event.preventDefault();
+				safely(() => useKey(event as KeyboardEvent));
 				if (type !== "keydown" || key !== "Escape" || isComposing) return;
 				finish();
 				untilReleased();
@@ -276,6 +306,7 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 			always,
 		);
 	window.addEventListener("resize", () => safely(fit), always);
+	window.addEventListener("blur", () => safely(release), { signal });
 	window.addEventListener("pagehide", finish, always);
 	document.addEventListener("visibilitychange", follow, always);
 	window.matchMedia(STILL).addEventListener("change", finish, always);
