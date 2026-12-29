@@ -681,34 +681,43 @@ function traffic(pen: Pen, { time, seed, density, palette }: Moment, light: Ligh
 	}
 }
 
-const MIRRORS = new WeakMap<object, HTMLCanvasElement>();
+/** Seconds the picture in the water may be behind: it is a copy of the whole scene. */
+const BEHIND = 0.35;
+const MIRRORS = new WeakMap<object, { readonly picture: HTMLCanvasElement; at: number }>();
 /** What stands over the shore, upside down below it, in `strips` that sway. */
 function mirror(pen: Pen, moment: Moment, wide: number, strips: number, opacity: number, sway: number): void {
 	if (typeof document === "undefined") return;
-	const picture = MIRRORS.get(pen.canvas) ?? document.createElement("canvas");
-	MIRRORS.set(pen.canvas, picture);
+	const kept = MIRRORS.get(pen.canvas) ?? { picture: document.createElement("canvas"), at: Number.NaN };
+	MIRRORS.set(pen.canvas, kept);
+	const { picture } = kept;
 	const deepness = TALL - SHORE;
 	const [across, down] = [
 		Math.ceil(pen.canvas.width * 0.5),
 		Math.ceil((pen.canvas.height * deepness * 1.5) / TALL / 2),
 	];
-	if (picture.width !== across || picture.height !== down) {
+	const since = Math.abs(moment.time - kept.at);
+	const isNew = picture.width !== across || picture.height !== down;
+	if (isNew) {
 		picture.width = across;
 		picture.height = down;
 	}
-	const own = picture.getContext("2d", { alpha: false })!;
-	const scale = pen.canvas.height / TALL;
-	own.drawImage(
-		pen.canvas,
-		0,
-		(SHORE - deepness * 1.5) * scale,
-		pen.canvas.width,
-		deepness * 1.5 * scale,
-		0,
-		0,
-		across,
-		down,
-	);
+	// The same moment again: something else about it has changed.
+	if (isNew || !(since > 0 && since < BEHIND)) {
+		kept.at = moment.time;
+		const own = picture.getContext("2d", { alpha: false })!;
+		const scale = pen.canvas.height / TALL;
+		own.drawImage(
+			pen.canvas,
+			0,
+			(SHORE - deepness * 1.5) * scale,
+			pen.canvas.width,
+			deepness * 1.5 * scale,
+			0,
+			0,
+			across,
+			down,
+		);
+	}
 	let from = 0;
 	for (let n = 0; n < strips; n++) {
 		const to = ((n + 1) / strips) ** 1.35;

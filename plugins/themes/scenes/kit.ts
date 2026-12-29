@@ -69,6 +69,17 @@ export function disc(pen: Pen, x: number, y: number, radius: number): void {
 	pen.fill();
 }
 
+/** Many at once, which takes far less than one by one: x, y, radius, x, y, radius… */
+export function discs(pen: Pen, all: readonly number[]): void {
+	pen.beginPath();
+	for (let at = 0; at < all.length; at += 3) {
+		const [x, y, radius] = [all[at]!, all[at + 1]!, all[at + 2]!];
+		pen.moveTo(x + radius, y);
+		pen.arc(x, y, radius, 0, TURN);
+	}
+	pen.fill();
+}
+
 /** A round spot that fades to nothing. */
 export function glow(pen: Pen, x: number, y: number, radius: number, color: string, opacity: number): void {
 	const gradient = pen.createRadialGradient(x, y, 0, x, y, radius);

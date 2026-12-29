@@ -5,7 +5,7 @@
 import { arcade } from "./scenes/arcade.ts";
 import { city, plainCity } from "./scenes/city.ts";
 import {
-	disc,
+	discs,
 	fill,
 	glow,
 	inkOf,
@@ -124,13 +124,21 @@ function stars(pen: Pen, moment: Moment): void {
 	glow(pen, width * random(seed, 1, 9), height * random(seed, 2, 9), width * 0.45, palette.inks[1], 0.4);
 	glow(pen, width * random(seed, 3, 9), height * random(seed, 4, 9), width * 0.4, palette.inks[2], 0.35);
 	const count = Math.round((width * height * (0.3 + density * 1.4)) / 4200);
+	/** Three numbers a star, by its color. */
+	const shown = new Map<string, number[]>();
 	for (let n = 0; n < count; n++) {
 		const depth = random(seed, n, 1);
 		const x = wrapped(random(seed, n, 2) * width - time * (1.5 + depth * 7), width);
 		const twinkle = 0.65 + 0.35 * Math.sin(time * (0.6 + random(seed, n, 4) * 1.4) + n);
 		const color = random(seed, n, 5) < 0.6 && palette.isDark ? palette.shine : inkOf(palette, random(seed, n, 6));
-		pen.fillStyle = alpha(color, twinkle);
-		disc(pen, x, random(seed, n, 3) * height, 1 + depth * depth * 2.4);
+		const style = alpha(color, Math.round(twinkle * 20) / 20);
+		const alike = shown.get(style) ?? [];
+		shown.set(style, alike);
+		alike.push(x, random(seed, n, 3) * height, 1 + depth * depth * 2.4);
+	}
+	for (const [style, alike] of shown) {
+		pen.fillStyle = style;
+		discs(pen, alike);
 	}
 	const every = 9;
 	const turn = Math.floor(time / every);
@@ -220,18 +228,18 @@ function letters(pen: Pen, moment: Moment): void {
 }
 
 export const SCENES = {
-	sky: { rate: 14, detail: 0.7, still: 24, draw: sky, plain: plainSky },
-	mountains: { rate: 12, detail: 0.8, still: 24, draw: mountains, plain: plainMountains },
-	sea: { rate: 12, detail: 0.8, still: 24, draw: sea, plain: plainSea },
-	reef: { rate: 12, detail: 0.8, still: 24, draw: reef, plain: plainReef },
+	sky: { rate: 10, detail: 0.7, still: 24, draw: sky, plain: plainSky },
+	mountains: { rate: 10, detail: 0.8, still: 24, draw: mountains, plain: plainMountains },
+	sea: { rate: 10, detail: 0.8, still: 24, draw: sea, plain: plainSea },
+	reef: { rate: 10, detail: 0.8, still: 24, draw: reef, plain: plainReef },
 	road: { rate: 16, played: 30, detail: 0.75, still: 24, draw: road },
 	arcade: { rate: 12, detail: 1, still: 24, draw: arcade },
-	city: { rate: 12, detail: 0.85, still: 24, draw: city, plain: plainCity },
-	drift: { rate: 12, detail: 0.1, still: 20, draw: drift },
+	city: { rate: 8, detail: 0.85, still: 24, draw: city, plain: plainCity },
+	drift: { rate: 10, detail: 0.1, still: 20, draw: drift },
 	lines: { rate: 10, detail: 1, still: 20, draw: lines },
 	contours: { rate: 10, detail: 1, still: 20, draw: contours },
-	stars: { rate: 10, detail: 1, still: 20, draw: stars },
-	waves: { rate: 12, detail: 0.6, still: 20, draw: waves },
+	stars: { rate: 8, detail: 1, still: 20, draw: stars },
+	waves: { rate: 10, detail: 0.6, still: 20, draw: waves },
 	pixels: { rate: 8, detail: 1, still: 20, draw: pixels },
 	letters: { rate: 8, detail: 1, still: 20, draw: letters },
 } as const satisfies Readonly<Record<string, Scene>>;

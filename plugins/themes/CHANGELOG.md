@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Moving backgrounds use less of the processor. They rest while another window is in front, and are slower on battery where the browser says so.
+- Under water appears sooner.
+
 ## [0.1.2] - 2026-12-29
 
 ### New
