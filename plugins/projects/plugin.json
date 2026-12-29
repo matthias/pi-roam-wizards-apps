@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "wizards.projects",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"title": "Projects",
 	"description": "Projects with their team, phases, time plan, tasks and notes, kept by people and agents together.",
 	"icon": "folder",
