@@ -10,6 +10,8 @@ import { letters } from "./letters.ts";
 import { race } from "./race.ts";
 import { snow } from "./snow.ts";
 import { beneath, type Key, type Play, type Pointer } from "./stage.ts";
+import type { Thing } from "./things.ts";
+import { whale } from "./whale.ts";
 
 /** Milliseconds from the first letter to the second. */
 const QUICK = 400;
@@ -26,7 +28,8 @@ const CHOOSES = ["combobox", "listbox", "option", "menu", "menubar", "menuitem",
 	.join();
 const PRESSED = 'button, a, input, textarea, select, [role="button"], [role="option"], tr, li, article, label';
 
-const PLAYS: Partial<Record<SceneName, () => Play>> = {
+const PLAYS: Partial<Record<SceneName, (open: (thing: Thing) => void) => Play>> = {
+	sky: whale,
 	arcade,
 	road: race,
 	reef: fishing,
@@ -68,6 +71,8 @@ const LOOK = 250;
 /** It ends when the window has not been in front this long, or when nothing has been drawn this long although it is. */
 const AWAY = 30_000;
 const STUCK = 3000;
+/** Milliseconds a page that the game opened may take to change the address. */
+const OPENS = 3000;
 /** Milliseconds the way out is shown. */
 const HINT = 4000;
 /** What must not get through to the page. */
@@ -176,6 +181,20 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 		}
 	};
 
+	/** The page the game is played over. It ends when that changes, except by the game itself. */
+	let { href } = window.location;
+	let opened = Number.NEGATIVE_INFINITY;
+	let isOpening = false;
+	const open = ({ element }: Thing) => {
+		opened = performance.now();
+		isOpening = true;
+		try {
+			element.click();
+		} finally {
+			isOpening = false;
+		}
+	};
+
 	const stage = { width: 0, height: 0, palette };
 	const pen = layer.getContext("2d")!;
 	const fit = () => {
@@ -214,7 +233,7 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 		if (!document.hidden) frame = requestAnimationFrame(draw);
 	};
 	safely(() => {
-		game = PLAYS[scene]!();
+		game = PLAYS[scene]!(open);
 		hint.textContent = hintOf(game);
 		fit();
 		document.body.append(cover);
@@ -222,10 +241,10 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 	});
 
 	/** Whether the page has to be given back without being asked. */
-	const { href } = window.location;
 	let away: number | undefined;
 	const isOver = () => {
 		const now = performance.now();
+		if (now - opened < OPENS) href = window.location.href;
 		away = document.hasFocus() && !document.hidden ? undefined : (away ?? now);
 		return (
 			now - moved > REST ||
@@ -276,17 +295,27 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 	};
 	/** A window that is not in front does not hear when a key is let go. */
 	const release = () => {
+		game?.cancel?.();
 		for (const key of new Set(down.values())) game?.key?.(key, false);
 		down.clear();
 	};
 	const take = (event: Event) => {
+		// The click of the game itself is for the page.
+		if (isOpening) return;
 		event.stopImmediatePropagation();
 		// With a key held the wheel is the browser's zoom.
 		if (event.cancelable && !(event instanceof WheelEvent && event.ctrlKey)) event.preventDefault();
 		// Who touches the screen may have no Escape key.
 		if (event.type === "touchend") finish();
 		if (!(event instanceof PointerEvent)) return;
-		if (event.type === "pointermove" && event.pointerType === "mouse") safely(() => move(event));
+		if (event.type === "pointermove" && event.pointerType === "mouse")
+			safely(() => {
+				// Let go where no one could hear it.
+				if (event.buttons === 0) game?.cancel?.();
+				move(event);
+			});
+		if (event.type === "pointerup" && event.button === 0) safely(() => game?.release?.());
+		if (event.type === "pointercancel") game?.cancel?.();
 		if (event.type !== "pointerdown") return;
 		if (event.pointerType !== "touch" && event.button === 0) safely(() => press(event));
 	};
@@ -300,6 +329,8 @@ export function play(scene: SceneName, palette: Palette, ended: () => void): () 
 				if (!(metaKey || ctrlKey || altKey) && ACTS.test(key)) event.preventDefault();
 				safely(() => useKey(event as KeyboardEvent));
 				if (type !== "keydown" || key !== "Escape" || isComposing) return;
+				// Held down it does nothing more.
+				if ((event as KeyboardEvent).repeat || game?.cancel?.()) return;
 				finish();
 				untilReleased();
 			},

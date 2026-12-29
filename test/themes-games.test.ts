@@ -5,6 +5,7 @@ import { it } from "node:test";
 import { SHIPPED } from "../plugins/themes/backgrounds.ts";
 import { paletteOf } from "../plugins/themes/glass.ts";
 import { arcade } from "../plugins/themes/play/arcade.ts";
+import { along, leapFrom } from "../plugins/themes/play/leap.ts";
 import { race } from "../plugins/themes/play/race.ts";
 import type { Play } from "../plugins/themes/play/stage.ts";
 import { Own } from "../plugins/themes/preference.ts";
@@ -85,4 +86,27 @@ it("steers the car with the keys", () => {
 	game.key!("right", true);
 	run(game, 1.2);
 	assert.ok(course.aside > before + 0.5, "to the right");
+});
+
+it("leaps to the other side of the pull, where the line ends, and stays in the window", () => {
+	const from = { x: 600, y: 400 };
+	assert.equal(leapFrom(from, { x: 605, y: 400 }, 1200, 750), undefined, "no pull yet");
+	for (const [x, y] of [
+		[640, 420],
+		[560, 460],
+		[600, 300],
+		[900, 900],
+		[0, 0],
+	] as const) {
+		const leap = leapFrom(from, { x, y }, 1200, 750)!;
+		assert.deepEqual(along(leap, 0), from);
+		assert.deepEqual(along(leap, 1), leap.to);
+		assert.ok(leap.to.x >= 0 && leap.to.x <= 1200 && leap.to.y >= 0 && leap.to.y <= 750);
+		assert.equal(Math.sign(leap.to.x - from.x), Math.sign(from.x - x));
+		assert.equal(Math.sign(leap.to.y - from.y), Math.sign(from.y - y));
+		assert.ok(along(leap, 0.5).y < (from.y + leap.to.y) / 2, "in an arc");
+	}
+	const near = leapFrom(from, { x: 620, y: 400 }, 1200, 750)!;
+	const far = leapFrom(from, { x: 680, y: 400 }, 1200, 750)!;
+	assert.ok(from.x - far.to.x > 3 * (from.x - near.to.x), "further with a longer pull");
 });
